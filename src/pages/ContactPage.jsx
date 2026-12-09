@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { MapPin, Phone, Mail, Clock, MessageCircle, Send, CheckCircle, User, MessageSquare, Headphones} from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { toast } from 'react-hot-toast';
+import api from '../components/Api';
+import { validateEmail, validatePhone, extractApiError } from '../utils/validation';
 
 const ContactPage = () => {
   const [formData, setFormData] = useState({
@@ -13,7 +16,25 @@ const ContactPage = () => {
   });
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({});
   const navigate = useNavigate();
+
+  const validateField = (name, value) => {
+    if (name === 'name') {
+      return String(value || '').trim().length >= 2 ? '' : 'Name must be at least 2 characters';
+    }
+    if (name === 'email') return validateEmail(value);
+    if (name === 'phone') {
+      return String(value || '').trim() ? validatePhone(value) : '';
+    }
+    if (name === 'subject') {
+      return String(value || '').trim().length >= 3 ? '' : 'Subject must be at least 3 characters';
+    }
+    if (name === 'message') {
+      return String(value || '').trim().length >= 10 ? '' : 'Message must be at least 10 characters';
+    }
+    return '';
+  };
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -21,33 +42,50 @@ const ContactPage = () => {
       ...prev,
       [name]: value
     }));
+    if (fieldErrors[name]) {
+      setFieldErrors(prev => ({ ...prev, [name]: validateField(name, value) }));
+    }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.name || !formData.email || !formData.subject || !formData.message) {
-      return;
-    }
-    
+    const nextErrors = {};
+    ['name', 'email', 'phone', 'subject', 'message'].forEach((field) => {
+      const err = validateField(field, formData[field]);
+      if (err) nextErrors[field] = err;
+    });
+    setFieldErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
+
     setIsSubmitting(true);
-    
-    // Simulate form submission
-    setTimeout(() => {
+    try {
+      const res = await api.post('contact', {
+        contact: {
+          name: formData.name.trim(),
+          email: formData.email.trim(),
+          phone: formData.phone.trim(),
+          inquiry_type: formData.inquiryType,
+          subject: formData.subject.trim(),
+          message: formData.message.trim(),
+        },
+      });
+      toast.success(res.data?.message || 'Message sent successfully!');
       setIsSubmitted(true);
+      setFormData({
+        name: '',
+        email: '',
+        phone: '',
+        subject: '',
+        message: '',
+        inquiryType: 'general'
+      });
+      setFieldErrors({});
+      setTimeout(() => setIsSubmitted(false), 5000);
+    } catch (err) {
+      toast.error(extractApiError(err, 'Unable to send message. Please try again.'));
+    } finally {
       setIsSubmitting(false);
-      // Reset form after 3 seconds
-      setTimeout(() => {
-        setIsSubmitted(false);
-        setFormData({
-          name: '',
-          email: '',
-          phone: '',
-          subject: '',
-          message: '',
-          inquiryType: 'general'
-        });
-      }, 3000);
-    }, 1000);
+    }
   };
 
   const contactInfo = [
@@ -168,6 +206,7 @@ const ContactPage = () => {
                           required
                         />
                       </div>
+                      {fieldErrors.name && <p className="text-xs text-red-600 mt-1">{fieldErrors.name}</p>}
                     </div>
 
                     <div>
@@ -186,6 +225,7 @@ const ContactPage = () => {
                           required
                         />
                       </div>
+                      {fieldErrors.email && <p className="text-xs text-red-600 mt-1">{fieldErrors.email}</p>}
                     </div>
                   </div>
 
@@ -205,6 +245,7 @@ const ContactPage = () => {
                           placeholder="Enter your phone number"
                         />
                       </div>
+                      {fieldErrors.phone && <p className="text-xs text-red-600 mt-1">{fieldErrors.phone}</p>}
                     </div>
 
                     <div>
@@ -239,6 +280,7 @@ const ContactPage = () => {
                       placeholder="What's this about?"
                       required
                     />
+                    {fieldErrors.subject && <p className="text-xs text-red-600 mt-1">{fieldErrors.subject}</p>}
                   </div>
 
                   <div>
@@ -257,6 +299,7 @@ const ContactPage = () => {
                         required
                       ></textarea>
                     </div>
+                    {fieldErrors.message && <p className="text-xs text-red-600 mt-1">{fieldErrors.message}</p>}
                   </div>
 
                   <button

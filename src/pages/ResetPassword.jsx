@@ -1,79 +1,120 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { toast, Toaster } from "react-hot-toast";
+import { toast } from "react-hot-toast";
 import api from "../components/Api";
+import { validatePassword, checkPasswordRules, extractApiError } from "../utils/validation";
 
 export default function ResetPassword() {
   const { state } = useLocation();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
-
-  const email = state?.email;
-  if (!email) navigate("/forgot-password");
-
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [errors, setErrors] = useState({});
 
-  const resetPassword = async () => {
-    if (!password || !confirm) {
-      toast.error("All fields required");
-      return;
-    }
+  const email = state?.email;
+  const resetToken = state?.resetToken;
 
-    if (password !== confirm) {
-      toast.error("Passwords do not match");
-      return;
+  useEffect(() => {
+    if (!email || !resetToken) {
+      navigate("/forgot-password", { replace: true });
     }
+  }, [email, resetToken, navigate]);
+
+  const validate = () => {
+    const next = {};
+    const pwdErr = validatePassword(password);
+    if (pwdErr) next.password = pwdErr;
+    if (!confirm) next.confirm = "Please confirm your new password";
+    else if (password !== confirm) next.confirm = "Passwords do not match";
+    setErrors(next);
+    return Object.keys(next).length === 0;
+  };
+
+  const resetPassword = async (e) => {
+    e.preventDefault();
+    if (!validate()) return;
 
     setLoading(true);
-
     try {
       await api.post("/reset_user_password", {
         email,
+        reset_token: resetToken,
         new_password: password,
         password_confirmation: confirm,
       });
 
-      toast.success("Password reset successfully!");
-
-      setTimeout(() => navigate("/login"), 1500);
-
+      toast.success("Password reset successfully! Please sign in.");
+      navigate("/login");
     } catch (error) {
-      toast.error(error?.response?.data?.errors || "Error resetting password");
+      toast.error(extractApiError(error, "Unable to reset password"));
     } finally {
       setLoading(false);
     }
   };
 
+  if (!email || !resetToken) return null;
+
+  const rules = checkPasswordRules(password);
+
   return (
-    <div className="max-w-md mx-auto p-6">
-      <Toaster />
-      <h2 className="text-2xl font-bold mb-4">Reset Password</h2>
+    <div className="max-w-md mx-auto px-6 py-16">
+      <h2 className="text-2xl font-bold mb-2">Reset Password</h2>
+      <p className="text-sm text-gray-600 mb-6">Create a strong new password for {email}.</p>
 
-      <input
-        type="password"
-        placeholder="New Password"
-        className="w-full p-3 border rounded mb-3"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-      />
+      <form onSubmit={resetPassword} noValidate className="space-y-4">
+        <div>
+          <input
+            type="password"
+            placeholder="New Password"
+            className={`w-full p-3 border rounded-lg focus:outline-none focus:ring-2 ${
+              errors.password ? "border-red-500 focus:ring-red-200" : "border-gray-300 focus:ring-gray-500"
+            }`}
+            value={password}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              setErrors((prev) => ({ ...prev, password: validatePassword(e.target.value) }));
+            }}
+          />
+          {errors.password && <p className="text-xs text-red-600 mt-1">{errors.password}</p>}
+          <div className="mt-2 grid grid-cols-2 gap-1 text-[11px]">
+            <span className={rules.minLength ? "text-green-600" : "text-gray-500"}>• 8+ chars</span>
+            <span className={rules.hasUpper ? "text-green-600" : "text-gray-500"}>• Uppercase</span>
+            <span className={rules.hasLower ? "text-green-600" : "text-gray-500"}>• Lowercase</span>
+            <span className={rules.hasNumber ? "text-green-600" : "text-gray-500"}>• Number</span>
+            <span className={rules.hasSpecial ? "text-green-600" : "text-gray-500"}>• Special char</span>
+          </div>
+        </div>
 
-      <input
-        type="password"
-        placeholder="Confirm Password"
-        className="w-full p-3 border rounded mb-4"
-        value={confirm}
-        onChange={(e) => setConfirm(e.target.value)}
-      />
+        <div>
+          <input
+            type="password"
+            placeholder="Confirm Password"
+            className={`w-full p-3 border rounded-lg focus:outline-none focus:ring-2 ${
+              errors.confirm ? "border-red-500 focus:ring-red-200" : "border-gray-300 focus:ring-gray-500"
+            }`}
+            value={confirm}
+            onChange={(e) => {
+              setConfirm(e.target.value);
+              setErrors((prev) => ({
+                ...prev,
+                confirm: e.target.value === password ? "" : "Passwords do not match",
+              }));
+            }}
+          />
+          {errors.confirm && <p className="text-xs text-red-600 mt-1">{errors.confirm}</p>}
+        </div>
 
-      <button
-        onClick={resetPassword}
-        disabled={loading}
-        className={`w-full p-3 rounded text-white 
-          ${loading ? "bg-gray-500 cursor-not-allowed" : "bg-green-600"}`}
-      >
-        {loading ? "Resetting..." : "Reset Password"}
-      </button>
+        <button
+          type="submit"
+          disabled={loading}
+          className={`w-full p-3 rounded-lg font-medium text-white ${
+            loading ? "bg-gray-400 cursor-not-allowed" : "bg-gray-900 hover:bg-gray-800"
+          }`}
+        >
+          {loading ? "Resetting..." : "Reset Password"}
+        </button>
+      </form>
     </div>
   );
 }

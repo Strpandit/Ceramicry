@@ -556,7 +556,7 @@ const TermsConditions = () => {
           <h3 className="text-2xl font-semibold mb-4">📞 Customer Support</h3>
           <div className="space-y-2">
             <p>Email: shailesh2081994@gmail.com</p>
-            <p>WhatsApp: +91 99900-21009</p>
+            <p>Phone: +91 99900-21009</p>
             <p>Address: Ceramicry Private Limited, [H-105, street no 13, jai prakash nagar, Ghonda, delhi-110053]</p>
           </div>
         </div>

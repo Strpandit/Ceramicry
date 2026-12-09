@@ -1,85 +1,239 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Package, MapPin, CreditCard, Download, Phone, Mail } from 'lucide-react';
-import { useNavigate, useParams, Link } from 'react-router-dom';
-import api from '../components/Api';
-import { Toaster, toast } from 'react-hot-toast';
+import React, { useEffect, useMemo, useState, useCallback } from "react";
+import { ArrowLeft, Package, MapPin, CreditCard, Download, Phone, Mail, RotateCw, X } from "lucide-react";
+import { useNavigate, useParams, Link } from "react-router-dom";
+import { toast } from "react-hot-toast";
+import { load } from "@cashfreepayments/cashfree-js";
+import api from "../components/Api";
+import { useCart } from "../context/CartContext";
+import { generateOrderInvoice } from "../utils/invoiceGenerator";
+import { subscribeOrderTracking } from "../utils/orderCable";
+import { extractApiError } from "../utils/validation";
 
 const OrderDetails = () => {
   const navigate = useNavigate();
   const { slug } = useParams();
-  const orderId = slug;
+  const { fetchCart } = useCart();
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [cancelNotes, setCancelNotes] = useState('');
+  const [cancelNotes, setCancelNotes] = useState("");
   const [cancelling, setCancelling] = useState(false);
+  const [retryingPayment, setRetryingPayment] = useState(false);
+  const [reordering, setReordering] = useState(false);
+  const [showReturnModal, setShowReturnModal] = useState(false);
+  const [returnReason, setReturnReason] = useState("Damaged item received");
+  const [returnComments, setReturnComments] = useState("");
+  const [returnQuantities, setReturnQuantities] = useState({});
+  const [returnImages, setReturnImages] = useState([]);
+  const [submittingReturn, setSubmittingReturn] = useState(false);
+
+  const fetchOrder = useCallback(async () => {
+    if (!slug) return;
+    try {
+      setLoading(true);
+      const res = await api.get(`orders/${slug}`);
+      const loaded = res.data?.data || null;
+      setOrder(loaded);
+      if (loaded?.order_items) {
+        const initQty = {};
+        loaded.order_items.forEach((oi) => {
+          initQty[oi.id] = oi.returnable_quantity ?? oi.active_quantity ?? oi.quantity;
+        });
+        setReturnQuantities(initQty);
+      }
+    } catch (err) {
+      toast.error(extractApiError(err, "Failed to load order"));
+      setOrder(null);
+    } finally {
+      setLoading(false);
+    }
+  }, [slug]);
 
   useEffect(() => {
-    const fetchOrder = async () => {
-      try {
-        setLoading(true);
-        const token = localStorage.getItem('token');
-        const res = await api.get(`orders/${orderId}`, { headers: { Token: `Bearer ${token}` } });
-        setOrder(res.data?.data);
-      } catch (err) {
-        toast.error(err.response?.data?.errors || 'Failed to load order');
-      } finally {
-        setLoading(false);
-      }
-    };
-    if (orderId) fetchOrder();
-  }, [orderId]);
+    fetchOrder();
+  }, [fetchOrder]);
 
-  const formatPrice = (price) => {
-    const n = Number(price || 0);
-    return `₹${n.toLocaleString('en-IN')}`;
-  };
+  useEffect(() => {
+    if (!slug) return undefined;
+    return subscribeOrderTracking(slug, (liveUpdate) => {
+      setOrder((prev) =>
+        prev
+          ? {
+              ...prev,
+              status: liveUpdate.status ?? prev.status,
+              payment_status: liveUpdate.payment_status ?? prev.payment_status,
+              can_be_cancelled: liveUpdate.can_cancel ?? prev.can_be_cancelled,
+              can_be_returned: liveUpdate.can_return ?? prev.can_be_returned,
+              shiprocket: liveUpdate.shiprocket ?? prev.shiprocket,
+            }
+          : prev
+      );
+    });
+  }, [slug]);
+
+  const formatPrice = (price) => `₹${Number(price || 0).toLocaleString("en-IN")}`;
 
   const formatDate = (dateString) => {
-    if (!dateString) return '-';
-    return new Date(dateString).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+    if (!dateString) return "-";
+    return new Date(dateString).toLocaleDateString("en-IN", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
   };
 
   const getStatusBadge = useMemo(() => {
-    const status = order?.status || '';
+    const status = order?.status || "";
     switch (status) {
-      case 'delivered': return 'bg-green-100 text-green-700';
-      case 'out_for_delivery': return 'bg-blue-100 text-blue-700';
-      case 'shipped': return 'bg-purple-100 text-purple-700';
-      case 'pending':
-      case 'confirmed':
-      case 'packed': return 'bg-yellow-100 text-yellow-700';
-      case 'cancelled': return 'bg-red-100 text-red-700';
-      default: return 'bg-gray-100 text-gray-700';
+      case "delivered":
+        return "bg-green-100 text-green-700";
+      case "out_for_delivery":
+        return "bg-blue-100 text-blue-700";
+      case "shipped":
+      case "in_transit":
+        return "bg-purple-100 text-purple-700";
+      case "pending":
+      case "pending_payment":
+      case "confirmed":
+      case "processing":
+      case "packed":
+      case "ready_to_ship":
+        return "bg-yellow-100 text-yellow-700";
+      case "cancelled":
+      case "payment_failed":
+        return "bg-red-100 text-red-700";
+      default:
+        return "bg-gray-100 text-gray-700";
     }
   }, [order]);
 
-  const canCancel = order?.can_be_cancelled ?? (order?.status && ['pending', 'confirmed', 'processing'].includes(order.status));
-  const canReturn = order?.can_be_returned ?? (order?.status === 'delivered');
+  const canCancel = order?.can_be_cancelled ?? ["pending", "pending_payment", "confirmed", "processing", "packed"].includes(order?.status);
+  const canReturn = order?.can_be_returned ?? false;
+  const canRetryPayment =
+    order?.payment_method === "online_payment" &&
+    ["pending", "pending_payment", "payment_failed"].includes(order?.status) &&
+    ["payment_pending", "pending", "failed"].includes(order?.payment_status);
+
+  const handleReorder = async (itemIds = null) => {
+    if (!order) return;
+    setReordering(true);
+    try {
+      const res = await api.post(`orders/${order.order_number}/reorder`, itemIds ? { order_item_ids: itemIds } : {});
+      const data = res.data?.data || {};
+      await fetchCart();
+      if (data.price_changes?.length > 0) {
+        toast("Note: Current product prices or tax rates differ from this past order.", { icon: "ℹ️" });
+      }
+      if (data.unavailable_items?.length > 0) {
+        toast(`${data.unavailable_items.length} item(s) unavailable and skipped.`, { icon: "⚠️" });
+      }
+      toast.success(res.data?.message || "Added to cart");
+      navigate("/cart");
+    } catch (err) {
+      toast.error(extractApiError(err, "Unable to reorder"));
+    } finally {
+      setReordering(false);
+    }
+  };
+
+  const handleDownloadInvoice = async () => {
+    if (!order) return;
+    try {
+      const res = await api.get(`orders/${order.order_number}/invoice`, { responseType: "blob" });
+      const url = window.URL.createObjectURL(new Blob([res.data], { type: "application/pdf" }));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `invoice-${order.order_number}.pdf`;
+      a.click();
+      window.URL.revokeObjectURL(url);
+    } catch {
+      generateOrderInvoice(order);
+    }
+  };
+
+  const handleRetryPayment = async () => {
+    if (!order) return;
+    setRetryingPayment(true);
+    try {
+      const res = await api.post(`orders/${order.order_number}/retry_payment`);
+      const paymentSessionId = res.data?.data?.payment_session_id;
+      const checkoutToken = res.data?.data?.token;
+      const modeEnv = (process.env.REACT_APP_CASHFREE_MODE || "sandbox").toLowerCase();
+      const cashfree = await load({ mode: modeEnv === "production" ? "production" : "sandbox" });
+
+      const cfRes = await cashfree.checkout({
+        paymentSessionId,
+        redirectTarget: "_modal",
+      });
+
+      if (cfRes.paymentDetails?.paymentMessage === "Payment finished. Check status.") {
+        navigate(`/payment-success?order_id=${encodeURIComponent(order.order_number)}&token=${encodeURIComponent(checkoutToken)}`);
+      } else {
+        toast.error("Payment was not completed.");
+      }
+    } catch (err) {
+      toast.error(extractApiError(err, "Unable to initiate payment"));
+    } finally {
+      setRetryingPayment(false);
+    }
+  };
 
   const handleCancel = async () => {
     if (!order) return;
     try {
       setCancelling(true);
-      const token = localStorage.getItem('token');
-      const res = await api.patch(`orders/${order.id}/cancel`, { notes: cancelNotes || 'Customer requested cancellation' }, { headers: { Token: `Bearer ${token}` } });
+      const res = await api.patch(`orders/${order.order_number}/cancel`, {
+        notes: cancelNotes.trim() || "Customer requested cancellation",
+      });
       setOrder(res.data?.data);
-      toast.success(res.data?.message || 'Order cancelled');
+      toast.success(res.data?.message || "Order cancelled");
     } catch (err) {
-      toast.error(err.response?.data?.errors || 'Cancel failed');
+      toast.error(extractApiError(err, "Unable to cancel order"));
     } finally {
       setCancelling(false);
     }
   };
 
-  const handleReturn = async () => {
+  const handleCancelSingleItem = async (orderItemId, qty) => {
     if (!order) return;
     try {
-      const token = localStorage.getItem('token');
-      const res = await api.patch(`orders/${order.id}/request_return`, { notes: 'Customer requested return' }, { headers: { Token: `Bearer ${token}` } });
+      const res = await api.post(`orders/${order.order_number}/cancel_items`, {
+        items: [{ order_item_id: orderItemId, quantity: qty }],
+        reason: "Customer cancelled item",
+      });
       setOrder(res.data?.data);
-      toast.success(res.data?.message || 'Return requested');
+      toast.success(res.data?.message || "Item cancelled");
     } catch (err) {
-      toast.error(err.response?.data?.errors || 'Return failed');
+      toast.error(extractApiError(err, "Unable to cancel item"));
+    }
+  };
+
+  const handleSubmitReturn = async (e) => {
+    e.preventDefault();
+    if (!order) return;
+    setSubmittingReturn(true);
+    try {
+      const fd = new FormData();
+      fd.append("order_number", order.order_number);
+      fd.append("reason", returnReason);
+      if (returnComments.trim()) fd.append("comments", returnComments.trim());
+
+      Object.entries(returnQuantities).forEach(([oiId, qty], idx) => {
+        if (Number(qty) > 0) {
+          fd.append(`items[${idx}][order_item_id]`, oiId);
+          fd.append(`items[${idx}][quantity]`, qty);
+          fd.append(`items[${idx}][condition]`, "unopened");
+        }
+      });
+      Array.from(returnImages).forEach((f) => fd.append("images[]", f));
+
+      await api.post("returns", fd, { headers: { "Content-Type": "multipart/form-data" } });
+      toast.success("Return request submitted");
+      setShowReturnModal(false);
+      await fetchOrder();
+    } catch (err) {
+      toast.error(extractApiError(err, "Unable to submit return request"));
+    } finally {
+      setSubmittingReturn(false);
     }
   };
 
@@ -96,38 +250,59 @@ const OrderDetails = () => {
 
   if (!order) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-gray-600">Order not found</p>
-        </div>
+      <div className="min-h-[60vh] flex flex-col items-center justify-center px-4 text-center">
+        <p className="text-gray-600 mb-4">Order not found</p>
+        <Link to="/user-profile" className="px-5 py-2.5 bg-gray-900 text-white rounded-lg text-sm font-medium">
+          Back to My Orders
+        </Link>
       </div>
     );
   }
 
+  const subtotal = Number(order.subtotal || 0);
+  const tax = Number(order.tax_amount || 0);
+  const shipping = Number(order.shipping_amount || 0);
+  const total = Number(order.total_amount || 0);
+  const discountToShow = Number(order.discount_amount || 0) + Number(order.automatic_discount_amount || 0);
+  const supportEmail = process.env.REACT_APP_SUPPORT_EMAIL || "support@ceramicry.in";
+  const supportPhone = process.env.REACT_APP_SUPPORT_PHONE || "+91 99900-21009";
+
   return (
     <div className="min-h-screen bg-gray-50">
-      <Toaster position="top-right" />
       <div className="bg-white border-b border-gray-200 sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <button onClick={() => navigate("/user-profile")} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-                <ArrowLeft className="w-6 h-6 text-gray-700" />
-              </button>
-              <div>
-                <h1 className="text-2xl font-bold text-gray-900">Order Details</h1>
-                <p className="text-gray-600">Order {order.order_number || order.id}</p>
-              </div>
+        <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between flex-wrap gap-3">
+          <div className="flex items-center space-x-4">
+            <button onClick={() => navigate("/user-profile")} className="p-2 hover:bg-gray-100 rounded-lg">
+              <ArrowLeft className="w-6 h-6 text-gray-700" />
+            </button>
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900">Order Details</h1>
+              <p className="text-gray-600 text-sm">
+                Order {order.order_number}
+                {order.invoice_number ? ` • Invoice ${order.invoice_number}` : ""}
+              </p>
             </div>
-            <div className="flex items-center space-x-3">
-              <button onClick={() => generateInvoice(order)} className="flex items-center space-x-2 px-4 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition-colors">
-                <Download className="w-4 h-4" />
-                <span>Download Invoice</span>
-              </button>
-              <span className={`px-4 py-2 rounded-full text-sm font-semibold capitalize ${getStatusBadge}`}>
-                {(order.status_display || order.status).replace("_", " ")}
-              </span>
-            </div>
+          </div>
+
+          <div className="flex items-center flex-wrap gap-2">
+            <button
+              onClick={() => handleReorder()}
+              disabled={reordering}
+              className="flex items-center space-x-1.5 px-4 py-2 border border-gray-900 text-gray-900 rounded-lg hover:bg-gray-100 text-sm font-semibold disabled:opacity-50"
+            >
+              <RotateCw className="w-4 h-4" />
+              <span>{reordering ? "Adding..." : "Reorder All"}</span>
+            </button>
+            <button
+              onClick={handleDownloadInvoice}
+              className="flex items-center space-x-2 px-4 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800 text-sm font-medium"
+            >
+              <Download className="w-4 h-4" />
+              <span>Tax Invoice PDF</span>
+            </button>
+            <span className={`px-4 py-2 rounded-full text-sm font-semibold capitalize ${getStatusBadge}`}>
+              {(order.status_display || order.status || "").replaceAll("_", " ")}
+            </span>
           </div>
         </div>
       </div>
@@ -135,16 +310,49 @@ const OrderDetails = () => {
       <div className="max-w-7xl mx-auto px-4 py-8">
         <div className="grid lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-6">
-            <div className="bg-white rounded-lg shadow-sm p-6">
-              <div className="flex items-center justify-between">
+            <div className="bg-white rounded-lg shadow-sm p-6 space-y-4">
+              <div className="flex items-center justify-between flex-wrap gap-3">
                 <div>
                   <p className="text-sm text-gray-600">Estimated Delivery</p>
                   <p className="font-medium text-gray-900">{formatDate(order.estimated_delivery)}</p>
                 </div>
-                <Link to={`/orders/${order.id}/track`} className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors font-medium">
-                  Track Order
+                <Link
+                  to={`/orders/${order.order_number}/track`}
+                  className="px-4 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800 font-medium text-sm"
+                >
+                  Track Order Live
                 </Link>
               </div>
+              {order.shiprocket && (
+                <div className="pt-3 border-t border-gray-100 flex items-center justify-between flex-wrap gap-2 text-sm">
+                  <div className="text-gray-700">
+                    Courier: <span className="font-medium text-gray-900">{order.shiprocket.courier_name || "Shiprocket"}</span>
+                    {order.shiprocket.awb_code ? (
+                      <> • AWB: <span className="font-mono font-semibold text-gray-900">{order.shiprocket.awb_code}</span></>
+                    ) : null}
+                  </div>
+                  {order.shiprocket.tracking_url && (
+                    <a
+                      href={order.shiprocket.tracking_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-blue-600 hover:underline font-medium"
+                    >
+                      Open Shiprocket Tracking
+                    </a>
+                  )}
+                </div>
+              )}
+              {order.ndr_status && (
+                <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                  Delivery Exception (NDR): {order.ndr_reason || "Delivery attempt unsuccessful"}
+                </div>
+              )}
+              {order.rto_status && (
+                <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-900">
+                  Return to Origin Status: {order.rto_status.replaceAll("_", " ")}
+                </div>
+              )}
             </div>
 
             <div className="bg-white rounded-lg shadow-sm p-6">
@@ -152,15 +360,45 @@ const OrderDetails = () => {
               <div className="space-y-4">
                 {(order.order_items || []).map((item) => (
                   <div key={item.id} className="flex gap-4 pb-4 border-b border-gray-200 last:border-0">
-                    <div className="w-24 h-24 flex-shrink-0 bg-gradient-to-br from-gray-100 to-gray-200 rounded-lg flex items-center justify-center">
+                    <div className="w-20 h-20 flex-shrink-0 bg-gray-100 rounded-lg flex items-center justify-center">
                       <Package className="w-8 h-8 text-gray-500" />
                     </div>
                     <div className="flex-1">
-                      <h3 className="font-semibold text-gray-900 mb-1">{item.product_name_with_variant || item.product_name}</h3>
-                      <p className="text-sm text-gray-600 mb-2">{item.variant_details}</p>
-                      <div className="flex items-center justify-between">
-                        <span className="text-gray-600">Quantity: {item.quantity}</span>
-                        <span className="text-xl font-bold text-gray-900">{formatPrice(parseFloat(item.total_price))}</span>
+                      <div className="flex justify-between items-start gap-2">
+                        <div>
+                          <h3 className="font-semibold text-gray-900 mb-1">
+                            {item.product_name_with_variant || item.product_name}
+                          </h3>
+                          <p className="text-xs text-gray-500">
+                            {item.variant_details} {item.hsn_code ? `• HSN ${item.hsn_code}` : ""}
+                          </p>
+                        </div>
+                        <span className="text-xs font-semibold capitalize px-2 py-0.5 rounded bg-gray-100 text-gray-700">
+                          {item.status || "active"}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between mt-2 flex-wrap gap-2">
+                        <span className="text-gray-600 text-sm">
+                          Qty: {item.quantity}
+                          {item.cancelled_quantity > 0 ? ` (${item.cancelled_quantity} cancelled)` : ""}
+                        </span>
+                        <div className="flex items-center gap-3">
+                          <button
+                            onClick={() => handleReorder([item.id])}
+                            className="text-xs font-semibold text-gray-700 hover:text-gray-900 underline"
+                          >
+                            Buy Again
+                          </button>
+                          {canCancel && (item.active_quantity ?? item.quantity) > 0 && order.order_items.length > 1 && (
+                            <button
+                              onClick={() => handleCancelSingleItem(item.id, item.active_quantity ?? item.quantity)}
+                              className="text-xs font-semibold text-red-600 hover:text-red-800 underline"
+                            >
+                              Cancel Item
+                            </button>
+                          )}
+                          <span className="text-lg font-bold text-gray-900">{formatPrice(item.total_price)}</span>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -168,37 +406,79 @@ const OrderDetails = () => {
               </div>
             </div>
 
-            <div className="bg-white rounded-lg shadow-sm p-6">
-              <h2 className="text-xl font-bold text-gray-900 mb-6 flex items-center">
-                <MapPin className="w-5 h-5 mr-2" />
-                Shipping Address
-              </h2>
-              <div className="text-gray-700">
-                <p className="font-semibold text-gray-900 mb-1">{order.shipping_address?.name}</p>
-                <p className="mb-1">{order.shipping_address?.phone}</p>
-                <p>{order.shipping_address?.address_line1}</p>
-                <p>{order.shipping_address?.address_line2}</p>
-                <p>
-                  {order.shipping_address?.city}, {order.shipping_address?.state} {order.shipping_address?.pincode}
-                </p>
-                <p>{order.shipping_address?.country}</p>
+            {order.activities?.length > 0 && (
+              <div className="bg-white rounded-lg shadow-sm p-6">
+                <h2 className="text-lg font-bold text-gray-900 mb-4">Order Activity Timeline</h2>
+                <div className="space-y-3">
+                  {order.activities.map((act) => (
+                    <div key={act.id} className="flex justify-between text-sm border-b border-gray-100 pb-2 last:border-0">
+                      <span className="text-gray-800">{act.description}</span>
+                      <span className="text-xs text-gray-400 flex-shrink-0 ml-4">
+                        {new Date(act.created_at).toLocaleString("en-IN")}
+                      </span>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
 
-            <div className="bg-white rounded-lg shadow-sm p-6">
-              <h2 className="text-xl font-bold text-gray-900 mb-6 flex items-center">
-                <MapPin className="w-5 h-5 mr-2" />
-                Billing Address
-              </h2>
-              <div className="text-gray-700">
-                <p className="font-semibold text-gray-900 mb-1">{order.billing_address?.name}</p>
-                <p className="mb-1">{order.billing_address?.phone}</p>
-                <p>{order.billing_address?.address_line1}</p>
-                <p>{order.billing_address?.address_line2}</p>
-                <p>
-                  {order.billing_address?.city}, {order.billing_address?.state} {order.billing_address?.pincode}
-                </p>
-                <p>{order.billing_address?.country}</p>
+            {(order.refunds?.length > 0 || order.return_requests?.length > 0) && (
+              <div className="bg-white rounded-lg shadow-sm p-6 space-y-4">
+                <h2 className="text-lg font-bold text-gray-900">Returns &amp; Refunds</h2>
+                {order.return_requests?.map((rr) => (
+                  <div key={rr.id} className="p-3 bg-gray-50 rounded-lg text-sm flex justify-between">
+                    <div>
+                      <span className="font-mono font-semibold">{rr.return_number}</span> — {rr.reason}
+                    </div>
+                    <span className="capitalize font-semibold">{rr.status.replaceAll("_", " ")}</span>
+                  </div>
+                ))}
+                {order.refunds?.map((rf) => (
+                  <div key={rf.id} className="p-3 bg-green-50 border border-green-200 rounded-lg text-sm flex justify-between">
+                    <div>
+                      <span className="font-mono font-semibold">{rf.refund_number}</span> — {rf.reason}
+                    </div>
+                    <span className="font-bold text-green-800">
+                      {formatPrice(rf.amount)} ({rf.status})
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="grid md:grid-cols-2 gap-6">
+              <div className="bg-white rounded-lg shadow-sm p-6">
+                <h2 className="text-lg font-bold text-gray-900 mb-4 flex items-center">
+                  <MapPin className="w-5 h-5 mr-2" />
+                  Shipping Address
+                </h2>
+                <div className="text-gray-700 text-sm space-y-1">
+                  <p className="font-semibold text-gray-900">{order.shipping_address?.name}</p>
+                  <p>{order.shipping_address?.phone}</p>
+                  <p>{order.shipping_address?.address_line1}</p>
+                  {order.shipping_address?.address_line2 && <p>{order.shipping_address.address_line2}</p>}
+                  <p>
+                    {order.shipping_address?.city}, {order.shipping_address?.state} {order.shipping_address?.pincode}
+                  </p>
+                  <p>{order.shipping_address?.country}</p>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-lg shadow-sm p-6">
+                <h2 className="text-lg font-bold text-gray-900 mb-4 flex items-center">
+                  <MapPin className="w-5 h-5 mr-2" />
+                  Billing Address
+                </h2>
+                <div className="text-gray-700 text-sm space-y-1">
+                  <p className="font-semibold text-gray-900">{order.billing_address?.name}</p>
+                  <p>{order.billing_address?.phone}</p>
+                  <p>{order.billing_address?.address_line1}</p>
+                  {order.billing_address?.address_line2 && <p>{order.billing_address.address_line2}</p>}
+                  <p>
+                    {order.billing_address?.city}, {order.billing_address?.state} {order.billing_address?.pincode}
+                  </p>
+                  <p>{order.billing_address?.country}</p>
+                </div>
               </div>
             </div>
           </div>
@@ -207,311 +487,207 @@ const OrderDetails = () => {
             <div className="bg-white rounded-lg shadow-sm p-6 sticky top-24 space-y-6">
               <div>
                 <h2 className="text-xl font-bold text-gray-900 mb-4">Order Summary</h2>
-                <div className="space-y-3">
-                  {(() => {
-                    const subtotal = Number(order.subtotal || 0);
-                    const tax = Number(order.tax_amount || 0);
-                    const shipping = Number(order.shipping_amount || 0);
-                    const total = Number(order.total_amount || 0);
-                    const beDiscount = Number(order.discount_amount || 0);
-                    const derivedDiscount = Math.max(0, subtotal + tax + shipping - total);
-                    const discountToShow = beDiscount > 0 ? beDiscount : derivedDiscount;
-                    return (
-                      <>
-                        <div className="flex justify-between text-gray-700">
-                          <span>Subtotal</span>
-                          <span className="font-semibold">{formatPrice(subtotal)}</span>
-                        </div>
-                        <div className="flex justify-between text-gray-700">
-                          <span>Tax</span>
-                          <span className="font-semibold">{formatPrice(tax)}</span>
-                        </div>
-                        <div className="flex justify-between text-gray-700">
-                          <span>Shipping</span>
-                          <span className="font-semibold">{shipping === 0 ? (<span className="text-green-600">FREE</span>) : formatPrice(shipping)}</span>
-                        </div>
-                        <div className="flex justify-between text-green-600">
-                          <span>Discount</span>
-                          <span className="font-semibold">-{formatPrice(discountToShow)}</span>
-                        </div>
-                        <div className="pt-3 border-t border-gray-200">
-                          <div className="flex justify-between items-center">
-                            <span className="text-lg font-bold text-gray-900">Total</span>
-                            <span className="text-2xl font-bold text-gray-900">{formatPrice(total)}</span>
-                          </div>
-                        </div>
-                      </>
-                    );
-                  })()}
+                <div className="space-y-3 text-sm">
+                  <div className="flex justify-between text-gray-700">
+                    <span>Subtotal</span>
+                    <span className="font-semibold">{formatPrice(subtotal)}</span>
+                  </div>
+                  <div className="flex justify-between text-gray-700">
+                    <span>Tax (GST)</span>
+                    <span className="font-semibold">{formatPrice(tax)}</span>
+                  </div>
+                  {order.gst_type && (
+                    <div className="text-xs text-gray-500">
+                      {order.gst_type === "cgst_sgst"
+                        ? `CGST ${formatPrice(order.cgst_amount)} + SGST ${formatPrice(order.sgst_amount)}`
+                        : `IGST ${formatPrice(order.igst_amount)}`}
+                    </div>
+                  )}
+                  <div className="flex justify-between text-gray-700">
+                    <span>Shipping</span>
+                    <span className="font-semibold">
+                      {shipping === 0 ? <span className="text-green-600">FREE</span> : formatPrice(shipping)}
+                    </span>
+                  </div>
+                  {discountToShow > 0 && (
+                    <div className="flex justify-between text-green-600">
+                      <span>Discount</span>
+                      <span className="font-semibold">-{formatPrice(discountToShow)}</span>
+                    </div>
+                  )}
+                  <div className="pt-3 border-t border-gray-200 flex justify-between items-center">
+                    <span className="text-lg font-bold text-gray-900">Total</span>
+                    <span className="text-2xl font-bold text-gray-900">{formatPrice(total)}</span>
+                  </div>
                 </div>
               </div>
 
               <div className="pt-6 border-t border-gray-200">
-                <h3 className="font-semibold text-gray-900 mb-4 flex items-center">
+                <h3 className="font-semibold text-gray-900 mb-3 flex items-center">
                   <CreditCard className="w-5 h-5 mr-2" />
                   Payment Information
                 </h3>
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
                     <span className="text-gray-600">Method</span>
-                    <span className="font-medium text-gray-900 capitalize">{(order.payment_method).replace("_", " ")}</span>
+                    <span className="font-medium text-gray-900 capitalize">
+                      {(order.payment_method || "").replaceAll("_", " ")}
+                    </span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-600">Payment Status</span>
-                    <span className="px-2 py-1 bg-gray-100 text-gray-700 text-xs font-semibold rounded-full capitalize">{(order.payment_status).replace("_", " ")}</span>
+                    <span className="px-2.5 py-0.5 bg-gray-100 text-gray-700 text-xs font-semibold rounded-full capitalize">
+                      {(order.payment_status_display || order.payment_status || "").replaceAll("_", " ")}
+                    </span>
                   </div>
                 </div>
+                {canRetryPayment && (
+                  <button
+                    onClick={handleRetryPayment}
+                    disabled={retryingPayment}
+                    className="mt-4 w-full px-4 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm disabled:opacity-60"
+                  >
+                    {retryingPayment ? "Opening Cashfree..." : "Complete Online Payment"}
+                  </button>
+                )}
               </div>
 
               {canCancel && (
                 <div className="pt-6 border-t border-gray-200 space-y-3">
-                  <textarea value={cancelNotes} onChange={(e) => setCancelNotes(e.target.value)} rows="2" className="w-full border rounded-lg px-3 py-2" placeholder="Reason for cancellation (optional)" />
-                  <button disabled={cancelling} onClick={handleCancel} className="w-full px-4 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium disabled:opacity-60">
-                    {cancelling ? 'Cancelling…' : 'Cancel Order'}
+                  <textarea
+                    value={cancelNotes}
+                    onChange={(e) => setCancelNotes(e.target.value)}
+                    rows="2"
+                    className="w-full border rounded-lg px-3 py-2 text-sm"
+                    placeholder="Reason for cancellation (optional)"
+                  />
+                  <button
+                    disabled={cancelling}
+                    onClick={handleCancel}
+                    className="w-full px-4 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium disabled:opacity-60"
+                  >
+                    {cancelling ? "Cancelling…" : "Cancel Order"}
                   </button>
                 </div>
               )}
 
               {canReturn && (
                 <div className="pt-4">
-                  <button onClick={handleReturn} className="w-full px-4 py-3 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition-colors font-medium">Request Return</button>
+                  <button
+                    onClick={() => setShowReturnModal(true)}
+                    className="w-full px-4 py-3 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 font-medium"
+                  >
+                    Request Return (7-Day Policy)
+                  </button>
                 </div>
               )}
 
               <div className="pt-6 border-t border-gray-200">
                 <h3 className="font-semibold text-gray-900 mb-3">Need Assistance?</h3>
-                <div className="space-y-3 text-sm">
-                  <div className="flex items-center space-x-3 text-gray-600">
+                <div className="space-y-2 text-sm text-gray-600">
+                  <div className="flex items-center space-x-2">
                     <Phone className="w-4 h-4" />
-                    <span>+91 99900-21009</span>
+                    <span>{supportPhone}</span>
                   </div>
-                  <div className="flex items-center space-x-3 text-gray-600">
+                  <div className="flex items-center space-x-2">
                     <Mail className="w-4 h-4" />
-                    <span>shailesh2081994@gmail.com</span>
+                    <span>{supportEmail}</span>
                   </div>
+                  <Link to="/support" className="inline-block mt-2 text-blue-600 underline font-medium">
+                    Open Support Ticket
+                  </Link>
                 </div>
               </div>
             </div>
           </div>
         </div>
       </div>
+
+      {showReturnModal && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-lg p-6 relative max-h-[90vh] overflow-y-auto">
+            <button onClick={() => setShowReturnModal(false)} className="absolute right-4 top-4 p-1.5 text-gray-500">
+              <X className="w-5 h-5" />
+            </button>
+            <h2 className="text-xl font-bold text-gray-900 mb-4">Request Return</h2>
+            <form onSubmit={handleSubmitReturn} className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Select Items &amp; Quantities</label>
+                <div className="space-y-2 border rounded-lg p-3">
+                  {(order.order_items || []).map((oi) => {
+                    const maxQ = oi.returnable_quantity ?? oi.active_quantity ?? oi.quantity;
+                    if (maxQ <= 0) return null;
+                    return (
+                      <div key={oi.id} className="flex items-center justify-between text-sm gap-2">
+                        <span className="truncate">{oi.product_name}</span>
+                        <input
+                          type="number"
+                          min={0}
+                          max={maxQ}
+                          value={returnQuantities[oi.id] ?? maxQ}
+                          onChange={(e) => setReturnQuantities({ ...returnQuantities, [oi.id]: Number(e.target.value) })}
+                          className="w-16 border rounded px-2 py-1 text-center"
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Reason</label>
+                <select
+                  value={returnReason}
+                  onChange={(e) => setReturnReason(e.target.value)}
+                  className="w-full border rounded-lg px-3 py-2 text-sm"
+                >
+                  <option>Damaged item received</option>
+                  <option>Wrong item or variant delivered</option>
+                  <option>Defective / chipped ceramic</option>
+                  <option>Item not as described</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Additional Details</label>
+                <textarea
+                  rows={3}
+                  value={returnComments}
+                  onChange={(e) => setReturnComments(e.target.value)}
+                  className="w-full border rounded-lg px-3 py-2 text-sm"
+                  placeholder="Describe the issue..."
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Upload Photos (Optional)</label>
+                <input
+                  type="file"
+                  multiple
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={(e) => setReturnImages(e.target.files)}
+                  className="w-full text-sm text-gray-600"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setShowReturnModal(false)} className="px-4 py-2 border rounded-lg text-sm">
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={submittingReturn}
+                  className="px-5 py-2 bg-gray-900 text-white rounded-lg text-sm font-semibold disabled:opacity-50"
+                >
+                  {submittingReturn ? "Submitting..." : "Submit Return Request"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
 
 export default OrderDetails;
-
-function generateInvoice(order) {
-  try {
-    const { jsPDF } = window.jspdf || {};
-    if (!jsPDF) return;
-
-    const doc = new jsPDF({ unit: "pt", format: "a4" });
-    const pageWidth = doc.internal.pageSize.getWidth();
-    const pageHeight = doc.internal.pageSize.getHeight();
-    const margin = 40;
-    let y = margin;
-
-    // ===== HEADER =====
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(22);
-    doc.text("CERAMICRY", margin, y);
-
-    try {
-      const img = new Image();
-      img.src = "/logo.png";
-      doc.addImage(img, "PNG", pageWidth - 130, y - 20, 80, 80);
-    } catch {}
-    y += 30;
-
-    doc.setFontSize(10);
-    doc.setFont("helvetica", "normal");
-    doc.text("Ceramicry Pvt. Ltd.", margin, y);
-    y += 12;
-    doc.text("123 Design Street, New Delhi, India - 110001", margin, y);
-    y += 12;
-    doc.text("GSTIN: 22ABCDE1234F1Z5 | CIN: U12345DL2023PTC123456", margin, y);
-    y += 20;
-
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(12);
-    doc.text("TAX INVOICE", margin, y);
-    y += 20;
-
-    // ===== ORDER DETAILS =====
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(11);
-    doc.text(`Order No: ${order.order_number || order.id}`, margin, y);
-    doc.text(
-      `Date: ${new Date(order.created_at).toLocaleDateString("en-IN")}`,
-      pageWidth - 180,
-      y
-    );
-    y += 20;
-
-    // ===== BILLING & SHIPPING =====
-    doc.setFont("helvetica", "bold");
-    doc.text("Billing Address:", margin, y);
-    doc.text("Shipping Address:", pageWidth / 2, y);
-    y += 16;
-
-    doc.setFont("helvetica", "normal");
-    const bill = order.billing_address || {};
-    const ship = order.shipping_address || {};
-
-    const drawAddress = (x, a) => {
-      const lines = [
-        a.name,
-        a.phone,
-        a.address_line1,
-        a.address_line2,
-        `${a.city || ""}, ${a.state || ""} - ${a.pincode || ""}`,
-        a.country,
-      ].filter(Boolean);
-      let yy = y;
-      lines.forEach((t) => {
-        doc.text(String(t), x, yy);
-        yy += 12;
-      });
-      return yy;
-    };
-
-    // ===== BILL & SHIP ADDRESSES =====
-    const yBill = drawAddress(margin, bill);
-    const yShip = drawAddress(pageWidth / 2, ship);
-    y = Math.max(yBill, yShip) + 25;
-
-    // ===== ITEMS TABLE HEADER =====
-    const tableTop = y;
-    const colX = {
-      sno: margin + 5,
-      item: margin + 50,
-      qty: pageWidth - 240,
-      price: pageWidth - 160,
-      total: pageWidth - 80,
-    };
-
-    // Draw shaded header background
-    doc.setFillColor(240, 240, 240);
-    doc.rect(margin, y - 10, pageWidth - 2 * margin, 24, "F");
-
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(11);
-    const headerY = y + 6;
-    doc.text("S.No", colX.sno, headerY);
-    doc.text("Item Description", colX.item, headerY);
-    doc.text("Qty", colX.qty, headerY);
-    doc.text("Price", colX.price, headerY);
-    doc.text("Total", colX.total, headerY);
-
-    y += 24;
-    doc.setLineWidth(0.5);
-    doc.line(margin, y, pageWidth - margin, y);
-    y += 6;
-
-    doc.setFont("helvetica", "normal");
-    let index = 1;
-
-    (order.order_items || []).forEach((it, rowIndex) => {
-      if (y > pageHeight - 100) {
-        doc.addPage();
-        y = margin + 20;
-
-        // Repeat table header
-        doc.setFillColor(240, 240, 240);
-        doc.rect(margin, y - 10, pageWidth - 2 * margin, 24, "F");
-        doc.setFont("helvetica", "bold");
-        doc.text("S.No", colX.sno, y + 5);
-        doc.text("Item Description", colX.item, y + 5);
-        doc.text("Qty", colX.qty, y + 5);
-        doc.text("Price", colX.price, y + 5);
-        doc.text("Total", colX.total, y + 5);
-        y += 30;
-        doc.setFont("helvetica", "normal");
-      }
-
-      // Alternating background (zebra rows)
-      if (rowIndex % 2 === 0) {
-        doc.setFillColor(250, 250, 250);
-        doc.rect(margin, y - 8, pageWidth - 2 * margin, 22, "F");
-      }
-
-      const name = it.product_name_with_variant || it.product_name;
-      const qty = String(it.quantity || 0);
-      const price = String(it.unit_price);
-      const total = String(it.total_price);
-
-      const lines = doc.splitTextToSize(name, colX.qty - colX.item - 10);
-      const lineHeight = 12;
-
-      // Draw table content
-      doc.text(String(index++), colX.sno, y + 4);
-      doc.text(lines, colX.item, y + 4);
-      doc.text(qty, colX.qty, y + 4);
-      doc.text(price, colX.price, y + 4, { align: "right" });
-      doc.text(total, colX.total, y + 4, { align: "right" });
-
-      y += lines.length * lineHeight;
-    });
-
-    // ===== TABLE BORDER =====
-    doc.setLineWidth(0.5);
-    doc.line(margin, tableTop - 10, pageWidth - margin, tableTop - 10); // top
-    doc.line(margin, y, pageWidth - margin, y); // bottom
-    doc.line(margin, tableTop - 10, margin, y); // left
-    doc.line(pageWidth - margin, tableTop - 10, pageWidth - margin, y); // right
-    y += 25;
-
-    // ===== SUMMARY SECTION =====
-    const summaryX = pageWidth - 220;
-    doc.setFontSize(11);
-    doc.setFont("helvetica", "normal");
-
-    const summary = [
-      ["Subtotal", order.subtotal],
-      ["Tax", order.tax_amount],
-      ["Shipping", order.shipping_amount],
-      ["Discount", -Math.abs(order.discount_amount || 0)],
-    ];
-
-    summary.forEach(([label, val]) => {
-      doc.text(label, summaryX, y);
-      doc.text(String(val), pageWidth - margin, y, { align: "right" });
-      y += 16;
-    });
-
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(12);
-    doc.text("Grand Total", summaryX, y);
-    doc.text(String(order.total_amount), pageWidth - margin, y, {
-      align: "right",
-    });
-
-    y += 12;
-
-    // ===== FOOTER =====
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(10);
-    doc.line(margin, pageHeight - 80, pageWidth - margin, pageHeight - 80);
-    doc.text(
-      "Thank you for shopping with Ceramicry!",
-      margin,
-      pageHeight - 60
-    );
-    doc.text(
-      "For returns or queries, contact: shailesh2081994@gmail.com | +91 99900-21009",
-      margin,
-      pageHeight - 45
-    );
-    doc.text(
-      "This is a computer-generated invoice and does not require a physical signature.",
-      margin,
-      pageHeight - 30
-    );
-
-    // ===== SAVE =====
-    doc.save(`invoice-${order.order_number || order.id}.pdf`);
-  } catch (err) {
-    console.error("Error generating invoice:", err);
-  }
-}

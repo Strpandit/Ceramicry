@@ -181,10 +181,6 @@ const CookiesPolicy = () => {
                   <p className="text-xs text-gray-600">INR (₹) format preferences</p>
                 </div>
                 <div className="border-l-4 border-blue-400 pl-3 py-2">
-                  <p className="font-semibold text-gray-800 text-sm">Wishlist Items</p>
-                  <p className="text-xs text-gray-600">Products saved for later</p>
-                </div>
-                <div className="border-l-4 border-blue-400 pl-3 py-2">
                   <p className="font-semibold text-gray-800 text-sm">Recently Viewed</p>
                   <p className="text-xs text-gray-600">Products you've browsed</p>
                 </div>

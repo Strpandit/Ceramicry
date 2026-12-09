@@ -68,7 +68,7 @@ const PrivacyPolicy = () => {
         <div className="bg-yellow-50 border-l-4 border-yellow-500 p-4 mb-6">
           <p className="text-sm text-gray-700">
             <strong>Note:</strong> We do not directly store your complete card details. All payment information is processed through 
-            PCI-DSS compliant payment gateways (Razorpay, Paytm, CCAvenue, etc.).
+            PCI-DSS compliant payment gateways (Cashfree Payments).
           </p>
         </div>
 

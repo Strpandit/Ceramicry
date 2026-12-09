@@ -1,9 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { X, ShoppingCart, Share2, Star, Check, Truck, Shield, RefreshCw, ChevronLeft, ChevronRight, Plus, Minus, Package } from 'lucide-react';
-import { useNavigate, useParams } from "react-router-dom";
-import { Toaster, toast } from 'react-hot-toast';
+import { useNavigate, useParams, Link } from "react-router-dom";
+import { toast } from 'react-hot-toast';
 import { useCart } from '../context/CartContext';
 import api from "../components/Api";
+import { extractApiError } from '../utils/validation';
+import PincodeChecker from '../components/PincodeChecker';
+import RecentlyViewedSection from '../components/RecentlyViewedSection';
+import { ProductRecommendations } from '../components/RecommendationsSection';
+import { getGuestToken, setGuestToken } from '../utils/guestSession';
+import { trackCommerceEvent } from '../utils/analytics';
 
 const ProductDetailsPage = () => {
   const navigate = useNavigate();
@@ -14,6 +20,7 @@ const ProductDetailsPage = () => {
   const [showReviewPopup, setShowReviewPopup] = useState(false);
   const [newReview, setNewReview] = useState({ title: "", comment: "", rating: 0 });
   const [loading, setLoading] = useState(true);
+  const [addingToCart, setAddingToCart] = useState(false);
   const [selectedImage, setSelectedImage] = useState(0);
   const [relatedProducts, setRelatedProducts] = useState([]);
   const [quantity, setQuantity] = useState(1);
@@ -23,8 +30,9 @@ const ProductDetailsPage = () => {
 
 
   const handleQuantityChange = (change) => {
+    const maxStock = selectedVariant?.stock_quantity || 1;
     const newQuantity = quantity + change;
-    if (newQuantity >= 1 && newQuantity <= product.pieces_count) {
+    if (newQuantity >= 1 && newQuantity <= maxStock) {
       setQuantity(newQuantity);
     }
   };
@@ -57,27 +65,44 @@ const ProductDetailsPage = () => {
     setSelectedVariant(variant || null);
   };
 
-  const ratingDistribution = [
-    { stars: 5, percentage: 75 },
-    { stars: 4, percentage: 15 },
-    { stars: 3, percentage: 7 },
-    { stars: 2, percentage: 2 },
-    { stars: 1, percentage: 1 }
-  ];
+  const ratingDistribution = useMemo(() => {
+    const total = reviews.length;
+    return [5, 4, 3, 2, 1].map((stars) => {
+      if (!total) return { stars, percentage: 0 };
+      const count = reviews.filter((r) => Number(r.rating) === stars).length;
+      return { stars, percentage: Math.round((count / total) * 100) };
+    });
+  }, [reviews]);
 
   useEffect(() => {
     const fetchProduct = async () => {
       try { 
         const res = await api.get(`/products/${slug}`);
-        setProduct(res.data.data);
+        const loadedProduct = res.data.data;
+        setProduct(loadedProduct);
+
+        if (loadedProduct) {
+          api
+            .post("recently_viewed", { product_slug: loadedProduct.slug, guest_token: getGuestToken() })
+            .then((rvRes) => {
+              if (rvRes.data?.guest_token) setGuestToken(rvRes.data.guest_token);
+            })
+            .catch(() => {});
+
+          trackCommerceEvent("view_item", {
+            currency: "INR",
+            value: Number(loadedProduct.variants?.[0]?.price || 0),
+            items: [{ item_id: loadedProduct.sku, item_name: loadedProduct.name }],
+          });
+        }
         
         // Set default variant if available
-        if (res.data.data?.variants?.[0]) {
-          setSelectedVariant(res.data.data.variants[0]);
+        if (loadedProduct?.variants?.[0]) {
+          setSelectedVariant(loadedProduct.variants[0]);
         }
       } catch (err) {
-        toast.error(err.response?.data?.errors || ["Something went wrong"]);
-        setProduct(null)
+        toast.error(extractApiError(err, "Failed to load product"));
+        setProduct(null);
       } finally {
         setLoading(false)
       }
@@ -91,7 +116,7 @@ const ProductDetailsPage = () => {
     if (!product) return;
     const fetchReviews = async () => {
       try {
-        const response = await api.get(`products/${product.id}/reviews`);
+        const response = await api.get(`products/${product.slug}/reviews`);
           setReviews(response.data.data);
       } catch {
         setReviews([]);
@@ -107,18 +132,31 @@ const ProductDetailsPage = () => {
       return;
     }
 
+    if (!newReview.rating || newReview.rating < 1) {
+      toast.error("Please select a star rating");
+      return;
+    }
+    if (!newReview.title.trim()) {
+      toast.error("Please enter a review title");
+      return;
+    }
+    if (newReview.comment.trim().length < 5) {
+      toast.error("Review comment must be at least 5 characters");
+      return;
+    }
+
     try {
       const res = await api.post(
-        `/products/${product.id}/reviews`,
-        { review: newReview },
-        { headers: { Token: `Bearer ${token}` } }
+        `/products/${product.slug}/reviews`,
+        { review: newReview }
       );
 
       setReviews([res.data.data, ...reviews]);
       setShowReviewPopup(false);
       setNewReview({ title: "", comment: "", rating: 0 });
+      toast.success("Review submitted successfully");
     } catch (error) {
-      toast.error(error.response?.data?.errors || "Failed to post review");
+      toast.error(extractApiError(error, "Failed to post review"));
     }
   };
 
@@ -178,29 +216,27 @@ const ProductDetailsPage = () => {
       toast.error("Please select an in-stock variant");
       return;
     }
-    setLoading(true);
+    setAddingToCart(true);
     try {
       const variantId = selectedVariant.id;
-      await addToCart(product.id, variantId, quantity && quantity > 0 ? quantity : 1);
+      await addToCart(product.slug, variantId, quantity && quantity > 0 ? quantity : 1);
       toast.success("Item added to cart!");
       navigate("/cart");
     } catch(err) {
-      toast.error(err.response?.data?.errors || "Failed to add item to cart");
+      toast.error(extractApiError(err, "Failed to add item to cart"));
     } finally {
-      setLoading(false);
+      setAddingToCart(false);
     }
   };
 
   const handleShare = async () => {
     if (!product) return;
 
-    const productName = product.name;
-    const slug = product.slug
-    const shareUrl = `https://ceramicry.netlify.app/product/${slug}`;
+    const shareUrl = `${window.location.origin}/product/${product.slug}`;
 
     if (navigator.share) {
       try {
-        await navigator.share({ title: productName, text: product.description, url: shareUrl });
+        await navigator.share({ title: product.name, text: product.description, url: shareUrl });
       } catch (error) {
         toast.error("Error sharing product:", error);
       }
@@ -213,17 +249,14 @@ const ProductDetailsPage = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
-       <Toaster position="top-right" />
-
-      {/* Breadcrumb */}
       <div className="bg-white border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 py-4">
           <div className="flex items-center space-x-2 text-sm text-gray-600">
-            <a href="/" className="hover:text-gray-900">Home</a>
+            <Link to="/" className="hover:text-gray-900">Home</Link>
             <span>/</span>
-            <a href="/product" className="hover:text-gray-900">Products</a>
+            <Link to="/product" className="hover:text-gray-900">Products</Link>
             <span>/</span>
-            <a href="/product" className="hover:text-gray-900">{product.subcategory.name}</a>
+            <Link to={`/product?subcategory=${encodeURIComponent(product.subcategory?.slug || "")}`} className="hover:text-gray-900">{product.subcategory?.name}</Link>
             <span>/</span>
             <span className="text-gray-900 font-medium">{product.name}</span>
           </div>
@@ -371,7 +404,7 @@ const ProductDetailsPage = () => {
                   <button
                     onClick={() => handleQuantityChange(1)}
                     className="p-3 hover:bg-gray-100 transition-colors"
-                    disabled={quantity >= product.stock_quantity}
+                    disabled={quantity >= (variant.stock_quantity || 1)}
                   >
                     <Plus className="w-5 h-5" />
                   </button>
@@ -435,12 +468,12 @@ const ProductDetailsPage = () => {
                   <span>Go to Cart</span>
                 </button>
               ) : (
-                <button 
+                <button
                   onClick={handleAddToCart}
-                  disabled={!inStock || (product.variants && product.variants.length > 1 && !selectedVariant)}
+                  disabled={!inStock || addingToCart || (product.variants && product.variants.length > 1 && !selectedVariant)}
                   className="flex-1 bg-gray-900 text-white py-4 rounded-lg font-semibold hover:bg-gray-800 transition-colors flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed">
                   <ShoppingCart className="w-5 h-5" />
-                  <span>Add to Cart</span>
+                  <span>{addingToCart ? "Adding..." : inStock ? "Add to Cart" : "Out of Stock"}</span>
                 </button>
               )}
               <button 
@@ -453,11 +486,11 @@ const ProductDetailsPage = () => {
               </button>
             </div>
 
-            <button 
+            <button
               onClick={handleAddToCart}
-              disabled={!inStock || (product.variants && product.variants.length > 1 && !selectedVariant)}
-              className="w-full bg-gray-100 text-gray-900 py-4 rounded-lg font-semibold hover:bg-gray-200 transition-colors mb-6">
-              Buy Now
+              disabled={!inStock || addingToCart || (product.variants && product.variants.length > 1 && !selectedVariant)}
+              className="w-full bg-gray-100 text-gray-900 py-4 rounded-lg font-semibold hover:bg-gray-200 transition-colors mb-6 disabled:opacity-50">
+              {addingToCart ? "Processing..." : "Buy Now"}
             </button>
 
             {/* Benefits */}
@@ -480,7 +513,7 @@ const ProductDetailsPage = () => {
                 <RefreshCw className="w-6 h-6 text-gray-600 flex-shrink-0" />
                 <div>
                   <p className="font-semibold text-gray-900">Easy Returns</p>
-                  <p className="text-sm text-gray-600">30-day return policy</p>
+                  <p className="text-sm text-gray-600">7-day return policy</p>
                 </div>
               </div>
               <div className="flex items-start space-x-3">
@@ -490,6 +523,10 @@ const ProductDetailsPage = () => {
                   <p className="text-sm text-gray-600">Available at checkout</p>
                 </div>
               </div>
+            </div>
+
+            <div className="mt-6">
+              <PincodeChecker productSlug={product.slug} />
             </div>
           </div>
         </div>
@@ -736,7 +773,7 @@ const ProductDetailsPage = () => {
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {relatedProducts.map((item) => {
                 const firstVariant = item.variants?.[0];
-                const productImg = firstVariant?.product_images?.[0]?.url || staticImage;
+                const productImg = firstVariant?.product_images?.[0] || staticImage;
                 return (
                   <div
                     key={item.id}
@@ -775,6 +812,10 @@ const ProductDetailsPage = () => {
           )}
         </div>
       </div>
+
+      <ProductRecommendations productSlug={product.slug} type="frequently_bought_together" title="Frequently Bought Together" limit={4} />
+      <ProductRecommendations productSlug={product.slug} type="customers_also_viewed" title="Customers Also Viewed" limit={4} />
+      <RecentlyViewedSection title="Your Recently Viewed Items" excludeSlug={product.slug} />
     </div>
   );
 };

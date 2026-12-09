@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import { Facebook, Instagram, Twitter, Mail, Phone, MapPin } from "lucide-react";
 
 const Footer = () => {
@@ -7,8 +8,9 @@ const Footer = () => {
     "Quick Links": [
       { name: "About Us", href: "/about" },
       { name: "Contact Us", href: "/contact" },
+      { name: "Help & Support", href: "/support" },
+      { name: "Returns & Refunds", href: "/returns" },
       { name: "Shipping & Returns", href: "/shipping-return" },
-      { name: "Delivery Partner", href: "/agent/login" },
     ],
     Categories: [
       { name: "Dinnerware", href: "/product?category=dinnerware" },
@@ -62,12 +64,12 @@ const Footer = () => {
               <ul className="space-y-2">
                 {links.map((link) => (
                   <li key={link.name}>
-                    <a
-                      href={link.href}
+                    <Link
+                      to={link.href}
                       className="text-gray-600 hover:text-gray-900 transition-colors text-sm"
                     >
                       {link.name}
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -101,18 +103,26 @@ const Footer = () => {
           <div className="text-sm text-gray-600">
             <p>&copy; {new Date().getFullYear()} Ceramicry. All Rights Reserved.</p>
           </div>
-          <div className="flex items-center gap-4 text-sm text-gray-600">
-            <a href="/privacy-policy" className="hover:text-gray-900 transition-colors">
+          <div className="flex items-center flex-wrap gap-4 text-sm text-gray-600">
+            <Link to="/privacy-policy" className="hover:text-gray-900 transition-colors">
               Privacy Policy
-            </a>
+            </Link>
             <span>•</span>
-            <a href="terms-conditions" className="hover:text-gray-900 transition-colors">
+            <Link to="/terms-conditions" className="hover:text-gray-900 transition-colors">
               Terms of Service
-            </a>
+            </Link>
             <span>•</span>
-            <a href="/cookies-policy" className="hover:text-gray-900 transition-colors">
+            <Link to="/legal/cancellation-policy" className="hover:text-gray-900 transition-colors">
+              Cancellation Policy
+            </Link>
+            <span>•</span>
+            <Link to="/legal/grievance-redressal" className="hover:text-gray-900 transition-colors">
+              Grievance Redressal
+            </Link>
+            <span>•</span>
+            <Link to="/cookies-policy" className="hover:text-gray-900 transition-colors">
               Cookie Policy
-            </a>
+            </Link>
           </div>
         </div>
       </div>
