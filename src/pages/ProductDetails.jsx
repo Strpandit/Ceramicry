@@ -422,15 +422,6 @@ const ProductDetailsPage = () => {
               </button>
             </div>
 
-            <button
-              type="button"
-              onClick={() => add({ goToCheckout: true })}
-              disabled={!inStock || adding}
-              className="mb-6 w-full rounded-lg bg-gray-100 py-4 font-semibold text-gray-900 transition-colors hover:bg-gray-200 disabled:opacity-50"
-            >
-              {adding ? "Processing..." : "Buy Now"}
-            </button>
-
             <ul className="grid grid-cols-2 gap-4 border-t border-gray-200 pt-6">
               <li className="flex items-start space-x-3">
                 <Truck className="h-6 w-6 flex-shrink-0 text-gray-600" aria-hidden="true" />

@@ -1,23 +1,26 @@
-import React from "react";
-
 import Seo from "../common/Seo";
+import { formatINR, usePublicConfig } from "../../lib/catalog";
+
 const ShippingPolicy = () => {
+  const config = usePublicConfig();
+  const standardFee = formatINR(config?.default_shipping_fee ?? 199);
+  const freeThreshold = formatINR(config?.free_shipping_threshold ?? 10000);
   return (
-    <div className="max-w-4xl mx-auto p-6 bg-white">
+    <div className="max-w-4xl mx-auto px-6 py-10 bg-white text-[#4E3122]">
       <Seo
         title="Shipping & Returns"
         description="Delivery timelines, shipping charges and the return process at Ceramicry."
       />
-      <h1 className="text-center text-4xl font-bold text-purple-700 mb-6 pb-4 border-b-4 border-purple-600">
+      <h1 className="text-center text-4xl font-bold text-[#4E3122] mb-6 pb-4 border-b-4 border-[#E3C79B]">
         Shipping & Return Policy
       </h1>
 
       {/* Shipping Policy */}
       <section className="mb-10">
-        <h2 className="text-3xl font-bold text-purple-600 mb-4">Shipping Policy</h2>
+        <h2 className="text-3xl font-bold text-[#4E3122] mb-4">Shipping Policy</h2>
 
-        <div className="bg-gradient-to-r from-purple-50 to-blue-50 p-5 border-l-4 border-purple-600 rounded-lg mb-6">
-          <p className="font-semibold text-lg mb-2">📦 Processing Time</p>
+        <div className="bg-[#FAF6F0] p-5 border-l-4 border-[#E3C79B] rounded-lg mb-6">
+          <p className="font-semibold text-lg mb-2">Processing Time</p>
           <p>
             Orders are typically processed within 1-3 business days (Monday-Saturday, excluding public holidays and
             Sundays).
@@ -25,26 +28,25 @@ const ShippingPolicy = () => {
         </div>
 
         <div className="mb-6">
-          <h3 className="text-xl font-semibold text-purple-700 mb-3">Shipping Methods & Charges</h3>
+          <h3 className="text-xl font-semibold text-[#4E3122] mb-3">Shipping Methods & Charges</h3>
           <div className="space-y-3">
-            <div className="border-l-4 border-purple-400 pl-4 py-2">
-              <p className="font-semibold">Standard Shipping (5-7 business days)</p>
-              <p className="text-gray-700">₹500 - Free shipping on orders above ₹10000</p>
+            <div className="border-l-4 border-[#E3C79B] pl-4 py-2">
+              <p className="font-semibold">Standard Shiprocket Courier Delivery (3-7 business days)</p>
+              <p className="text-gray-700">
+                {standardFee} (plus applicable GST) — Free shipping on orders of {freeThreshold} or more
+              </p>
             </div>
-            <div className="border-l-4 border-purple-400 pl-4 py-2">
-              <p className="font-semibold">Express Shipping (2-3 business days)</p>
-              <p className="text-gray-700">₹199 - Available in major metros and cities</p>
-            </div>
-            <div className="border-l-4 border-purple-400 pl-4 py-2">
-              <p className="font-semibold">Same Day Delivery (Select Cities Only)</p>
-              <p className="text-gray-700">₹299 - Available in Delhi NCR</p>
-              <p className="text-sm text-gray-600 italic">Order before 12 PM for same-day delivery</p>
+            <div className="border-l-4 border-[#E3C79B] pl-4 py-2">
+              <p className="font-semibold">Metro &amp; Priority Pincodes (2-5 business days)</p>
+              <p className="text-gray-700">
+                Estimated delivery dates are calculated dynamically per pincode via Shiprocket at checkout
+              </p>
             </div>
           </div>
         </div>
 
         <div className="mb-6">
-          <h3 className="text-xl font-semibold text-purple-700 mb-3">Serviceable Areas</h3>
+          <h3 className="text-xl font-semibold text-[#4E3122] mb-3">Serviceable Areas</h3>
           <p className="mb-3">We ship across India to the following:</p>
           <ul className="list-disc ml-6 space-y-2 text-gray-700">
             <li>All major cities and metros</li>
@@ -62,7 +64,7 @@ const ShippingPolicy = () => {
         </div>
 
         <div className="mb-6">
-          <h3 className="text-xl font-semibold text-purple-700 mb-3">Packaging & Handling</h3>
+          <h3 className="text-xl font-semibold text-[#4E3122] mb-3">Packaging & Handling</h3>
           <p className="mb-3">All Ceramicry products are carefully packaged to ensure safe transit:</p>
           <ul className="list-disc ml-6 space-y-2 text-gray-700">
             <li>Individual wrapping with bubble wrap for each piece</li>
@@ -74,7 +76,7 @@ const ShippingPolicy = () => {
         </div>
 
         <div className="mb-6">
-          <h3 className="text-xl font-semibold text-purple-700 mb-3">Order Tracking</h3>
+          <h3 className="text-xl font-semibold text-[#4E3122] mb-3">Order Tracking</h3>
           <p className="mb-3">Once your order is dispatched, you will receive:</p>
           <ul className="list-disc ml-6 space-y-2 text-gray-700">
             <li>Shipping confirmation email with tracking number</li>
@@ -85,7 +87,7 @@ const ShippingPolicy = () => {
         </div>
 
         <div className="mb-6">
-          <h3 className="text-xl font-semibold text-purple-700 mb-3">Delivery Attempts</h3>
+          <h3 className="text-xl font-semibold text-[#4E3122] mb-3">Delivery Attempts</h3>
           <ul className="list-disc ml-6 space-y-2 text-gray-700">
             <li>Our courier partners will make up to 3 delivery attempts</li>
             <li>If delivery fails after 3 attempts, the order will be returned to our warehouse</li>
@@ -99,18 +101,20 @@ const ShippingPolicy = () => {
         </div>
 
         <div className="mb-6">
-          <h3 className="text-xl font-semibold text-purple-700 mb-3">Cash on Delivery (COD)</h3>
+          <h3 className="text-xl font-semibold text-[#4E3122] mb-3">Cash on Delivery (COD)</h3>
           <p className="mb-3">COD is available across India with the following terms:</p>
           <ul className="list-disc ml-6 space-y-2 text-gray-700">
-            <li>Additional COD handling charges: ₹50 per order</li>
+            <li>
+              No extra COD handling fee above standard shipping charges (exact payable total is confirmed at checkout)
+            </li>
             <li>COD available for orders up to ₹50,000</li>
             <li>Please keep exact change ready for smooth delivery</li>
             <li>COD orders may require additional verification</li>
           </ul>
         </div>
 
-        <div className="bg-yellow-50 border-l-4 border-yellow-500 p-4 mb-6">
-          <p className="font-semibold text-yellow-800 mb-2">⚠️ Important Notes</p>
+        <div className="bg-[#FAF6F0] border-l-4 border-[#E3C79B] p-4 mb-6">
+          <p className="font-semibold text-[#4E3122] mb-2">Important Notes</p>
           <ul className="list-disc ml-6 space-y-1 text-gray-700 text-sm">
             <li>
               Delivery times are estimates and may vary due to courier delays, weather conditions, political situations,
@@ -125,10 +129,10 @@ const ShippingPolicy = () => {
 
       {/* Return & Exchange Policy */}
       <section className="mb-10">
-        <h2 className="text-3xl font-bold text-purple-600 mb-4">Return & Exchange Policy</h2>
+        <h2 className="text-3xl font-bold text-[#4E3122] mb-4">Return & Exchange Policy</h2>
 
-        <div className="bg-gradient-to-r from-purple-50 to-blue-50 p-5 border-l-4 border-purple-600 rounded-lg mb-6">
-          <p className="font-semibold text-lg mb-2">🔄 Return Window</p>
+        <div className="bg-[#FAF6F0] p-5 border-l-4 border-[#E3C79B] rounded-lg mb-6">
+          <p className="font-semibold text-lg mb-2">Return Window</p>
           <p>7 days from the date of delivery for returns and exchanges</p>
           <p className="text-sm text-gray-600 mt-2 italic">
             As per Consumer Protection Act, 2019 and Consumer Protection (E-Commerce) Rules, 2020
@@ -136,7 +140,7 @@ const ShippingPolicy = () => {
         </div>
 
         <div className="mb-6">
-          <h3 className="text-xl font-semibold text-purple-700 mb-3">Eligible for Return/Exchange</h3>
+          <h3 className="text-xl font-semibold text-[#4E3122] mb-3">Eligible for Return/Exchange</h3>
           <ul className="list-disc ml-6 space-y-2 text-gray-700">
             <li>Manufacturing defects or quality issues</li>
             <li>Damaged or broken products (chips, cracks, scratches)</li>
@@ -148,7 +152,7 @@ const ShippingPolicy = () => {
         </div>
 
         <div className="mb-6">
-          <h3 className="text-xl font-semibold text-purple-700 mb-3">Non-Returnable Items</h3>
+          <h3 className="text-xl font-semibold text-[#4E3122] mb-3">Non-Returnable Items</h3>
           <ul className="list-disc ml-6 space-y-2 text-gray-700">
             <li>Products damaged due to misuse, mishandling, or improper care</li>
             <li>Customized or personalized dinnerware items</li>
@@ -161,7 +165,7 @@ const ShippingPolicy = () => {
         </div>
 
         <div className="mb-6">
-          <h3 className="text-xl font-semibold text-purple-700 mb-3">How to Initiate Return/Exchange</h3>
+          <h3 className="text-xl font-semibold text-[#4E3122] mb-3">How to Initiate Return/Exchange</h3>
           <ol className="list-decimal ml-6 space-y-3 text-gray-700">
             <li>
               <strong>Contact Us Within 7 Days:</strong>
@@ -209,16 +213,16 @@ const ShippingPolicy = () => {
         </div>
 
         <div className="mb-6">
-          <h3 className="text-xl font-semibold text-purple-700 mb-3">Refund Process</h3>
+          <h3 className="text-xl font-semibold text-[#4E3122] mb-3">Refund Process</h3>
           <div className="space-y-3">
-            <div className="border-l-4 border-green-400 pl-4 py-2">
+            <div className="border-l-4 border-[#E3C79B] pl-4 py-2">
               <p className="font-semibold">Prepaid Orders (Card/UPI/Netbanking/Wallet)</p>
               <p className="text-gray-700">
                 Refund will be credited to the original payment method within 5-7 business days after we receive and
                 inspect the returned product
               </p>
             </div>
-            <div className="border-l-4 border-green-400 pl-4 py-2">
+            <div className="border-l-4 border-[#E3C79B] pl-4 py-2">
               <p className="font-semibold">Cash on Delivery (COD) Orders</p>
               <p className="text-gray-700">
                 Refund will be processed via NEFT/IMPS to your bank account. Please provide account details (Account
@@ -233,7 +237,7 @@ const ShippingPolicy = () => {
         </div>
 
         <div className="mb-6">
-          <h3 className="text-xl font-semibold text-purple-700 mb-3">Exchange Policy</h3>
+          <h3 className="text-xl font-semibold text-[#4E3122] mb-3">Exchange Policy</h3>
           <ul className="list-disc ml-6 space-y-2 text-gray-700">
             <li>Exchanges are subject to product availability</li>
             <li>If exchanged product has price difference, you need to pay/receive the difference amount</li>
@@ -244,9 +248,9 @@ const ShippingPolicy = () => {
         </div>
 
         <div className="mb-6">
-          <h3 className="text-xl font-semibold text-purple-700 mb-3">Cancellation Policy</h3>
+          <h3 className="text-xl font-semibold text-[#4E3122] mb-3">Cancellation Policy</h3>
 
-          <h4 className="text-lg font-semibold text-purple-600 mt-4 mb-2">Before Dispatch</h4>
+          <h4 className="text-lg font-semibold text-[#4E3122] mt-4 mb-2">Before Dispatch</h4>
           <ul className="list-disc ml-6 space-y-2 text-gray-700 mb-4">
             <li>Orders can be cancelled anytime before dispatch</li>
             <li>No cancellation charges</li>
@@ -254,7 +258,7 @@ const ShippingPolicy = () => {
             <li>Contact customer support or cancel directly from your account</li>
           </ul>
 
-          <h4 className="text-lg font-semibold text-purple-600 mt-4 mb-2">After Dispatch</h4>
+          <h4 className="text-lg font-semibold text-[#4E3122] mt-4 mb-2">After Dispatch</h4>
           <ul className="list-disc ml-6 space-y-2 text-gray-700">
             <li>Orders cannot be cancelled once dispatched</li>
             <li>You can refuse delivery at the time of receipt</li>
@@ -264,9 +268,9 @@ const ShippingPolicy = () => {
         </div>
 
         <div className="mb-6">
-          <h3 className="text-xl font-semibold text-purple-700 mb-3">Damaged/Defective Product Claims</h3>
-          <div className="bg-red-50 border-l-4 border-red-500 p-4">
-            <p className="font-semibold text-red-800 mb-3">⚠️ Mandatory Requirements for Damage Claims:</p>
+          <h3 className="text-xl font-semibold text-[#4E3122] mb-3">Damaged/Defective Product Claims</h3>
+          <div className="bg-[#FAF6F0] border-l-4 border-[#E3C79B] p-4">
+            <p className="font-semibold text-[#4E3122] mb-3">Mandatory Requirements for Damage Claims:</p>
             <ul className="list-disc ml-6 space-y-2 text-gray-700">
               <li>
                 <strong>Unboxing Video:</strong> Record a complete unboxing video showing package condition, opening,
@@ -290,7 +294,7 @@ const ShippingPolicy = () => {
         </div>
 
         <div className="mb-6">
-          <h3 className="text-xl font-semibold text-purple-700 mb-3">Quality Guarantee</h3>
+          <h3 className="text-xl font-semibold text-[#4E3122] mb-3">Quality Guarantee</h3>
           <p className="mb-3">Ceramicry products come with quality assurance:</p>
           <ul className="list-disc ml-6 space-y-2 text-gray-700">
             <li>All products undergo quality check before dispatch</li>
@@ -301,8 +305,8 @@ const ShippingPolicy = () => {
           </ul>
         </div>
 
-        <div className="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6">
-          <p className="font-semibold text-blue-800 mb-2">💡 Consumer Rights</p>
+        <div className="bg-[#FAF6F0] border-l-4 border-[#E3C79B] p-4 mb-6">
+          <p className="font-semibold text-[#4E3122] mb-2">Consumer Rights</p>
           <p className="text-gray-700 text-sm">
             As per the Consumer Protection Act, 2019, you have the right to fair trade practices and the right to seek
             redressal. For any grievances, you can contact our Grievance Officer (details below) or approach the
@@ -313,24 +317,24 @@ const ShippingPolicy = () => {
       </section>
 
       {/* Contact Information */}
-      <section className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white p-6 rounded-lg">
-        <h3 className="text-2xl font-semibold mb-4">📞 Contact Us</h3>
+      <section className="bg-[#FAF6F0] border border-[#E3C79B] text-[#4E3122] p-6 rounded-lg">
+        <h3 className="text-2xl font-semibold mb-4">Contact Us</h3>
         <div className="space-y-2">
           <p>
             <strong>Customer Support:</strong>
           </p>
-          <p>📧 Email: shailesh2081994@gmail.com</p>
-          <p>📱 Phone: +91 99900-21009</p>
-          <p>💬 WhatsApp: +91 99900-21009</p>
+          <p>Email: shailesh2081994@gmail.com</p>
+          <p>Phone: +91 99900-21009</p>
+          <p>WhatsApp: +91 99900-21009</p>
 
-          <div className="mt-4 pt-4 border-t border-purple-400">
+          <div className="mt-4 pt-4 border-t border-[#E3C79B]">
             <p>
               <strong>Grievance Officer:</strong>
             </p>
             <p>Name: Shailesh Kumar</p>
             <p>Email: shailesh2081994@gmail.com</p>
             <p>Phone: +91 99900-21009</p>
-            <p className="text-sm mt-2 text-purple-100">
+            <p className="text-sm mt-2 text-[#4E3122]/75">
               Response time: Within 48 hours (as per Consumer Protection Act, 2019)
             </p>
           </div>

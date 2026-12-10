@@ -16,7 +16,7 @@ const CategoryList = () => {
 
   if (loading) {
     return (
-      <section className="py-16 px-4 bg-gray-50">
+      <section className="border-t border-[#E3C79B]/70 bg-white px-4 py-16">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-12">
             <div className="h-8 bg-gray-200 rounded-lg w-64 mx-auto mb-4 animate-pulse"></div>
@@ -37,19 +37,18 @@ const CategoryList = () => {
   }
 
   return (
-    <section className="py-16 px-4 bg-gray-50 relative overflow-hidden">
-      {/* Background Pattern */}
-      <div className="absolute inset-0 opacity-5">
-        <div className="absolute top-10 left-10 w-32 h-32 bg-gray-400 rounded-full"></div>
-        <div className="absolute top-40 right-20 w-24 h-24 bg-gray-400 rounded-full"></div>
-        <div className="absolute bottom-20 left-1/4 w-16 h-16 bg-gray-400 rounded-full"></div>
-      </div>
-
-      <div className="max-w-6xl mx-auto relative">
+    <section className="relative overflow-hidden border-t border-[#E3C79B]/70 bg-white px-4 py-16">
+      <div className="relative mx-auto max-w-6xl">
         {/* Header */}
-        <div className="text-center mb-12">
-          <h2 className="text-4xl font-bold text-gray-900 mb-4">Shop by Category</h2>
-          <p className="text-gray-600 max-w-2xl mx-auto text-lg">
+        <div className="mb-12 text-center">
+          <span className="mb-3 inline-block rounded-full bg-[#A9512A]/10 px-4 py-1 text-xs font-bold uppercase tracking-[0.25em] text-[#A9512A]">
+            Curated Collections
+          </span>
+          <h2 className="text-4xl font-extrabold tracking-tight text-[#4E3122] md:text-5xl">
+            Shop by <span className="italic text-[#A9512A]">Category</span>
+          </h2>
+          <div className="mx-auto mt-3.5 h-1 w-14 rounded-full bg-gradient-to-r from-[#A9512A] to-[#E3C79B]" />
+          <p className="mx-auto mt-4 max-w-2xl text-base text-[#4E3122]/75 md:text-lg">
             Discover our carefully curated collections of handcrafted ceramic items, each piece designed to elevate your
             dining experience.
           </p>

@@ -6,7 +6,7 @@ import { useCart } from "../context/CartContext";
 import api, { metaOf, unwrap } from "../components/Api";
 import SearchBar from "../components/SearchBar";
 import { subscribeNotifications } from "../utils/notificationCable";
-import { categoryPath, formatINR, useCategories, usePublicConfig } from "../lib/catalog";
+import { categoryPath, useCategories, usePublicConfig } from "../lib/catalog";
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -64,19 +64,23 @@ const Header = () => {
   );
 
   const supportPhone = config?.support_phone || import.meta.env.REACT_APP_SUPPORT_PHONE || "+91 99900-21009";
-  const threshold = config?.free_shipping_threshold ?? 10000;
 
   return (
-    <header className="sticky top-0 z-50 bg-white shadow-md">
-      <div className="flex items-center justify-between border-b bg-white px-6 py-2 text-sm text-gray-600">
-        <span>Free delivery on orders of {formatINR(threshold)} or more</span>
+    <header className="sticky top-0 z-50 border-b border-[#E3C79B]/50 bg-white/95 shadow-sm backdrop-blur-md">
+      <div className="flex items-center justify-between border-b border-[#E3C79B]/35 bg-[#FAF6F0]/70 px-6 py-1.5 text-xs text-[#4E3122]/80">
+        <span className="font-medium tracking-wide">
+          Artisanal Ceramic Tableware &bull; Pan-India Shiprocket Delivery
+        </span>
         <div className="flex items-center space-x-4">
-          <a href={`tel:${supportPhone.replace(/[^+\d]/g, "")}`} className="hidden hover:text-black sm:inline">
+          <a
+            href={`tel:${supportPhone.replace(/[^+\d]/g, "")}`}
+            className="hidden transition-colors hover:text-[#A9512A] sm:inline"
+          >
             Customer Service: {supportPhone}
           </a>
           <Link
             to={user ? "/support" : "/contact"}
-            className="hidden items-center gap-1 hover:text-black md:inline-flex"
+            className="hidden items-center gap-1 transition-colors hover:text-[#A9512A] md:inline-flex"
           >
             <LifeBuoy size={14} aria-hidden="true" />
             <span>Help &amp; Support</span>
@@ -84,9 +88,9 @@ const Header = () => {
           <button
             type="button"
             onClick={() => navigate(user ? "/user-profile" : "/login")}
-            className="hidden items-center space-x-1 hover:text-black lg:flex"
+            className="hidden items-center space-x-1 font-semibold text-[#4E3122] transition-colors hover:text-[#A9512A] lg:flex"
           >
-            <User size={16} aria-hidden="true" />
+            <User size={15} aria-hidden="true" />
             <span>{user ? user.full_name?.split(" ")[0] || "Account" : "Sign In"}</span>
           </button>
         </div>
@@ -99,6 +103,7 @@ const Header = () => {
 
         <nav className="relative ml-4 hidden space-x-6 lg:flex" aria-label="Product categories">
           {categories.map((cat) => (
+            /* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- hover/focus container for dropdown menu */
             <div
               key={cat.slug}
               className="relative"
@@ -110,7 +115,7 @@ const Header = () => {
                 to={categoryPath(cat.slug)}
                 aria-haspopup={cat.subcategories?.length > 0 ? "true" : undefined}
                 aria-expanded={activeCategory === cat.slug}
-                className="flex items-center space-x-1 py-1 text-gray-700 transition-colors duration-200 hover:text-black"
+                className="flex items-center space-x-1 py-1 text-sm font-bold uppercase tracking-wider text-[#4E3122] transition-colors duration-200 hover:text-[#A9512A]"
               >
                 <span>{cat.name}</span>
                 <ChevronDown className="h-4 w-4" aria-hidden="true" />
@@ -161,12 +166,12 @@ const Header = () => {
 
           <Link
             to="/cart"
-            className="relative p-1.5 text-gray-700 transition-colors hover:text-black"
+            className="relative p-1.5 text-[#4E3122] transition-colors hover:text-[#A9512A]"
             aria-label={`Cart${totalItems ? `, ${totalItems} items` : ""}`}
           >
             <ShoppingCart size={22} aria-hidden="true" />
             {totalItems > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-gray-900 px-1 text-[11px] font-bold text-white">
+              <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#A9512A] px-1 text-[11px] font-bold text-[#FAF6F0]">
                 {totalItems > 99 ? "99+" : totalItems}
               </span>
             )}

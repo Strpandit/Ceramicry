@@ -183,10 +183,10 @@ export default function AddressFormModal({ initial, addressId, onClose, onSaved 
           role="dialog"
           aria-modal="true"
           aria-labelledby={`${uid}-title`}
-          className="relative w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl outline-none"
+          className="relative w-full max-w-lg overflow-hidden rounded-lg bg-white shadow-xl outline-none"
         >
           <div className="flex items-center justify-between border-b border-gray-200 bg-gray-50 px-6 py-4">
-            <h2 id={`${uid}-title`} className="text-xl font-bold text-gray-900">
+            <h2 id={`${uid}-title`} className="text-base font-semibold text-gray-900">
               {addressId ? "Edit Address" : "Add New Address"}
             </h2>
             <button

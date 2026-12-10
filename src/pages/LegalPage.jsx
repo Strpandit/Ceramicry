@@ -33,15 +33,15 @@ const LegalPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-12 px-4">
+    <div className="min-h-screen bg-[#FAF6F0]/60 py-12 px-4">
       <Seo title={page.title} />
-      <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-sm border border-gray-200 p-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">{page.title}</h1>
-        <p className="text-xs text-gray-500 mb-6">
+      <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-sm border border-[#E3C79B]/60 p-8">
+        <h1 className="text-3xl font-bold text-[#4E3122] mb-2 border-b border-[#E3C79B] pb-4">{page.title}</h1>
+        <p className="text-xs text-[#4E3122]/60 mb-6 mt-3">
           Version {page.version}{" "}
           {page.published_at ? `• Effective ${new Date(page.published_at).toLocaleDateString("en-IN")}` : ""}
         </p>
-        <div className="prose max-w-none text-gray-700 whitespace-pre-line leading-relaxed">{page.content}</div>
+        <div className="prose max-w-none text-[#4E3122]/85 whitespace-pre-line leading-relaxed">{page.content}</div>
       </div>
     </div>
   );

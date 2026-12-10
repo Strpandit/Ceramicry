@@ -1,5 +1,3 @@
-import React from "react";
-
 const SkeletonCard = () => {
   return (
     <div className="animate-pulse bg-white border rounded-lg p-3">

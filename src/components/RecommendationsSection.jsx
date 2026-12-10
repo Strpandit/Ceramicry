@@ -8,11 +8,18 @@ export const RecommendationRow = ({ title, products = [] }) => {
   if (!products || products.length === 0) return null;
 
   return (
-    <section className="border-t border-gray-100 bg-gray-50 px-4 py-10" aria-label={title}>
+    <section className="border-t border-[#E3C79B]/40 bg-white px-4 py-12" aria-label={title}>
       <div className="mx-auto max-w-7xl">
-        <div className="mb-6 flex items-center gap-2">
-          <Sparkles className="h-5 w-5 text-amber-600" aria-hidden="true" />
-          <h2 className="text-2xl font-bold text-gray-900">{title}</h2>
+        <div className="mb-8 flex items-center gap-3">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FAF6F0] text-[#A9512A] ring-1 ring-[#E3C79B]/60">
+            <Sparkles className="h-4 w-4" aria-hidden="true" />
+          </div>
+          <div>
+            <span className="block text-[10px] font-bold uppercase tracking-[0.25em] text-[#A9512A]">
+              Curated For You
+            </span>
+            <h2 className="text-2xl font-extrabold tracking-tight text-[#4E3122]">{title}</h2>
+          </div>
         </div>
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {products.map((item) => (

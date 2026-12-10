@@ -419,40 +419,6 @@ const ContactPage = () => {
             </div>
           </div>
         </div>
-
-        {/* Map Section */}
-        <div className="mt-16">
-          <div className="bg-white rounded-2xl shadow-xl overflow-hidden">
-            <div className="p-8 border-b">
-              <div className="flex items-center mb-4">
-                <MapPin className="text-purple-600 mr-3" size={24} />
-                <h2 className="text-2xl font-bold text-gray-900">Visit Our Showroom</h2>
-              </div>
-              <p className="text-gray-600">
-                Come see our beautiful ceramic collection in person at our showroom. Our experts are ready to help you
-                find the perfect pieces for your home.
-              </p>
-            </div>
-
-            {/* Placeholder for Map */}
-            <div className="h-64 bg-gray-200 flex items-center justify-center">
-              <div className="text-center">
-                {/* <MapPin className="mx-auto text-gray-400 mb-2" size={48} />
-                <p className="text-gray-500">Interactive Map</p>
-                <p className="text-sm text-gray-400">123 Pottery Lane, Artisan City</p> */}
-                <iframe
-                  title="google-map"
-                  src="https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d3499.869427099817!2d77.25751677550305!3d28.69355227563145!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zMjjCsDQxJzM2LjgiTiA3N8KwMTUnMzYuMyJF!5e0!3m2!1sen!2sin!4v1764909944356!5m2!1sen!2sin"
-                  width="600"
-                  height="450"
-                  allowFullScreen=""
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                ></iframe>
-              </div>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   );

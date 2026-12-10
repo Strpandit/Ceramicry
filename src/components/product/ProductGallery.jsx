@@ -16,6 +16,7 @@ export default function ProductGallery({ images = [], thumbnails = [], name, dis
     <div>
       <div className="mb-4 overflow-hidden rounded-2xl bg-white shadow-lg">
         <div className="group relative flex aspect-square items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200">
+          {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- broken image fallback handler */}
           <img
             src={gallery[selected]}
             alt={`${name}, view ${selected + 1} of ${gallery.length}`}

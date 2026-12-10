@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from "react";
 import { Link, Route, Routes } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import Header from "./components/Header";
+import PromoCampaignsBanner from "./components/PromoCampaignsBanner";
 import Footer from "./components/Footer";
 import GoToTopButton from "./components/GoToTopButton";
 import ConsentBanner from "./components/common/ConsentBanner";
@@ -77,6 +78,7 @@ function App() {
         position="top-right"
         toastOptions={{ duration: 3500, style: { borderRadius: "10px", fontSize: "14px" } }}
       />
+      <PromoCampaignsBanner />
       <Header />
       <main id="main-content">
         <ErrorBoundary>

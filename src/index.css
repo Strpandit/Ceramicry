@@ -192,7 +192,33 @@
 }
 
 .hover-glow:hover {
-  box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+  box-shadow: 0 0 24px rgba(169, 81, 42, 0.28);
+}
+
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(200%);
+  }
+}
+
+.animate-shimmer-sweep {
+  animation: shimmerSweep 4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fadeInUp,
+  .animate-fadeInScale,
+  .animate-slideInLeft,
+  .animate-slideInRight,
+  .animate-pulse-slow,
+  .animate-bounce-slow,
+  .animate-shimmer-sweep,
+  .animate-scroll {
+    animation: none !important;
+  }
 }
 
 /* Masonry layout utilities */

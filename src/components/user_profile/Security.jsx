@@ -1,6 +1,6 @@
 import { useState, useContext } from "react";
 import { Lock, Eye, EyeOff, Shield, AlertTriangle, HelpCircle } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import api from "../Api";
 import { setSession } from "../../lib/authStore";
@@ -110,23 +110,22 @@ const Security = () => {
   };
 
   const rules = checkPasswordRules(newPassword);
-  const supportEmail = import.meta.env.REACT_APP_SUPPORT_EMAIL || "support@ceramicry.in";
 
   return (
-    <div>
-      <div className="mb-8">
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">Security Settings</h2>
-        <p className="text-gray-600">Manage your account security and privacy</p>
+    <div className="rounded-lg border border-gray-200 bg-white p-4 sm:p-5">
+      <div className="mb-4">
+        <h2 className="text-sm font-semibold text-gray-900">Security</h2>
+        <p className="text-xs text-gray-500">Password, your data and account deletion</p>
       </div>
 
-      <div className="space-y-6">
-        <div className="bg-white border-2 border-gray-100 rounded-2xl p-6">
+      <div className="space-y-4">
+        <div className="bg-white border border-gray-200 rounded-lg p-4 sm:p-5">
           <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
             <div className="flex items-center space-x-4">
-              <Shield className="w-6 h-6 text-red-500" />
+              <Shield className="w-5 h-5 text-gray-500" />
               <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-1">Password</h3>
-                <p className="text-sm text-gray-600">Update your account password</p>
+                <h3 className="text-sm font-semibold text-gray-900 mb-1">Password</h3>
+                <p className="text-xs text-gray-500">Update your account password</p>
               </div>
             </div>
             <button
@@ -135,7 +134,7 @@ const Security = () => {
                 setFieldErrors({});
                 setServerErrors([]);
               }}
-              className="px-4 py-2 bg-gradient-to-r from-blue-500 to-purple-500 text-white rounded-xl shadow-md hover:shadow-lg font-medium"
+              className="px-4 py-2 bg-gray-900 text-white rounded-md shadow-md hover: font-medium"
             >
               {showPasswordFields ? "Cancel" : "Change Password"}
             </button>
@@ -144,7 +143,7 @@ const Security = () => {
           {showPasswordFields && (
             <div className="space-y-4 mt-4 pt-4 border-t border-gray-200">
               {serverErrors.length > 0 && (
-                <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm space-y-1">
+                <div className="p-3 rounded-md bg-red-50 border border-red-200 text-red-700 text-sm space-y-1">
                   {serverErrors.map((err, idx) => (
                     <p key={idx}>{err}</p>
                   ))}
@@ -252,7 +251,7 @@ const Security = () => {
                 )}
               </div>
 
-              <div className="bg-rose-50/70 p-4 rounded-xl border border-rose-100">
+              <div className="bg-gray-50/70 p-4 rounded-md border border-gray-200">
                 <p className="text-xs text-gray-700 font-semibold mb-2">Password Requirements:</p>
                 <div className="grid grid-cols-2 gap-1.5 text-xs">
                   <span className={rules.minLength ? "text-green-700 font-medium" : "text-gray-600"}>
@@ -271,7 +270,7 @@ const Security = () => {
               <button
                 onClick={changePass}
                 disabled={loading}
-                className="w-full px-4 py-3 bg-gray-900 text-white rounded-xl font-semibold hover:bg-gray-800 disabled:opacity-50"
+                className="w-full px-4 py-3 bg-gray-900 text-white rounded-md font-semibold hover:bg-gray-800 disabled:opacity-50"
               >
                 {loading ? "Updating..." : "Update Password"}
               </button>
@@ -279,55 +278,56 @@ const Security = () => {
           )}
         </div>
 
-        <div className="bg-white border-2 border-gray-100 rounded-2xl p-6">
+        <div className="bg-white border border-gray-200 rounded-lg p-4 sm:p-5">
           <div className="flex items-center justify-between flex-wrap gap-3">
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-1">Data Privacy &amp; Export</h3>
-              <p className="text-sm text-gray-600">
+              <h3 className="text-sm font-semibold text-gray-900 mb-1">Data Privacy &amp; Export</h3>
+              <p className="text-xs text-gray-500">
                 Download a copy of your profile, addresses, orders, and support tickets
               </p>
             </div>
             <button
               onClick={exportMyData}
-              className="px-4 py-2 bg-gray-900 text-white rounded-xl hover:bg-gray-800 font-medium text-sm"
+              className="px-4 py-2 bg-gray-900 text-white rounded-md hover:bg-gray-800 font-medium text-sm"
             >
               Export My Data (JSON)
             </button>
           </div>
         </div>
 
-        <div className="bg-white border-2 border-gray-100 rounded-2xl p-6">
+        <div className="bg-white border border-gray-200 rounded-lg p-4 sm:p-5">
           <div className="flex items-center justify-between flex-wrap gap-3">
             <div className="flex items-center space-x-4">
-              <HelpCircle className="w-7 h-7 text-rose-600" />
+              <HelpCircle className="w-7 h-7 text-gray-700" />
               <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-1">Need Help?</h3>
-                <p className="text-sm text-gray-600">
-                  If you&apos;re having trouble changing your password, our support team is here to help
+                <h3 className="text-sm font-semibold text-gray-900 mb-1">Need Help?</h3>
+                <p className="text-xs text-gray-500">
+                  If you&apos;re having trouble changing your password or need assistance, raise a support ticket
                 </p>
               </div>
             </div>
-            <a
-              href={`mailto:${supportEmail}`}
-              className="px-4 py-2 bg-gray-900 text-white rounded-xl hover:bg-gray-800 font-medium text-sm"
+            <Link
+              to="/support"
+              className="px-4 py-2 bg-gray-900 text-white rounded-md hover:bg-gray-800 font-medium text-sm"
             >
               Contact Support
-            </a>
+            </Link>
           </div>
         </div>
 
-        <div className="bg-red-50/70 border-2 border-red-200 rounded-2xl p-6">
+        <div className="border border-gray-200 rounded-lg p-4 sm:p-5">
           <div className="flex items-center space-x-4 mb-4">
-            <AlertTriangle className="w-6 h-6 text-red-600" />
+            <AlertTriangle className="w-5 h-5 text-gray-500" />
             <div>
-              <h3 className="text-lg font-semibold text-red-900 mb-1">Delete Account</h3>
-              <p className="text-sm text-red-700">Once you delete your account, there is no going back.</p>
+              <h3 className="text-sm font-semibold text-gray-900 mb-1">Delete account</h3>
+              <p className="text-xs text-gray-500">Once you delete your account, there is no going back.</p>
             </div>
           </div>
           <button
             onClick={() => setShowDeletePopup(true)}
             disabled={deleting}
-            className="px-4 py-2 rounded-xl font-medium text-white bg-red-600 hover:bg-red-700 disabled:opacity-50"
+            type="button"
+            className="px-3 py-1.5 text-sm rounded-md font-medium text-red-600 border border-red-200 bg-white hover:bg-red-50 disabled:opacity-50"
           >
             {deleting ? "Deleting..." : "Delete My Account"}
           </button>
@@ -336,8 +336,8 @@ const Security = () => {
 
       {showDeletePopup && (
         <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50 px-4">
-          <div className="bg-white rounded-xl p-6 w-full max-w-sm shadow-xl">
-            <h3 className="text-lg font-semibold mb-2">Confirm Account Deletion</h3>
+          <div className="bg-white rounded-md p-6 w-full max-w-sm ">
+            <h3 className="text-sm font-semibold mb-2">Confirm Account Deletion</h3>
             <p className="text-sm text-gray-600 mb-4">Enter your current password to continue.</p>
 
             <input

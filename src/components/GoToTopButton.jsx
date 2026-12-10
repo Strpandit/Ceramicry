@@ -28,10 +28,12 @@ const GoToTopButton = () => {
     <>
       {visible && (
         <button
+          type="button"
           onClick={scrollToTop}
-          className="fixed bottom-6 right-6 bg-gray-300 text-black p-3 rounded-full shadow-lg transition z-50"
+          aria-label="Scroll to top"
+          className="fixed bottom-6 right-5 z-[65] flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#E3C79B] bg-[#4E3122] text-[#FAF6F0] shadow-xl transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#A9512A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A9512A] sm:bottom-6 sm:right-6"
         >
-          <ArrowUp className="w-5 h-5" />
+          <ArrowUp className="h-5 w-5" aria-hidden="true" />
         </button>
       )}
     </>

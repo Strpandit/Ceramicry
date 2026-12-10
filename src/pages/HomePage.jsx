@@ -1,5 +1,4 @@
 import Hero from "../components/Hero";
-import PromoCampaignsBanner from "../components/PromoCampaignsBanner";
 import CategoryList from "../components/CategoryList";
 import FeaturedProducts from "../components/FeaturedProducts";
 import RecentlyViewedSection from "../components/RecentlyViewedSection";
@@ -45,7 +44,6 @@ const HomePage = () => {
   return (
     <div>
       <Seo path="/" jsonLd={[organization, website]} />
-      <PromoCampaignsBanner />
       <Hero />
       <CategoryList />
       <FeaturedProducts />

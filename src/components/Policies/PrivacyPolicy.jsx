@@ -1,11 +1,18 @@
 import Seo from "../common/Seo";
-const PrivacyPolicy = () => {
-  return (
-    <div className="max-w-4xl mx-auto p-6 bg-white">
-      <Seo title="Privacy Policy" description="How Ceramicry collects, uses and protects your personal data." />
-      <h1 className="text-4xl font-bold text-purple-700 mb-6 pb-4 border-b-4 border-purple-600">Privacy Policy</h1>
+import { usePublicConfig } from "../../lib/catalog";
 
-      <div className="bg-blue-50 border-l-4 border-blue-500 p-4 mb-8">
+const PrivacyPolicy = () => {
+  const config = usePublicConfig();
+  const officerName = config?.grievance_officer_name || "Grievance Officer (Ceramicry Studio)";
+  const officeAddress = config?.address || "H-105, Street No. 13, Jai Prakash Nagar, Ghonda, Delhi-110053";
+  const supportEmail = config?.grievance_officer_email || config?.support_email || "support@ceramicry.in";
+  const supportPhone = config?.support_phone || "+91 99900-21009";
+  return (
+    <div className="max-w-4xl mx-auto px-6 py-10 bg-white text-[#4E3122]">
+      <Seo title="Privacy Policy" description="How Ceramicry collects, uses and protects your personal data." />
+      <h1 className="text-4xl font-bold text-[#4E3122] mb-6 pb-4 border-b-4 border-[#E3C79B]">Privacy Policy</h1>
+
+      <div className="bg-[#FAF6F0] border-l-4 border-[#E3C79B] p-4 mb-8">
         <p className="text-gray-700">
           This Privacy Policy is published in accordance with the provisions of the Information Technology Act, 2000 and
           the Information Technology (Reasonable Security Practices and Procedures and Sensitive Personal Data or
@@ -15,7 +22,7 @@ const PrivacyPolicy = () => {
 
       {/* Introduction */}
       <section className="mb-10">
-        <h2 className="text-3xl font-bold text-purple-600 mb-4">Introduction</h2>
+        <h2 className="text-3xl font-bold text-[#4E3122] mb-4">Introduction</h2>
         <p className="mb-4 text-gray-700">
           Ceramicry Private Limited ("we", "us", "our", or "Ceramicry") respects your privacy and is committed to
           protecting your personal information. This Privacy Policy explains how we collect, use, disclose, store, and
@@ -29,9 +36,9 @@ const PrivacyPolicy = () => {
 
       {/* Information We Collect */}
       <section className="mb-10">
-        <h2 className="text-3xl font-bold text-purple-600 mb-4">Information We Collect</h2>
+        <h2 className="text-3xl font-bold text-[#4E3122] mb-4">Information We Collect</h2>
 
-        <h3 className="text-xl font-semibold text-purple-700 mb-3">1. Personal Information</h3>
+        <h3 className="text-xl font-semibold text-[#4E3122] mb-3">1. Personal Information</h3>
         <p className="mb-3 text-gray-700">We collect the following personal information when you:</p>
         <ul className="list-disc ml-6 space-y-2 text-gray-700 mb-6">
           <li>Create an account on our website</li>
@@ -42,7 +49,7 @@ const PrivacyPolicy = () => {
         </ul>
 
         <div className="bg-gray-50 p-5 rounded-lg mb-6">
-          <p className="font-semibold mb-3 text-purple-700">Personal Information Includes:</p>
+          <p className="font-semibold mb-3 text-[#4E3122]">Personal Information Includes:</p>
           <ul className="list-disc ml-6 space-y-2 text-gray-700">
             <li>Full Name</li>
             <li>Email Address</li>
@@ -54,7 +61,7 @@ const PrivacyPolicy = () => {
           </ul>
         </div>
 
-        <h3 className="text-xl font-semibold text-purple-700 mb-3">2. Sensitive Personal Data or Information (SPDI)</h3>
+        <h3 className="text-xl font-semibold text-[#4E3122] mb-3">2. Sensitive Personal Data or Information (SPDI)</h3>
         <p className="mb-3 text-gray-700">
           As defined under IT Rules, 2011, we may collect the following SPDI with your explicit consent:
         </p>
@@ -70,14 +77,14 @@ const PrivacyPolicy = () => {
             <strong>Biometric Information:</strong> None collected
           </li>
         </ul>
-        <div className="bg-yellow-50 border-l-4 border-yellow-500 p-4 mb-6">
+        <div className="bg-[#FAF6F0] border-l-4 border-[#E3C79B] p-4 mb-6">
           <p className="text-sm text-gray-700">
             <strong>Note:</strong> We do not directly store your complete card details. All payment information is
             processed through PCI-DSS compliant payment gateways (Cashfree Payments).
           </p>
         </div>
 
-        <h3 className="text-xl font-semibold text-purple-700 mb-3">3. Automatically Collected Information</h3>
+        <h3 className="text-xl font-semibold text-[#4E3122] mb-3">3. Automatically Collected Information</h3>
         <ul className="list-disc ml-6 space-y-2 text-gray-700 mb-6">
           <li>IP Address and Location Data</li>
           <li>Browser Type and Version</li>
@@ -89,7 +96,7 @@ const PrivacyPolicy = () => {
           <li>Click-stream Data</li>
         </ul>
 
-        <h3 className="text-xl font-semibold text-purple-700 mb-3">4. Information from Third Parties</h3>
+        <h3 className="text-xl font-semibold text-[#4E3122] mb-3">4. Information from Third Parties</h3>
         <p className="mb-3 text-gray-700">We may receive information from:</p>
         <ul className="list-disc ml-6 space-y-2 text-gray-700 mb-6">
           <li>Social media platforms (if you log in via Facebook, Google)</li>
@@ -101,12 +108,12 @@ const PrivacyPolicy = () => {
 
       {/* How We Use Your Information */}
       <section className="mb-10">
-        <h2 className="text-3xl font-bold text-purple-600 mb-4">How We Use Your Information</h2>
+        <h2 className="text-3xl font-bold text-[#4E3122] mb-4">How We Use Your Information</h2>
         <p className="mb-4 text-gray-700">We use your information for the following purposes:</p>
 
         <div className="space-y-4">
-          <div className="border-l-4 border-purple-400 pl-4 py-2">
-            <h4 className="font-semibold text-purple-700">Order Processing & Fulfillment</h4>
+          <div className="border-l-4 border-[#E3C79B] pl-4 py-2">
+            <h4 className="font-semibold text-[#4E3122]">Order Processing & Fulfillment</h4>
             <ul className="list-disc ml-6 mt-2 space-y-1 text-gray-700">
               <li>Process and deliver your orders</li>
               <li>Send order confirmations and shipping updates</li>
@@ -115,8 +122,8 @@ const PrivacyPolicy = () => {
             </ul>
           </div>
 
-          <div className="border-l-4 border-purple-400 pl-4 py-2">
-            <h4 className="font-semibold text-purple-700">Customer Support</h4>
+          <div className="border-l-4 border-[#E3C79B] pl-4 py-2">
+            <h4 className="font-semibold text-[#4E3122]">Customer Support</h4>
             <ul className="list-disc ml-6 mt-2 space-y-1 text-gray-700">
               <li>Respond to your queries and complaints</li>
               <li>Provide technical assistance</li>
@@ -124,8 +131,8 @@ const PrivacyPolicy = () => {
             </ul>
           </div>
 
-          <div className="border-l-4 border-purple-400 pl-4 py-2">
-            <h4 className="font-semibold text-purple-700">Marketing & Communications (with consent)</h4>
+          <div className="border-l-4 border-[#E3C79B] pl-4 py-2">
+            <h4 className="font-semibold text-[#4E3122]">Marketing & Communications (with consent)</h4>
             <ul className="list-disc ml-6 mt-2 space-y-1 text-gray-700">
               <li>Send promotional emails, SMS, and WhatsApp messages</li>
               <li>Notify you about new products, offers, and discounts</li>
@@ -137,8 +144,8 @@ const PrivacyPolicy = () => {
             </p>
           </div>
 
-          <div className="border-l-4 border-purple-400 pl-4 py-2">
-            <h4 className="font-semibold text-purple-700">Website Improvement & Analytics</h4>
+          <div className="border-l-4 border-[#E3C79B] pl-4 py-2">
+            <h4 className="font-semibold text-[#4E3122]">Website Improvement & Analytics</h4>
             <ul className="list-disc ml-6 mt-2 space-y-1 text-gray-700">
               <li>Analyze website usage and user behavior</li>
               <li>Improve website functionality and user experience</li>
@@ -147,8 +154,8 @@ const PrivacyPolicy = () => {
             </ul>
           </div>
 
-          <div className="border-l-4 border-purple-400 pl-4 py-2">
-            <h4 className="font-semibold text-purple-700">Security & Fraud Prevention</h4>
+          <div className="border-l-4 border-[#E3C79B] pl-4 py-2">
+            <h4 className="font-semibold text-[#4E3122]">Security & Fraud Prevention</h4>
             <ul className="list-disc ml-6 mt-2 space-y-1 text-gray-700">
               <li>Detect and prevent fraudulent transactions</li>
               <li>Protect against cyber attacks and security threats</li>
@@ -157,8 +164,8 @@ const PrivacyPolicy = () => {
             </ul>
           </div>
 
-          <div className="border-l-4 border-purple-400 pl-4 py-2">
-            <h4 className="font-semibold text-purple-700">Legal Compliance</h4>
+          <div className="border-l-4 border-[#E3C79B] pl-4 py-2">
+            <h4 className="font-semibold text-[#4E3122]">Legal Compliance</h4>
             <ul className="list-disc ml-6 mt-2 space-y-1 text-gray-700">
               <li>Comply with GST and tax regulations</li>
               <li>Maintain accounting and business records</li>
@@ -171,10 +178,10 @@ const PrivacyPolicy = () => {
 
       {/* Information Sharing */}
       <section className="mb-10">
-        <h2 className="text-3xl font-bold text-purple-600 mb-4">Information Sharing & Disclosure</h2>
+        <h2 className="text-3xl font-bold text-[#4E3122] mb-4">Information Sharing & Disclosure</h2>
 
-        <div className="bg-green-50 border-l-4 border-green-500 p-4 mb-6">
-          <p className="font-semibold text-green-800 mb-2">✓ Our Commitment</p>
+        <div className="bg-[#FAF6F0] border-l-4 border-[#E3C79B] p-4 mb-6">
+          <p className="font-semibold text-[#4E3122] mb-2">Our Commitment</p>
           <p className="text-gray-700">
             <strong>
               We DO NOT sell, rent, or trade your personal information to third parties for their marketing purposes.
@@ -186,7 +193,7 @@ const PrivacyPolicy = () => {
 
         <div className="space-y-4 mb-6">
           <div className="border rounded-lg p-4">
-            <h4 className="font-semibold text-purple-700 mb-2">1. Service Providers & Business Partners</h4>
+            <h4 className="font-semibold text-[#4E3122] mb-2">1. Service Providers & Business Partners</h4>
             <ul className="list-disc ml-6 space-y-1 text-gray-700">
               <li>
                 <strong>Payment Gateways:</strong> Razorpay, Paytm, CCAvenue, PayU (for processing payments)
@@ -210,7 +217,7 @@ const PrivacyPolicy = () => {
           </div>
 
           <div className="border rounded-lg p-4">
-            <h4 className="font-semibold text-purple-700 mb-2">2. Legal & Regulatory Authorities</h4>
+            <h4 className="font-semibold text-[#4E3122] mb-2">2. Legal & Regulatory Authorities</h4>
             <p className="text-gray-700 mb-2">We may disclose information when required by law or to:</p>
             <ul className="list-disc ml-6 space-y-1 text-gray-700">
               <li>Comply with legal processes, court orders, or government requests</li>
@@ -223,7 +230,7 @@ const PrivacyPolicy = () => {
           </div>
 
           <div className="border rounded-lg p-4">
-            <h4 className="font-semibold text-purple-700 mb-2">3. Business Transfers</h4>
+            <h4 className="font-semibold text-[#4E3122] mb-2">3. Business Transfers</h4>
             <p className="text-gray-700">
               In case of merger, acquisition, sale of assets, or bankruptcy, your information may be transferred to the
               acquiring entity. You will be notified via email and/or website notice before your information is
@@ -232,7 +239,7 @@ const PrivacyPolicy = () => {
           </div>
 
           <div className="border rounded-lg p-4">
-            <h4 className="font-semibold text-purple-700 mb-2">4. With Your Consent</h4>
+            <h4 className="font-semibold text-[#4E3122] mb-2">4. With Your Consent</h4>
             <p className="text-gray-700">
               We may share information with other third parties when you explicitly consent to such sharing.
             </p>
@@ -242,14 +249,14 @@ const PrivacyPolicy = () => {
 
       {/* Data Security */}
       <section className="mb-10">
-        <h2 className="text-3xl font-bold text-purple-600 mb-4">Data Security Measures</h2>
+        <h2 className="text-3xl font-bold text-[#4E3122] mb-4">Data Security Measures</h2>
         <p className="mb-4 text-gray-700">
           We implement reasonable security practices and procedures as per IT Act, 2000 and IT Rules, 2011 to protect
           your personal information from unauthorized access, disclosure, alteration, or destruction.
         </p>
 
         <div className="bg-gray-50 p-5 rounded-lg mb-6">
-          <p className="font-semibold mb-3 text-purple-700">Our Security Measures Include:</p>
+          <p className="font-semibold mb-3 text-[#4E3122]">Our Security Measures Include:</p>
           <ul className="list-disc ml-6 space-y-2 text-gray-700">
             <li>
               <strong>SSL/TLS Encryption:</strong> 256-bit encryption for data transmission
@@ -284,8 +291,8 @@ const PrivacyPolicy = () => {
           </ul>
         </div>
 
-        <div className="bg-yellow-50 border-l-4 border-yellow-500 p-4 mb-6">
-          <p className="font-semibold text-yellow-800 mb-2">⚠️ Important Security Tips</p>
+        <div className="bg-[#FAF6F0] border-l-4 border-[#E3C79B] p-4 mb-6">
+          <p className="font-semibold text-[#4E3122] mb-2">Important Security Tips</p>
           <ul className="list-disc ml-6 space-y-1 text-gray-700 text-sm">
             <li>Never share your password with anyone</li>
             <li>Use strong, unique passwords for your account</li>
@@ -304,7 +311,7 @@ const PrivacyPolicy = () => {
 
       {/* Data Retention */}
       <section className="mb-10">
-        <h2 className="text-3xl font-bold text-purple-600 mb-4">Data Retention</h2>
+        <h2 className="text-3xl font-bold text-[#4E3122] mb-4">Data Retention</h2>
         <p className="mb-4 text-gray-700">
           We retain your personal information for as long as necessary to fulfill the purposes outlined in this policy,
           unless a longer retention period is required by law.
@@ -334,46 +341,46 @@ const PrivacyPolicy = () => {
 
       {/* Your Rights */}
       <section className="mb-10">
-        <h2 className="text-3xl font-bold text-purple-600 mb-4">Your Rights & Choices</h2>
+        <h2 className="text-3xl font-bold text-[#4E3122] mb-4">Your Rights & Choices</h2>
         <p className="mb-4 text-gray-700">
           Under Indian data protection laws and Consumer Protection Act, 2019, you have the following rights:
         </p>
 
         <div className="space-y-4">
-          <div className="border-l-4 border-blue-400 pl-4 py-2">
-            <h4 className="font-semibold text-purple-700">1. Right to Access</h4>
+          <div className="border-l-4 border-[#E3C79B] pl-4 py-2">
+            <h4 className="font-semibold text-[#4E3122]">1. Right to Access</h4>
             <p className="text-gray-700">Request a copy of personal information we hold about you</p>
           </div>
 
-          <div className="border-l-4 border-blue-400 pl-4 py-2">
-            <h4 className="font-semibold text-purple-700">2. Right to Correction</h4>
+          <div className="border-l-4 border-[#E3C79B] pl-4 py-2">
+            <h4 className="font-semibold text-[#4E3122]">2. Right to Correction</h4>
             <p className="text-gray-700">Request correction of inaccurate or incomplete information</p>
           </div>
 
-          <div className="border-l-4 border-blue-400 pl-4 py-2">
-            <h4 className="font-semibold text-purple-700">3. Right to Deletion</h4>
+          <div className="border-l-4 border-[#E3C79B] pl-4 py-2">
+            <h4 className="font-semibold text-[#4E3122]">3. Right to Deletion</h4>
             <p className="text-gray-700">
               Request deletion of your personal information (subject to legal obligations)
             </p>
           </div>
 
-          <div className="border-l-4 border-blue-400 pl-4 py-2">
-            <h4 className="font-semibold text-purple-700">4. Right to Withdraw Consent</h4>
+          <div className="border-l-4 border-[#E3C79B] pl-4 py-2">
+            <h4 className="font-semibold text-[#4E3122]">4. Right to Withdraw Consent</h4>
             <p className="text-gray-700">Withdraw consent for processing your data (may affect service delivery)</p>
           </div>
 
-          <div className="border-l-4 border-blue-400 pl-4 py-2">
-            <h4 className="font-semibold text-purple-700">5. Right to Opt-Out</h4>
+          <div className="border-l-4 border-[#E3C79B] pl-4 py-2">
+            <h4 className="font-semibold text-[#4E3122]">5. Right to Opt-Out</h4>
             <p className="text-gray-700">Unsubscribe from marketing communications anytime</p>
           </div>
 
-          <div className="border-l-4 border-blue-400 pl-4 py-2">
-            <h4 className="font-semibold text-purple-700">6. Right to Portability</h4>
+          <div className="border-l-4 border-[#E3C79B] pl-4 py-2">
+            <h4 className="font-semibold text-[#4E3122]">6. Right to Portability</h4>
             <p className="text-gray-700">Request your data in a structured, commonly used format</p>
           </div>
 
-          <div className="border-l-4 border-blue-400 pl-4 py-2">
-            <h4 className="font-semibold text-purple-700">7. Right to Grievance Redressal</h4>
+          <div className="border-l-4 border-[#E3C79B] pl-4 py-2">
+            <h4 className="font-semibold text-[#4E3122]">7. Right to Grievance Redressal</h4>
             <p className="text-gray-700">File complaints with our Grievance Officer or consumer forums</p>
           </div>
         </div>
@@ -381,7 +388,7 @@ const PrivacyPolicy = () => {
 
       {/* Cookies */}
       <section className="mb-10">
-        <h2 className="text-3xl font-bold text-purple-600 mb-4">Cookies & Tracking Technologies</h2>
+        <h2 className="text-3xl font-bold text-[#4E3122] mb-4">Cookies & Tracking Technologies</h2>
         <p className="mb-4 text-gray-700">
           We use cookies and similar tracking technologies to enhance your browsing experience. For detailed
           information, please refer to our separate <strong>Cookies Policy</strong>.
@@ -401,7 +408,7 @@ const PrivacyPolicy = () => {
 
       {/* Third-Party Links */}
       <section className="mb-10">
-        <h2 className="text-3xl font-bold text-purple-600 mb-4">Third-Party Websites & Links</h2>
+        <h2 className="text-3xl font-bold text-[#4E3122] mb-4">Third-Party Websites & Links</h2>
         <p className="mb-4 text-gray-700">
           Our website may contain links to third-party websites (payment gateways, social media platforms, partner
           sites). We are not responsible for the privacy practices or content of these external sites.
@@ -414,7 +421,7 @@ const PrivacyPolicy = () => {
 
       {/* Children's Privacy */}
       <section className="mb-10">
-        <h2 className="text-3xl font-bold text-purple-600 mb-4">Children's Privacy</h2>
+        <h2 className="text-3xl font-bold text-[#4E3122] mb-4">Children's Privacy</h2>
         <p className="mb-4 text-gray-700">
           Our website and services are not intended for children under 18 years of age. We do not knowingly collect
           personal information from minors without parental consent.
@@ -427,7 +434,7 @@ const PrivacyPolicy = () => {
 
       {/* International Users */}
       <section className="mb-10">
-        <h2 className="text-3xl font-bold text-purple-600 mb-4">International Data Transfers</h2>
+        <h2 className="text-3xl font-bold text-[#4E3122] mb-4">International Data Transfers</h2>
         <p className="mb-4 text-gray-700">
           Your information is primarily stored on servers located in India. However, some service providers (cloud
           services, analytics tools) may process data outside India.
@@ -440,7 +447,7 @@ const PrivacyPolicy = () => {
 
       {/* Changes to Policy */}
       <section className="mb-10">
-        <h2 className="text-3xl font-bold text-purple-600 mb-4">Changes to This Privacy Policy</h2>
+        <h2 className="text-3xl font-bold text-[#4E3122] mb-4">Changes to This Privacy Policy</h2>
         <p className="mb-4 text-gray-700">
           We may update this Privacy Policy periodically to reflect changes in our practices, technology, legal
           requirements, or for other operational reasons.
@@ -459,40 +466,39 @@ const PrivacyPolicy = () => {
 
       {/* Grievance Redressal */}
       <section className="mb-10">
-        <h2 className="text-3xl font-bold text-purple-600 mb-4">Grievance Redressal Mechanism</h2>
+        <h2 className="text-3xl font-bold text-[#4E3122] mb-4">Grievance Redressal Mechanism</h2>
         <p className="mb-4 text-gray-700">
           As per Information Technology Act, 2000 and Consumer Protection Act, 2019, we have appointed a Grievance
           Officer to address your concerns regarding data privacy.
         </p>
 
-        <div className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white p-6 rounded-lg mb-6">
+        <div className="bg-[#FAF6F0] border border-[#E3C79B] text-[#4E3122] p-6 rounded-lg mb-6">
           <h3 className="text-2xl font-semibold mb-4">Grievance Officer</h3>
           <div className="space-y-2">
             <p>
-              <strong>Name:</strong> [Officer Full Name]
+              <strong>Name:</strong> {officerName}
             </p>
             <p>
               <strong>Designation:</strong> Grievance Officer
             </p>
             <p>
-              <strong>Email:</strong> shailesh2081994@gmail.com
+              <strong>Email:</strong> {supportEmail}
             </p>
             <p>
-              <strong>Phone:</strong> +91 99900-21009
+              <strong>Phone:</strong> {supportPhone}
             </p>
             <p>
-              <strong>Address:</strong> Ceramicry Private Limited, [H-105, street no 13, jai prakash nagar, Ghonda,
-              delhi-110053]
+              <strong>Address:</strong> {config?.legal_name || "Ceramicry Private Limited"}, {officeAddress}
             </p>
-            <p className="text-sm text-purple-100 mt-4">
+            <p className="text-sm text-[#4E3122]/75 mt-4">
               <strong>Response Time:</strong> We acknowledge complaints within 24 hours and resolve within 30 days (as
               per IT Rules, 2011)
             </p>
           </div>
         </div>
 
-        <div className="bg-yellow-50 border-l-4 border-yellow-500 p-4">
-          <p className="font-semibold text-yellow-800 mb-2">Alternative Dispute Resolution</p>
+        <div className="bg-[#FAF6F0] border-l-4 border-[#E3C79B] p-4">
+          <p className="font-semibold text-[#4E3122] mb-2">Alternative Dispute Resolution</p>
           <p className="text-gray-700 mb-2">If you are not satisfied with our response, you may approach:</p>
           <ul className="list-disc ml-6 space-y-1 text-gray-700 text-sm">
             <li>
@@ -513,8 +519,8 @@ const PrivacyPolicy = () => {
 
       {/* Contact Information */}
       <section>
-        <div className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white p-6 rounded-lg">
-          <h3 className="text-2xl font-semibold mb-4">📧 Contact Us</h3>
+        <div className="bg-[#FAF6F0] border border-[#E3C79B] text-[#4E3122] p-6 rounded-lg">
+          <h3 className="text-2xl font-semibold mb-4">Contact Us</h3>
           <div className="space-y-3">
             <div>
               <p className="font-semibold text-lg mb-2">For Privacy-Related Queries:</p>
@@ -527,8 +533,8 @@ const PrivacyPolicy = () => {
       </section>
 
       {/* Consent */}
-      <div className="bg-green-50 border-l-4 border-green-500 p-4 mt-8">
-        <p className="font-semibold text-green-800 mb-2">✓ Your Consent</p>
+      <div className="bg-[#FAF6F0] border-l-4 border-[#E3C79B] p-4 mt-8">
+        <p className="font-semibold text-[#4E3122] mb-2">Your Consent</p>
         <p className="text-gray-700 text-sm">
           By using our website and services, you acknowledge that you have read, understood, and agree to be bound by
           this Privacy Policy. You consent to the collection, use, and disclosure of your information as described

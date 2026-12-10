@@ -1,11 +1,18 @@
 import Seo from "../common/Seo";
-const TermsConditions = () => {
-  return (
-    <div className="max-w-4xl mx-auto p-6 bg-white">
-      <Seo title="Terms & Conditions" description="Terms that apply to purchases on Ceramicry." />
-      <h1 className="text-4xl font-bold text-purple-700 mb-6 pb-4 border-b-4 border-purple-600">Terms & Conditions</h1>
+import { usePublicConfig } from "../../lib/catalog";
 
-      <div className="bg-blue-50 border-l-4 border-blue-500 p-4 mb-8">
+const TermsConditions = () => {
+  const config = usePublicConfig();
+  const legalName = config?.legal_name || "Ceramicry Private Limited";
+  const officeAddress = config?.address || "H-105, Street No. 13, Jai Prakash Nagar, Ghonda, Delhi-110053";
+  const gstinDisplay = config?.gstin || "Provided on GST tax invoices upon dispatch";
+  const supportEmail = config?.support_email || "support@ceramicry.in";
+  return (
+    <div className="max-w-4xl mx-auto px-6 py-10 bg-white text-[#4E3122]">
+      <Seo title="Terms & Conditions" description="Terms that apply to purchases on Ceramicry." />
+      <h1 className="text-4xl font-bold text-[#4E3122] mb-6 pb-4 border-b-4 border-[#E3C79B]">Terms & Conditions</h1>
+
+      <div className="bg-[#FAF6F0] border-l-4 border-[#E3C79B] p-4 mb-8">
         <p className="text-gray-700">
           These Terms and Conditions are governed by the Information Technology Act, 2000, Consumer Protection Act,
           2019, Consumer Protection (E-Commerce) Rules, 2020, and other applicable Indian laws.
@@ -14,7 +21,7 @@ const TermsConditions = () => {
 
       {/* Introduction */}
       <section className="mb-10">
-        <h2 className="text-3xl font-bold text-purple-600 mb-4">1. Introduction & Acceptance</h2>
+        <h2 className="text-3xl font-bold text-[#4E3122] mb-4">1. Introduction & Acceptance</h2>
         <p className="mb-4 text-gray-700">
           Welcome to Ceramicry! These Terms and Conditions ("Terms", "Agreement") constitute a legally binding agreement
           between you ("User", "Customer", "You") and Ceramicry Private Limited ("Ceramicry", "We", "Us", "Our")
@@ -25,8 +32,8 @@ const TermsConditions = () => {
           agree to be bound by these Terms. If you do not agree, please discontinue use immediately.
         </p>
 
-        <div className="bg-yellow-50 border-l-4 border-yellow-500 p-4 mt-4">
-          <p className="font-semibold text-yellow-800 mb-2">⚠️ Important</p>
+        <div className="bg-[#FAF6F0] border-l-4 border-[#E3C79B] p-4 mt-4">
+          <p className="font-semibold text-[#4E3122] mb-2">Important</p>
           <ul className="list-disc ml-6 space-y-1 text-gray-700 text-sm">
             <li>You must be at least 18 years old to use our services</li>
             <li>Minors can use services only under parental/guardian supervision</li>
@@ -37,7 +44,7 @@ const TermsConditions = () => {
 
       {/* Definitions */}
       <section className="mb-10">
-        <h2 className="text-3xl font-bold text-purple-600 mb-4">2. Definitions</h2>
+        <h2 className="text-3xl font-bold text-[#4E3122] mb-4">2. Definitions</h2>
         <div className="bg-gray-50 p-5 rounded-lg space-y-2">
           <p className="text-gray-700">
             <strong>"Products":</strong> Dinnerware, drinkware, serveware, dinner sets, and related ceramic items sold
@@ -61,9 +68,9 @@ const TermsConditions = () => {
 
       {/* Eligibility */}
       <section className="mb-10">
-        <h2 className="text-3xl font-bold text-purple-600 mb-4">3. Eligibility & Account Registration</h2>
+        <h2 className="text-3xl font-bold text-[#4E3122] mb-4">3. Eligibility & Account Registration</h2>
 
-        <h3 className="text-xl font-semibold text-purple-700 mb-3">3.1 Eligibility Criteria</h3>
+        <h3 className="text-xl font-semibold text-[#4E3122] mb-3">3.1 Eligibility Criteria</h3>
         <ul className="list-disc ml-6 space-y-2 text-gray-700 mb-4">
           <li>You must be at least 18 years of age</li>
           <li>You must be a resident of India</li>
@@ -71,7 +78,7 @@ const TermsConditions = () => {
           <li>Your account must not have been previously suspended or terminated</li>
         </ul>
 
-        <h3 className="text-xl font-semibold text-purple-700 mb-3">3.2 Account Creation</h3>
+        <h3 className="text-xl font-semibold text-[#4E3122] mb-3">3.2 Account Creation</h3>
         <p className="mb-3 text-gray-700">When creating an account, you agree to:</p>
         <ul className="list-disc ml-6 space-y-2 text-gray-700 mb-4">
           <li>Provide accurate, current, and complete information</li>
@@ -82,7 +89,7 @@ const TermsConditions = () => {
           <li>Not share your account credentials with others</li>
         </ul>
 
-        <h3 className="text-xl font-semibold text-purple-700 mb-3">3.3 Account Termination</h3>
+        <h3 className="text-xl font-semibold text-[#4E3122] mb-3">3.3 Account Termination</h3>
         <p className="mb-3 text-gray-700">We reserve the right to suspend or terminate your account if:</p>
         <ul className="list-disc ml-6 space-y-2 text-gray-700 mb-4">
           <li>You violate these Terms and Conditions</li>
@@ -95,9 +102,9 @@ const TermsConditions = () => {
 
       {/* Use of Website */}
       <section className="mb-10">
-        <h2 className="text-3xl font-bold text-purple-600 mb-4">4. Use of Website & Services</h2>
+        <h2 className="text-3xl font-bold text-[#4E3122] mb-4">4. Use of Website & Services</h2>
 
-        <h3 className="text-xl font-semibold text-purple-700 mb-3">4.1 Permitted Use</h3>
+        <h3 className="text-xl font-semibold text-[#4E3122] mb-3">4.1 Permitted Use</h3>
         <p className="mb-3 text-gray-700">You may use our website for:</p>
         <ul className="list-disc ml-6 space-y-2 text-gray-700 mb-4">
           <li>Browsing and purchasing products for personal, non-commercial use</li>
@@ -107,9 +114,9 @@ const TermsConditions = () => {
           <li>Providing reviews and feedback</li>
         </ul>
 
-        <h3 className="text-xl font-semibold text-purple-700 mb-3">4.2 Prohibited Activities</h3>
+        <h3 className="text-xl font-semibold text-[#4E3122] mb-3">4.2 Prohibited Activities</h3>
         <p className="mb-3 text-gray-700">You agree NOT to:</p>
-        <div className="bg-red-50 border-l-4 border-red-500 p-4 mb-4">
+        <div className="bg-[#FAF6F0] border-l-4 border-[#E3C79B] p-4 mb-4">
           <ul className="list-disc ml-6 space-y-2 text-gray-700">
             <li>Violate any applicable laws, regulations, or these Terms</li>
             <li>Infringe on intellectual property rights of Ceramicry or others</li>
@@ -129,9 +136,9 @@ const TermsConditions = () => {
 
       {/* Products & Pricing */}
       <section className="mb-10">
-        <h2 className="text-3xl font-bold text-purple-600 mb-4">5. Products, Pricing & Availability</h2>
+        <h2 className="text-3xl font-bold text-[#4E3122] mb-4">5. Products, Pricing & Availability</h2>
 
-        <h3 className="text-xl font-semibold text-purple-700 mb-3">5.1 Product Information</h3>
+        <h3 className="text-xl font-semibold text-[#4E3122] mb-3">5.1 Product Information</h3>
         <ul className="list-disc ml-6 space-y-2 text-gray-700 mb-4">
           <li>We strive to provide accurate product descriptions, images, and specifications</li>
           <li>Colors may vary slightly due to screen settings and photography lighting</li>
@@ -140,7 +147,7 @@ const TermsConditions = () => {
           <li>We do not guarantee exact color or design match with images</li>
         </ul>
 
-        <h3 className="text-xl font-semibold text-purple-700 mb-3">5.2 Pricing</h3>
+        <h3 className="text-xl font-semibold text-[#4E3122] mb-3">5.2 Pricing</h3>
         <div className="bg-gray-50 p-4 rounded-lg mb-4">
           <ul className="list-disc ml-6 space-y-2 text-gray-700">
             <li>All prices are in Indian Rupees (₹) and inclusive of GST</li>
@@ -151,7 +158,7 @@ const TermsConditions = () => {
           </ul>
         </div>
 
-        <h3 className="text-xl font-semibold text-purple-700 mb-3">5.3 Pricing Errors</h3>
+        <h3 className="text-xl font-semibold text-[#4E3122] mb-3">5.3 Pricing Errors</h3>
         <p className="mb-3 text-gray-700">
           If a product is listed at an incorrect price due to technical or human error:
         </p>
@@ -161,7 +168,7 @@ const TermsConditions = () => {
           <li>You may choose to purchase at the correct price or cancel</li>
         </ul>
 
-        <h3 className="text-xl font-semibold text-purple-700 mb-3">5.4 Product Availability</h3>
+        <h3 className="text-xl font-semibold text-[#4E3122] mb-3">5.4 Product Availability</h3>
         <ul className="list-disc ml-6 space-y-2 text-gray-700 mb-4">
           <li>Product availability is subject to stock availability</li>
           <li>We may limit quantities per customer/household</li>
@@ -172,9 +179,9 @@ const TermsConditions = () => {
 
       {/* Orders & Payments */}
       <section className="mb-10">
-        <h2 className="text-3xl font-bold text-purple-600 mb-4">6. Orders, Payments & Invoices</h2>
+        <h2 className="text-3xl font-bold text-[#4E3122] mb-4">6. Orders, Payments & Invoices</h2>
 
-        <h3 className="text-xl font-semibold text-purple-700 mb-3">6.1 Placing Orders</h3>
+        <h3 className="text-xl font-semibold text-[#4E3122] mb-3">6.1 Placing Orders</h3>
         <ol className="list-decimal ml-6 space-y-2 text-gray-700 mb-4">
           <li>Add products to cart and proceed to checkout</li>
           <li>Provide accurate shipping and billing information</li>
@@ -183,7 +190,7 @@ const TermsConditions = () => {
           <li>Order confirmation does not guarantee acceptance</li>
         </ol>
 
-        <h3 className="text-xl font-semibold text-purple-700 mb-3">6.2 Order Acceptance</h3>
+        <h3 className="text-xl font-semibold text-[#4E3122] mb-3">6.2 Order Acceptance</h3>
         <p className="mb-3 text-gray-700">
           All orders are subject to acceptance by Ceramicry. We reserve the right to refuse or cancel any order for:
         </p>
@@ -197,7 +204,7 @@ const TermsConditions = () => {
           <li>Orders exceeding purchase limits</li>
         </ul>
 
-        <h3 className="text-xl font-semibold text-purple-700 mb-3">6.3 Payment Methods</h3>
+        <h3 className="text-xl font-semibold text-[#4E3122] mb-3">6.3 Payment Methods</h3>
         <div className="bg-gray-50 p-4 rounded-lg mb-4">
           <p className="mb-3 text-gray-700">
             <strong>We accept the following payment methods:</strong>
@@ -208,12 +215,12 @@ const TermsConditions = () => {
             <li>Net Banking (all major Indian banks)</li>
             <li>UPI (Google Pay, PhonePe, Paytm, BHIM, etc.)</li>
             <li>Digital Wallets (Paytm, Mobikwik, Freecharge, etc.)</li>
-            <li>Cash on Delivery (COD) - Additional ₹50 charges apply</li>
+            <li>Cash on Delivery (COD) — available on eligible pincodes at checkout</li>
             <li>EMI options (for orders above ₹3,000)</li>
           </ul>
         </div>
 
-        <h3 className="text-xl font-semibold text-purple-700 mb-3">6.4 Payment Terms</h3>
+        <h3 className="text-xl font-semibold text-[#4E3122] mb-3">6.4 Payment Terms</h3>
         <ul className="list-disc ml-6 space-y-2 text-gray-700 mb-4">
           <li>Full payment is required at the time of placing order (except COD)</li>
           <li>Payment processing is handled by secure third-party gateways</li>
@@ -223,7 +230,7 @@ const TermsConditions = () => {
           <li>Multiple payment attempts may require additional verification</li>
         </ul>
 
-        <h3 className="text-xl font-semibold text-purple-700 mb-3">6.5 GST & Tax Invoice</h3>
+        <h3 className="text-xl font-semibold text-[#4E3122] mb-3">6.5 GST & Tax Invoice</h3>
         <ul className="list-disc ml-6 space-y-2 text-gray-700 mb-4">
           <li>All prices include GST as applicable (currently 12% on ceramic products)</li>
           <li>GST-compliant tax invoice will be provided with every order</li>
@@ -232,7 +239,7 @@ const TermsConditions = () => {
           <li>HSN Code: 6911 (Tableware and kitchenware, of porcelain or china)</li>
         </ul>
 
-        <h3 className="text-xl font-semibold text-purple-700 mb-3">6.6 EMI Options</h3>
+        <h3 className="text-xl font-semibold text-[#4E3122] mb-3">6.6 EMI Options</h3>
         <p className="mb-3 text-gray-700">EMI (Equated Monthly Installments) available for orders above ₹3,000:</p>
         <ul className="list-disc ml-6 space-y-2 text-gray-700 mb-4">
           <li>3, 6, 9, 12 months EMI options available</li>
@@ -245,7 +252,7 @@ const TermsConditions = () => {
 
       {/* Shipping & Delivery */}
       <section className="mb-10">
-        <h2 className="text-3xl font-bold text-purple-600 mb-4">7. Shipping & Delivery</h2>
+        <h2 className="text-3xl font-bold text-[#4E3122] mb-4">7. Shipping & Delivery</h2>
         <p className="mb-4 text-gray-700">
           For detailed shipping and delivery terms, please refer to our separate{" "}
           <strong>Shipping & Return Policy</strong>. Key points include:
@@ -262,12 +269,12 @@ const TermsConditions = () => {
 
       {/* Returns & Refunds */}
       <section className="mb-10">
-        <h2 className="text-3xl font-bold text-purple-600 mb-4">8. Returns, Exchanges & Refunds</h2>
+        <h2 className="text-3xl font-bold text-[#4E3122] mb-4">8. Returns, Exchanges & Refunds</h2>
         <p className="mb-4 text-gray-700">
           Complete return and exchange policies are detailed in our <strong>Shipping & Return Policy</strong>. Summary:
         </p>
 
-        <div className="bg-gradient-to-r from-purple-50 to-blue-50 p-5 border-l-4 border-purple-600 rounded-lg mb-4">
+        <div className="bg-[#FAF6F0] p-5 border-l-4 border-[#E3C79B] rounded-lg mb-4">
           <ul className="list-disc ml-6 space-y-2 text-gray-700">
             <li>
               <strong>Return Window:</strong> 7 days from delivery date
@@ -295,9 +302,9 @@ const TermsConditions = () => {
 
       {/* Intellectual Property */}
       <section className="mb-10">
-        <h2 className="text-3xl font-bold text-purple-600 mb-4">9. Intellectual Property Rights</h2>
+        <h2 className="text-3xl font-bold text-[#4E3122] mb-4">9. Intellectual Property Rights</h2>
 
-        <h3 className="text-xl font-semibold text-purple-700 mb-3">9.1 Ownership</h3>
+        <h3 className="text-xl font-semibold text-[#4E3122] mb-3">9.1 Ownership</h3>
         <p className="mb-4 text-gray-700">All content on the Ceramicry website, including but not limited to:</p>
         <ul className="list-disc ml-6 space-y-2 text-gray-700 mb-4">
           <li>Text, graphics, logos, icons, images, and photographs</li>
@@ -312,7 +319,7 @@ const TermsConditions = () => {
           international copyright, trademark, patent, and other intellectual property laws.
         </p>
 
-        <h3 className="text-xl font-semibold text-purple-700 mb-3">9.2 Limited License</h3>
+        <h3 className="text-xl font-semibold text-[#4E3122] mb-3">9.2 Limited License</h3>
         <p className="mb-4 text-gray-700">
           We grant you a limited, non-exclusive, non-transferable, revocable license to:
         </p>
@@ -322,9 +329,9 @@ const TermsConditions = () => {
           <li>Print one copy of content for personal records</li>
         </ul>
 
-        <h3 className="text-xl font-semibold text-purple-700 mb-3">9.3 Restrictions</h3>
-        <div className="bg-red-50 border-l-4 border-red-500 p-4">
-          <p className="font-semibold text-red-800 mb-2">You may NOT:</p>
+        <h3 className="text-xl font-semibold text-[#4E3122] mb-3">9.3 Restrictions</h3>
+        <div className="bg-[#FAF6F0] border-l-4 border-[#E3C79B] p-4">
+          <p className="font-semibold text-[#4E3122] mb-2">You may NOT:</p>
           <ul className="list-disc ml-6 space-y-2 text-gray-700">
             <li>Reproduce, copy, duplicate, or distribute website content</li>
             <li>Modify, adapt, or create derivative works</li>
@@ -335,7 +342,7 @@ const TermsConditions = () => {
           </ul>
         </div>
 
-        <h3 className="text-xl font-semibold text-purple-700 mb-3 mt-4">9.4 User-Generated Content</h3>
+        <h3 className="text-xl font-semibold text-[#4E3122] mb-3 mt-4">9.4 User-Generated Content</h3>
         <p className="mb-3 text-gray-700">By submitting reviews, comments, photos, or feedback:</p>
         <ul className="list-disc ml-6 space-y-2 text-gray-700 mb-4">
           <li>You grant us a perpetual, worldwide, royalty-free license to use, reproduce, and display such content</li>
@@ -347,9 +354,9 @@ const TermsConditions = () => {
 
       {/* Warranties & Disclaimers */}
       <section className="mb-10">
-        <h2 className="text-3xl font-bold text-purple-600 mb-4">10. Warranties & Disclaimers</h2>
+        <h2 className="text-3xl font-bold text-[#4E3122] mb-4">10. Warranties & Disclaimers</h2>
 
-        <h3 className="text-xl font-semibold text-purple-700 mb-3">10.1 Product Warranty</h3>
+        <h3 className="text-xl font-semibold text-[#4E3122] mb-3">10.1 Product Warranty</h3>
         <div className="bg-gray-50 p-4 rounded-lg mb-4">
           <ul className="list-disc ml-6 space-y-2 text-gray-700">
             <li>All products come with a limited warranty against manufacturing defects</li>
@@ -361,7 +368,7 @@ const TermsConditions = () => {
           </ul>
         </div>
 
-        <h3 className="text-xl font-semibold text-purple-700 mb-3">10.2 Website Disclaimer</h3>
+        <h3 className="text-xl font-semibold text-[#4E3122] mb-3">10.2 Website Disclaimer</h3>
         <p className="mb-4 text-gray-700">To the maximum extent permitted by law:</p>
         <ul className="list-disc ml-6 space-y-2 text-gray-700 mb-4">
           <li>The website is provided "as is" and "as available" without warranties of any kind</li>
@@ -371,7 +378,7 @@ const TermsConditions = () => {
           <li>We are not responsible for network or internet connectivity issues</li>
         </ul>
 
-        <h3 className="text-xl font-semibold text-purple-700 mb-3">10.3 Product Care Disclaimer</h3>
+        <h3 className="text-xl font-semibold text-[#4E3122] mb-3">10.3 Product Care Disclaimer</h3>
         <p className="mb-3 text-gray-700">Ceramic products require proper care and handling:</p>
         <ul className="list-disc ml-6 space-y-2 text-gray-700 mb-4">
           <li>Follow care instructions provided with products</li>
@@ -384,10 +391,10 @@ const TermsConditions = () => {
 
       {/* Limitation of Liability */}
       <section className="mb-10">
-        <h2 className="text-3xl font-bold text-purple-600 mb-4">11. Limitation of Liability</h2>
+        <h2 className="text-3xl font-bold text-[#4E3122] mb-4">11. Limitation of Liability</h2>
 
-        <div className="bg-yellow-50 border-l-4 border-yellow-500 p-4 mb-4">
-          <p className="font-semibold text-yellow-800 mb-3">Subject to Consumer Protection Laws</p>
+        <div className="bg-[#FAF6F0] border-l-4 border-[#E3C79B] p-4 mb-4">
+          <p className="font-semibold text-[#4E3122] mb-3">Subject to Consumer Protection Laws</p>
           <p className="text-gray-700 mb-3">
             To the extent permitted under the Consumer Protection Act, 2019 and other applicable laws:
           </p>
@@ -408,7 +415,7 @@ const TermsConditions = () => {
 
       {/* Indemnification */}
       <section className="mb-10">
-        <h2 className="text-3xl font-bold text-purple-600 mb-4">12. Indemnification</h2>
+        <h2 className="text-3xl font-bold text-[#4E3122] mb-4">12. Indemnification</h2>
         <p className="mb-4 text-gray-700">
           You agree to indemnify, defend, and hold harmless Ceramicry, its directors, officers, employees, agents, and
           affiliates from any claims, liabilities, damages, losses, costs, or expenses (including legal fees) arising
@@ -426,7 +433,7 @@ const TermsConditions = () => {
 
       {/* Privacy */}
       <section className="mb-10">
-        <h2 className="text-3xl font-bold text-purple-600 mb-4">13. Privacy & Data Protection</h2>
+        <h2 className="text-3xl font-bold text-[#4E3122] mb-4">13. Privacy & Data Protection</h2>
         <p className="mb-4 text-gray-700">
           Your privacy is important to us. Our collection, use, and protection of your personal information is governed
           by our <strong>Privacy Policy</strong>, which is incorporated into these Terms by reference.
@@ -439,7 +446,7 @@ const TermsConditions = () => {
 
       {/* Force Majeure */}
       <section className="mb-10">
-        <h2 className="text-3xl font-bold text-purple-600 mb-4">14. Force Majeure</h2>
+        <h2 className="text-3xl font-bold text-[#4E3122] mb-4">14. Force Majeure</h2>
         <p className="mb-4 text-gray-700">
           We shall not be liable for any delay or failure to perform obligations under these Terms due to circumstances
           beyond our reasonable control, including but not limited to:
@@ -464,9 +471,9 @@ const TermsConditions = () => {
 
       {/* Governing Law */}
       <section className="mb-10">
-        <h2 className="text-3xl font-bold text-purple-600 mb-4">15. Governing Law & Dispute Resolution</h2>
+        <h2 className="text-3xl font-bold text-[#4E3122] mb-4">15. Governing Law & Dispute Resolution</h2>
 
-        <h3 className="text-xl font-semibold text-purple-700 mb-3">15.1 Governing Law</h3>
+        <h3 className="text-xl font-semibold text-[#4E3122] mb-3">15.1 Governing Law</h3>
         <p className="mb-4 text-gray-700">
           These Terms and Conditions shall be governed by and construed in accordance with the laws of India, including
           but not limited to:
@@ -479,18 +486,18 @@ const TermsConditions = () => {
           <li>Payment and Settlement Systems Act, 2007</li>
         </ul>
 
-        <h3 className="text-xl font-semibold text-purple-700 mb-3">15.2 Jurisdiction</h3>
+        <h3 className="text-xl font-semibold text-[#4E3122] mb-3">15.2 Jurisdiction</h3>
         <p className="mb-4 text-gray-700">
           Subject to the jurisdiction provisions under Consumer Protection Act, 2019:
         </p>
         <ul className="list-disc ml-6 space-y-2 text-gray-700 mb-4">
-          <li>Courts of [City, State] shall have exclusive jurisdiction</li>
+          <li>Courts of New Delhi, Delhi shall have exclusive jurisdiction</li>
           <li>Consumers may also approach consumer forums in their local jurisdiction</li>
           <li>Both parties consent to the jurisdiction of Indian courts</li>
         </ul>
 
-        <h3 className="text-xl font-semibold text-purple-700 mb-3">15.3 Dispute Resolution</h3>
-        <div className="bg-blue-50 p-4 rounded-lg">
+        <h3 className="text-xl font-semibold text-[#4E3122] mb-3">15.3 Dispute Resolution</h3>
+        <div className="bg-[#FAF6F0] p-4 rounded-lg">
           <p className="mb-3 text-gray-700">
             <strong>Step 1: Customer Support</strong>
           </p>
@@ -514,7 +521,7 @@ const TermsConditions = () => {
           </p>
         </div>
 
-        <h3 className="text-xl font-semibold text-purple-700 mb-3 mt-4">15.4 Consumer Rights</h3>
+        <h3 className="text-xl font-semibold text-[#4E3122] mb-3 mt-4">15.4 Consumer Rights</h3>
         <p className="text-gray-700">
           Nothing in these Terms shall limit your statutory rights under the Consumer Protection Act, 2019. You may
           approach consumer forums for grievance redressal regardless of these dispute resolution provisions.
@@ -523,7 +530,7 @@ const TermsConditions = () => {
 
       {/* Changes to Terms */}
       <section className="mb-10">
-        <h2 className="text-3xl font-bold text-purple-600 mb-4">16. Modifications to Terms</h2>
+        <h2 className="text-3xl font-bold text-[#4E3122] mb-4">16. Modifications to Terms</h2>
         <p className="mb-4 text-gray-700">
           We reserve the right to modify, amend, or update these Terms and Conditions at any time. Changes will be
           effective upon:
@@ -544,16 +551,16 @@ const TermsConditions = () => {
 
       {/* Severability */}
       <section className="mb-10">
-        <h2 className="text-3xl font-bold text-purple-600 mb-4">17. Severability & Waiver</h2>
+        <h2 className="text-3xl font-bold text-[#4E3122] mb-4">17. Severability & Waiver</h2>
 
-        <h3 className="text-xl font-semibold text-purple-700 mb-3">17.1 Severability</h3>
+        <h3 className="text-xl font-semibold text-[#4E3122] mb-3">17.1 Severability</h3>
         <p className="mb-4 text-gray-700">
           If any provision of these Terms is found to be invalid, illegal, or unenforceable by a court of competent
           jurisdiction, such provision shall be severed, and the remaining provisions shall continue in full force and
           effect.
         </p>
 
-        <h3 className="text-xl font-semibold text-purple-700 mb-3">17.2 Waiver</h3>
+        <h3 className="text-xl font-semibold text-[#4E3122] mb-3">17.2 Waiver</h3>
         <p className="mb-4 text-gray-700">
           Our failure to enforce any right or provision of these Terms shall not constitute a waiver of such right or
           provision. Any waiver must be in writing and signed by authorized representatives.
@@ -562,7 +569,7 @@ const TermsConditions = () => {
 
       {/* Entire Agreement */}
       <section className="mb-10">
-        <h2 className="text-3xl font-bold text-purple-600 mb-4">18. Entire Agreement</h2>
+        <h2 className="text-3xl font-bold text-[#4E3122] mb-4">18. Entire Agreement</h2>
         <p className="mb-4 text-gray-700">
           These Terms and Conditions, together with our Privacy Policy, Shipping & Return Policy, and Cookies Policy,
           constitute the entire agreement between you and Ceramicry regarding use of our website and services.
@@ -575,67 +582,62 @@ const TermsConditions = () => {
 
       {/* Contact & Grievance */}
       <section>
-        <h2 className="text-3xl font-bold text-purple-600 mb-4">19. Contact Information & Grievance Redressal</h2>
+        <h2 className="text-3xl font-bold text-[#4E3122] mb-4">19. Contact Information & Grievance Redressal</h2>
 
-        <div className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white p-6 rounded-lg mb-6">
-          <h3 className="text-2xl font-semibold mb-4">📞 Customer Support</h3>
+        <div className="bg-[#FAF6F0] border border-[#E3C79B] text-[#4E3122] p-6 rounded-lg mb-6">
+          <h3 className="text-2xl font-semibold mb-4">Customer Support</h3>
           <div className="space-y-2">
-            <p>Email: shailesh2081994@gmail.com</p>
-            <p>Phone: +91 99900-21009</p>
-            <p>Address: Ceramicry Private Limited, [H-105, street no 13, jai prakash nagar, Ghonda, delhi-110053]</p>
+            <p>Email: {supportEmail}</p>
+            <p>Phone: {config?.support_phone || "+91 99900-21009"}</p>
+            <p>
+              Address: {legalName}, {officeAddress}
+            </p>
           </div>
         </div>
 
-        <div className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white p-6 rounded-lg mb-6">
-          <h3 className="text-2xl font-semibold mb-4">⚖️ Grievance Officer</h3>
-          <p className="text-purple-100 mb-3">
+        <div className="bg-[#FAF6F0] border border-[#E3C79B] text-[#4E3122] p-6 rounded-lg mb-6">
+          <h3 className="text-2xl font-semibold mb-4">Grievance Officer</h3>
+          <p className="text-[#4E3122]/75 mb-3">
             As per Information Technology Act, 2000 and Consumer Protection (E-Commerce) Rules, 2020
           </p>
           <div className="space-y-2">
             <p>
-              <strong>Name:</strong> Shailesh Kumar
+              <strong>Name:</strong> {config?.grievance_officer_name || "Shailesh Kumar"}
             </p>
             <p>
               <strong>Designation:</strong> Grievance Officer
             </p>
             <p>
-              <strong>Email:</strong> shailesh2081994@gmail.com
+              <strong>Email:</strong> {config?.grievance_officer_email || supportEmail}
             </p>
             <p>
-              <strong>Phone:</strong> +91 99900-21009
+              <strong>Phone:</strong> {config?.support_phone || "+91 99900-21009"}
             </p>
             <p>
-              <strong>Address:</strong> Ceramicry Private Limited, [H-105, street no 13, jai prakash nagar, Ghonda,
-              delhi-110053]
+              <strong>Address:</strong> {legalName}, {officeAddress}
             </p>
-            <p className="text-sm text-purple-100 mt-3">
+            <p className="text-sm text-[#4E3122]/75 mt-3">
               <strong>Response Time:</strong> Acknowledgment within 24 hours | Resolution within 30 days
             </p>
           </div>
         </div>
 
-        <div className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white p-6 rounded-lg">
-          <h3 className="text-2xl font-semibold mb-4">🏢 Company Details</h3>
+        <div className="bg-[#FAF6F0] border border-[#E3C79B] text-[#4E3122] p-6 rounded-lg">
+          <h3 className="text-2xl font-semibold mb-4">Company Details</h3>
           <div className="space-y-2">
             <p>
-              <strong>Legal Name:</strong> Ceramicry Private Limited
+              <strong>Legal Name:</strong> {legalName}
             </p>
             <p>
-              <strong>Registered Office:</strong> H-105, street no 13, jai prakash nagar, Ghonda, delhi-110053
+              <strong>Registered Office:</strong> {officeAddress}
             </p>
             <p>
-              <strong>CIN:</strong> [Corporate Identification Number]
+              <strong>GSTIN:</strong> {gstinDisplay}
             </p>
             <p>
-              <strong>GST:</strong> [GSTIN Number]
+              <strong>Email:</strong> {supportEmail}
             </p>
-            <p>
-              <strong>PAN:</strong> [PAN Number]
-            </p>
-            <p>
-              <strong>Email:</strong> shailesh2081994@gmail.com
-            </p>
-            <p className="text-sm text-purple-100 mt-3">
+            <p className="text-sm text-[#4E3122]/75 mt-3">
               For any legal notices or official communications, please write to the registered office address
             </p>
           </div>
@@ -643,8 +645,8 @@ const TermsConditions = () => {
       </section>
 
       {/* Acknowledgment */}
-      <div className="bg-green-50 border-l-4 border-green-500 p-4 mt-8">
-        <p className="font-semibold text-green-800 mb-2">✓ Acknowledgment</p>
+      <div className="bg-[#FAF6F0] border-l-4 border-[#E3C79B] p-4 mt-8">
+        <p className="font-semibold text-[#4E3122] mb-2">Acknowledgment</p>
         <p className="text-gray-700 text-sm">
           BY USING OUR WEBSITE AND SERVICES, YOU ACKNOWLEDGE THAT YOU HAVE READ, UNDERSTOOD, AND AGREE TO BE BOUND BY
           THESE TERMS AND CONDITIONS. IF YOU DO NOT AGREE, PLEASE DO NOT USE OUR WEBSITE OR SERVICES.
