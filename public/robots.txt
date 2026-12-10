@@ -1,3 +1,14 @@
 # https://www.robotstxt.org/robotstxt.html
 User-agent: *
-Disallow:
+Disallow: /checkout
+Disallow: /cart
+Disallow: /user-profile
+Disallow: /orders/
+Disallow: /payment-success
+Disallow: /payment-failed
+Disallow: /reset-password
+Disallow: /support
+Disallow: /notifications
+Disallow: /returns
+
+Sitemap: https://ceramicry.netlify.app/sitemap.xml

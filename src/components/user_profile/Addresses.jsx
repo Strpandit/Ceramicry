@@ -1,80 +1,19 @@
-import React, { useState } from "react";
-import { HomeIcon, X, Edit3, Trash2, MapPin, CheckCircle, Briefcase } from "lucide-react";
+import { useState } from "react";
+import { HomeIcon, Edit3, Trash2, MapPin, CheckCircle } from "lucide-react";
 import { toast } from "react-hot-toast";
 import api from "../Api";
-import { validateAddressForm, extractApiError, extractApiErrors } from "../../utils/validation";
-
-const INDIAN_STATES = [
-  "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh",
-  "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka",
-  "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram",
-  "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu",
-  "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal",
-  "Andaman and Nicobar Islands", "Chandigarh", "Dadra and Nagar Haveli and Daman and Diu",
-  "Delhi", "Jammu and Kashmir", "Ladakh", "Lakshadweep", "Puducherry",
-];
-
-const EMPTY_ADDRESS = {
-  name: "",
-  phone: "",
-  address_line1: "",
-  address_line2: "",
-  city: "",
-  state: "",
-  pincode: "",
-  country: "India",
-  address_type: "home",
-  is_default: false,
-};
+import { extractApiError } from "../../utils/validation";
+import AddressFormModal from "../common/AddressFormModal";
 
 const Addresses = ({ profileData, fetchProfile }) => {
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [modal, setModal] = useState(null); // { id, initial } | null
   const [loading, setLoading] = useState(false);
-  const [serverErrors, setServerErrors] = useState([]);
-  const [fieldErrors, setFieldErrors] = useState({});
-  const [formData, setFormData] = useState(EMPTY_ADDRESS);
-  const [editingId, setEditingId] = useState(null);
 
-  const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
-    const nextValue = type === "checkbox" ? checked : value;
-    const nextForm = { ...formData, [name]: nextValue };
-    setFormData(nextForm);
-    setServerErrors([]);
-    if (fieldErrors[name]) {
-      const nextErrs = validateAddressForm(nextForm);
-      setFieldErrors((prev) => ({ ...prev, [name]: nextErrs[name] || "" }));
-    }
-  };
-
-  const openAddModal = () => {
-    setFormData(EMPTY_ADDRESS);
-    setEditingId(null);
-    setServerErrors([]);
-    setFieldErrors({});
-    setIsModalOpen(true);
-  };
-
-  const openEditModal = (address) => {
-    setFormData({
-      name: address.name || "",
-      phone: address.phone || "",
-      address_line1: address.address_line1 || "",
-      address_line2: address.address_line2 || "",
-      city: address.city || "",
-      state: address.state || "",
-      pincode: address.pincode || "",
-      country: address.country || "India",
-      address_type: address.address_type || "home",
-      is_default: !!address.is_default,
-    });
-    setEditingId(address.id);
-    setServerErrors([]);
-    setFieldErrors({});
-    setIsModalOpen(true);
-  };
+  const openAddModal = () => setModal({ id: null, initial: null });
+  const openEditModal = (address) => setModal({ id: address.id, initial: address });
 
   const handleDeleteAddress = async (addressId) => {
+    if (!window.confirm("Delete this address?")) return;
     setLoading(true);
     try {
       const response = await api.delete(`addresses/${addressId}`);
@@ -82,32 +21,6 @@ const Addresses = ({ profileData, fetchProfile }) => {
       toast.success(response?.data?.message || "Address deleted successfully");
     } catch (error) {
       toast.error(extractApiError(error, "Unable to delete address"));
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleSaveAddress = async () => {
-    const validation = validateAddressForm(formData);
-    setFieldErrors(validation);
-    if (Object.keys(validation).length > 0) return;
-
-    setLoading(true);
-    setServerErrors([]);
-    try {
-      const response = editingId
-        ? await api.put(`addresses/${editingId}`, { address: formData })
-        : await api.post("addresses", { address: formData });
-
-      await fetchProfile();
-      setIsModalOpen(false);
-      setEditingId(null);
-      setFormData(EMPTY_ADDRESS);
-      toast.success(response.data?.message || "Address saved successfully");
-    } catch (error) {
-      const errs = extractApiErrors(error, "Unable to save address");
-      setServerErrors(errs);
-      toast.error(errs[0]);
     } finally {
       setLoading(false);
     }
@@ -124,7 +37,7 @@ const Addresses = ({ profileData, fetchProfile }) => {
           onClick={openAddModal}
           className="flex items-center space-x-2 px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl"
         >
-          <HomeIcon className="w-5 h-5" />
+          <HomeIcon className="w-5 h-5" aria-hidden="true" />
           <span className="font-medium">Add New Address</span>
         </button>
       </div>
@@ -138,7 +51,7 @@ const Addresses = ({ profileData, fetchProfile }) => {
             >
               {address.is_default && (
                 <div className="absolute top-4 right-4 flex items-center space-x-1 px-3 py-1 bg-green-100 text-green-800 text-sm font-semibold rounded-full border border-green-200">
-                  <CheckCircle className="w-4 h-4" />
+                  <CheckCircle className="w-4 h-4" aria-hidden="true" />
                   <span>Default</span>
                 </div>
               )}
@@ -161,22 +74,29 @@ const Addresses = ({ profileData, fetchProfile }) => {
                   {address.city}, {address.state} {address.pincode}
                 </p>
                 <p className="text-gray-600">{address.country}</p>
+                {address.gstin && (
+                  <p className="text-sm text-gray-700">
+                    {address.company_name} &middot; GSTIN {address.gstin}
+                  </p>
+                )}
               </div>
 
               <div className="flex items-center justify-between pt-4 border-t border-gray-100">
                 <button
+                  type="button"
                   onClick={() => openEditModal(address)}
                   className="flex items-center space-x-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-xl hover:bg-gray-200 font-medium"
                 >
-                  <Edit3 className="w-4 h-4" />
+                  <Edit3 className="w-4 h-4" aria-hidden="true" />
                   <span>Edit</span>
                 </button>
                 <button
+                  type="button"
                   onClick={() => handleDeleteAddress(address.id)}
                   disabled={loading}
                   className="flex items-center space-x-2 px-4 py-2 text-red-600 hover:bg-red-50 rounded-xl font-medium"
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <Trash2 className="w-4 h-4" aria-hidden="true" />
                   <span>Delete</span>
                 </button>
               </div>
@@ -199,174 +119,16 @@ const Addresses = ({ profileData, fetchProfile }) => {
         )}
       </div>
 
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 overflow-y-auto">
-          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setIsModalOpen(false)} />
-          <div className="flex min-h-full items-center justify-center p-4">
-            <div className="relative w-full max-w-lg rounded-2xl bg-white shadow-2xl overflow-hidden">
-              <div className="flex items-center justify-between border-b border-gray-200 bg-gray-50 px-6 py-4">
-                <h2 className="text-xl font-bold text-gray-900">
-                  {editingId ? "Edit Address" : "Add New Address"}
-                </h2>
-                <button
-                  onClick={() => setIsModalOpen(false)}
-                  className="rounded-full p-2 text-gray-400 hover:bg-gray-200 hover:text-gray-600"
-                >
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
-
-              <div className="max-h-[65vh] overflow-y-auto px-6 py-6">
-                {serverErrors.length > 0 && (
-                  <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm space-y-1">
-                    {serverErrors.map((err, idx) => (
-                      <p key={idx}>{err}</p>
-                    ))}
-                  </div>
-                )}
-
-                <div className="grid grid-cols-2 gap-3">
-                  {[
-                    { name: "name", label: "Recipient Name" },
-                    { name: "phone", label: "Phone Number (10 digits)" },
-                    { name: "address_line1", label: "Address Line 1" },
-                    { name: "address_line2", label: "Address Line 2 (Optional)" },
-                  ].map((field) => (
-                    <div key={field.name} className="col-span-2">
-                      <input
-                        type="text"
-                        name={field.name}
-                        placeholder={field.label}
-                        value={formData[field.name]}
-                        onChange={handleChange}
-                        className={`w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 ${
-                          fieldErrors[field.name]
-                            ? "border-red-500 focus:ring-red-200"
-                            : "border-gray-300 focus:ring-blue-500/20"
-                        }`}
-                      />
-                      {fieldErrors[field.name] && (
-                        <p className="text-xs text-red-600 mt-1">{fieldErrors[field.name]}</p>
-                      )}
-                    </div>
-                  ))}
-
-                  <div>
-                    <input
-                      type="text"
-                      name="city"
-                      placeholder="City"
-                      value={formData.city}
-                      onChange={handleChange}
-                      className={`w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 ${
-                        fieldErrors.city ? "border-red-500 focus:ring-red-200" : "border-gray-300 focus:ring-blue-500/20"
-                      }`}
-                    />
-                    {fieldErrors.city && <p className="text-xs text-red-600 mt-1">{fieldErrors.city}</p>}
-                  </div>
-
-                  <div>
-                    <select
-                      name="state"
-                      value={formData.state}
-                      onChange={handleChange}
-                      className={`w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 ${
-                        fieldErrors.state ? "border-red-500 focus:ring-red-200" : "border-gray-300 focus:ring-blue-500/20"
-                      }`}
-                    >
-                      <option value="">Select State</option>
-                      {INDIAN_STATES.map((state) => (
-                        <option key={state} value={state}>
-                          {state}
-                        </option>
-                      ))}
-                    </select>
-                    {fieldErrors.state && <p className="text-xs text-red-600 mt-1">{fieldErrors.state}</p>}
-                  </div>
-
-                  <div>
-                    <input
-                      type="text"
-                      name="pincode"
-                      placeholder="6-digit Pincode"
-                      maxLength={6}
-                      value={formData.pincode}
-                      onChange={handleChange}
-                      className={`w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 ${
-                        fieldErrors.pincode ? "border-red-500 focus:ring-red-200" : "border-gray-300 focus:ring-blue-500/20"
-                      }`}
-                    />
-                    {fieldErrors.pincode && <p className="text-xs text-red-600 mt-1">{fieldErrors.pincode}</p>}
-                  </div>
-
-                  <div>
-                    <select
-                      name="country"
-                      value={formData.country}
-                      onChange={handleChange}
-                      className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-                    >
-                      <option value="India">India</option>
-                    </select>
-                  </div>
-
-                  <div className="col-span-2 flex gap-3 mt-2">
-                    {[
-                      { value: "home", label: "Home", Icon: HomeIcon },
-                      { value: "work", label: "Work", Icon: Briefcase },
-                      { value: "other", label: "Other", Icon: MapPin },
-                    ].map(({ value, label, Icon }) => (
-                      <label
-                        key={value}
-                        className={`flex items-center gap-1.5 border rounded-lg px-3 py-2 cursor-pointer text-sm ${
-                          formData.address_type === value ? "border-gray-900 bg-gray-100 font-medium" : "border-gray-300"
-                        }`}
-                      >
-                        <input
-                          type="radio"
-                          name="address_type"
-                          value={value}
-                          checked={formData.address_type === value}
-                          onChange={handleChange}
-                          className="hidden"
-                        />
-                        <Icon className="w-4 h-4" />
-                        <span>{label}</span>
-                      </label>
-                    ))}
-                  </div>
-
-                  <label className="col-span-2 flex items-center space-x-3 rounded-lg bg-gray-50 p-3 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      name="is_default"
-                      checked={formData.is_default}
-                      onChange={handleChange}
-                      className="h-4 w-4 rounded border-gray-300 text-blue-600"
-                    />
-                    <span className="text-sm font-medium text-gray-700">Set as default address</span>
-                  </label>
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-3 border-t border-gray-200 bg-gray-50 px-6 py-4">
-                <button
-                  onClick={() => setIsModalOpen(false)}
-                  className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleSaveAddress}
-                  disabled={loading}
-                  className="rounded-lg bg-gray-900 px-5 py-2 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
-                >
-                  {loading ? "Saving..." : editingId ? "Update Address" : "Save Address"}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+      {modal && (
+        <AddressFormModal
+          addressId={modal.id}
+          initial={modal.initial}
+          onClose={() => setModal(null)}
+          onSaved={async () => {
+            setModal(null);
+            await fetchProfile();
+          }}
+        />
       )}
     </div>
   );

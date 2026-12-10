@@ -1,12 +1,14 @@
-import React, { useState } from "react";
+import { useId, useState } from "react";
 import { MapPin, Truck, CheckCircle2, AlertCircle } from "lucide-react";
-import api from "./Api";
+import api, { unwrap } from "./Api";
+import { extractApiError } from "../utils/validation";
 
 const PincodeChecker = ({ productSlug = null, cod = true, weight = 0.5, initialPincode = "" }) => {
   const [pincode, setPincode] = useState(initialPincode);
   const [checking, setChecking] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
+  const inputId = useId();
 
   const handleCheck = async (e) => {
     if (e) e.preventDefault();
@@ -23,10 +25,10 @@ const PincodeChecker = ({ productSlug = null, cod = true, weight = 0.5, initialP
       const res = await api.get("serviceability/check", {
         params: { pincode: clean, product_slug: productSlug || undefined, cod, weight },
       });
-      setResult(res.data?.data || null);
+      setResult(unwrap(res) || null);
     } catch (err) {
       setResult(null);
-      setError(err.response?.data?.errors?.[0] || "Unable to verify pincode delivery");
+      setError(extractApiError(err, "Unable to verify pincode delivery"));
     } finally {
       setChecking(false);
     }
@@ -35,12 +37,15 @@ const PincodeChecker = ({ productSlug = null, cod = true, weight = 0.5, initialP
   return (
     <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 mb-6">
       <div className="flex items-center gap-2 text-sm font-semibold text-gray-900 mb-2">
-        <MapPin className="w-4 h-4 text-gray-700" />
-        <span>Check Delivery & Estimated Arrival</span>
+        <MapPin className="w-4 h-4 text-gray-700" aria-hidden="true" />
+        <label htmlFor={inputId}>Check Delivery &amp; Estimated Arrival</label>
       </div>
       <form onSubmit={handleCheck} className="flex gap-2">
         <input
+          id={inputId}
           type="text"
+          inputMode="numeric"
+          autoComplete="postal-code"
           maxLength={6}
           value={pincode}
           onChange={(e) => setPincode(e.target.value.replace(/\D/g, ""))}
@@ -57,7 +62,7 @@ const PincodeChecker = ({ productSlug = null, cod = true, weight = 0.5, initialP
       </form>
 
       {error && (
-        <div className="mt-2.5 flex items-center gap-1.5 text-xs text-red-600">
+        <div className="mt-2.5 flex items-center gap-1.5 text-xs text-red-600" role="alert">
           <AlertCircle className="w-4 h-4 flex-shrink-0" />
           <span>{error}</span>
         </div>
@@ -83,7 +88,9 @@ const PincodeChecker = ({ productSlug = null, cod = true, weight = 0.5, initialP
                     <span>•</span>
                     <span>
                       Shipping ₹{result.applicable_shipping_fee}
-                      {result.free_shipping_threshold ? ` (Free above ₹${Number(result.free_shipping_threshold).toLocaleString("en-IN")})` : ""}
+                      {result.free_shipping_threshold
+                        ? ` (Free above ₹${Number(result.free_shipping_threshold).toLocaleString("en-IN")})`
+                        : ""}
                     </span>
                   </>
                 )}

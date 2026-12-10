@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { Bell, CheckCheck, Trash2, Settings } from "lucide-react";
 import { toast } from "react-hot-toast";
@@ -6,6 +6,7 @@ import api from "../components/Api";
 import { subscribeNotifications } from "../utils/notificationCable";
 import { extractApiError } from "../utils/validation";
 
+import Seo from "../components/common/Seo";
 const NotificationsPage = () => {
   const navigate = useNavigate();
   const [tab, setTab] = useState("list");
@@ -30,8 +31,8 @@ const NotificationsPage = () => {
       setLoading(true);
       const res = await api.get(`notifications?page=${page}&per_page=15`);
       setNotifications(Array.isArray(res.data?.data) ? res.data.data : []);
-      setUnreadCount(res.data?.unread_count || 0);
-      setTotalPages(res.data?.pagination?.total_pages || 1);
+      setUnreadCount(res.data?.meta?.unread_count || 0);
+      setTotalPages(res.data?.meta?.pagination?.total_pages || 1);
     } catch (err) {
       toast.error(extractApiError(err, "Failed to load notifications"));
     } finally {
@@ -43,7 +44,9 @@ const NotificationsPage = () => {
     try {
       const res = await api.get("notifications/preferences");
       if (res.data?.data) setPrefs(res.data.data);
-    } catch {}
+    } catch {
+      /* non-critical: ignore */
+    }
   }, []);
 
   useEffect(() => {
@@ -62,9 +65,13 @@ const NotificationsPage = () => {
     if (!item.read) {
       try {
         const res = await api.patch(`notifications/${item.id}/read`);
-        setUnreadCount(res.data?.unread_count ?? Math.max(0, unreadCount - 1));
-        setNotifications((prev) => prev.map((n) => (n.id === item.id ? { ...n, read: true, read_at: new Date().toISOString() } : n)));
-      } catch {}
+        setUnreadCount(res.data?.meta?.unread_count ?? Math.max(0, unreadCount - 1));
+        setNotifications((prev) =>
+          prev.map((n) => (n.id === item.id ? { ...n, read: true, read_at: new Date().toISOString() } : n))
+        );
+      } catch {
+        /* non-critical: ignore */
+      }
     }
     if (item.action_url) navigate(item.action_url);
   };
@@ -75,15 +82,19 @@ const NotificationsPage = () => {
       setUnreadCount(0);
       setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
       toast.success("All notifications marked as read");
-    } catch {}
+    } catch {
+      /* non-critical: ignore */
+    }
   };
 
   const handleDelete = async (id) => {
     try {
       const res = await api.delete(`notifications/${id}`);
-      setUnreadCount(res.data?.unread_count ?? unreadCount);
+      setUnreadCount(res.data?.meta?.unread_count ?? unreadCount);
       setNotifications((prev) => prev.filter((n) => n.id !== id));
-    } catch {}
+    } catch {
+      /* non-critical: ignore */
+    }
   };
 
   const handleSavePrefs = async (nextPrefs) => {
@@ -98,6 +109,7 @@ const NotificationsPage = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 py-8 px-4">
+      <Seo title="Notifications" noindex />
       <div className="max-w-4xl mx-auto">
         <div className="flex items-center justify-between flex-wrap gap-3 mb-6">
           <div className="flex items-center gap-3">
@@ -153,20 +165,28 @@ const NotificationsPage = () => {
                     key={n.id}
                     className={`p-5 flex items-start justify-between gap-4 hover:bg-gray-50 transition-colors ${!n.read ? "bg-blue-50/40" : ""}`}
                   >
-                    <div onClick={() => handleMarkRead(n)} className="flex-1 cursor-pointer">
-                      <div className="flex items-center gap-2 mb-1">
-                        {!n.read && <span className="w-2 h-2 rounded-full bg-blue-600" />}
-                        <h3 className="font-semibold text-gray-900 text-sm">{n.title}</h3>
-                      </div>
-                      <p className="text-sm text-gray-600">{n.message}</p>
-                      <p className="text-xs text-gray-400 mt-1.5">{new Date(n.created_at).toLocaleString("en-IN")}</p>
-                    </div>
                     <button
+                      type="button"
+                      onClick={() => handleMarkRead(n)}
+                      className="flex-1 cursor-pointer text-left rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-900"
+                    >
+                      <span className="flex items-center gap-2 mb-1">
+                        {!n.read && <span className="w-2 h-2 rounded-full bg-blue-600" />}
+                        <span className="font-semibold text-gray-900 text-sm">{n.title}</span>
+                      </span>
+                      <span className="block text-sm text-gray-600">{n.message}</span>
+                      <span className="block text-xs text-gray-400 mt-1.5">
+                        {new Date(n.created_at).toLocaleString("en-IN")}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => handleDelete(n.id)}
                       className="p-2 text-gray-400 hover:text-red-600 rounded-lg"
                       title="Dismiss"
+                      aria-label={`Dismiss notification: ${n.title}`}
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
                     </button>
                   </div>
                 ))}
@@ -175,11 +195,21 @@ const NotificationsPage = () => {
 
             {totalPages > 1 && (
               <div className="p-4 border-t flex justify-center gap-3">
-                <button disabled={page <= 1} onClick={() => setPage((p) => p - 1)} className="px-3 py-1.5 border rounded text-sm disabled:opacity-50">
+                <button
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => p - 1)}
+                  className="px-3 py-1.5 border rounded text-sm disabled:opacity-50"
+                >
                   Prev
                 </button>
-                <span className="text-sm text-gray-600 self-center">Page {page} of {totalPages}</span>
-                <button disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)} className="px-3 py-1.5 border rounded text-sm disabled:opacity-50">
+                <span className="text-sm text-gray-600 self-center">
+                  Page {page} of {totalPages}
+                </span>
+                <button
+                  disabled={page >= totalPages}
+                  onClick={() => setPage((p) => p + 1)}
+                  className="px-3 py-1.5 border rounded text-sm disabled:opacity-50"
+                >
                   Next
                 </button>
               </div>
@@ -195,7 +225,10 @@ const NotificationsPage = () => {
                   { key: "email_enabled", label: "Email Notifications" },
                   { key: "push_enabled", label: "Browser Push Notifications" },
                 ].map((item) => (
-                  <label key={item.key} className="flex items-center justify-between p-3 border rounded-xl cursor-pointer">
+                  <label
+                    key={item.key}
+                    className="flex items-center justify-between p-3 border rounded-xl cursor-pointer"
+                  >
                     <span className="text-sm font-medium text-gray-800">{item.label}</span>
                     <input
                       type="checkbox"
@@ -218,7 +251,10 @@ const NotificationsPage = () => {
                   { key: "support_updates", label: "Support Ticket Replies" },
                   { key: "promotional_opt_in", label: "Promotional Offers, Coupons & Cart Reminders (Consent)" },
                 ].map((item) => (
-                  <label key={item.key} className="flex items-center justify-between p-3 border rounded-xl cursor-pointer">
+                  <label
+                    key={item.key}
+                    className="flex items-center justify-between p-3 border rounded-xl cursor-pointer"
+                  >
                     <span className="text-sm font-medium text-gray-800">{item.label}</span>
                     <input
                       type="checkbox"

@@ -1,8 +1,10 @@
-import React, { useState, useContext } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useState, useContext, useEffect } from "react";
+import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { Eye, EyeOff, Mail, Lock, User, ArrowRight } from "lucide-react";
 import { toast } from "react-hot-toast";
-import api from "../components/Api";
+import api, { unwrap } from "../components/Api";
+import Seo from "../components/common/Seo";
+import { safeRedirect } from "../components/common/RequireAuth";
 import { UserContext } from "../context/UserContext";
 import { getGuestToken } from "../utils/guestSession";
 import {
@@ -22,7 +24,14 @@ const LoginPage = () => {
   const [fieldErrors, setFieldErrors] = useState({});
   const [touched, setTouched] = useState({});
   const navigate = useNavigate();
-  const { login } = useContext(UserContext);
+  const [searchParams] = useSearchParams();
+  const { login, user, ready } = useContext(UserContext);
+  const redirectTo = safeRedirect(searchParams.get("redirect"));
+
+  // Already signed in: go straight to where the visitor was heading.
+  useEffect(() => {
+    if (ready && user) navigate(redirectTo, { replace: true });
+  }, [ready, user, navigate, redirectTo]);
 
   const [formData, setFormData] = useState({
     full_name: "",
@@ -102,14 +111,8 @@ const LoginPage = () => {
           password: formData.password,
           guest_token: getGuestToken(),
         });
-        login({
-          id: res.data.id,
-          full_name: res.data.name,
-          email: res.data.email || formData.email.trim(),
-          token: res.data.token,
-          refresh_token: res.data.refresh_token,
-        });
-        toast.success(res.data.message || "Signed in successfully");
+        login(unwrap(res));
+        toast.success(res.data?.message || "Signed in successfully");
       } else {
         const res = await api.post("signup", {
           guest_token: getGuestToken(),
@@ -120,16 +123,10 @@ const LoginPage = () => {
             password_confirmation: formData.password_confirmation,
           },
         });
-        login({
-          id: res.data.account.id,
-          full_name: res.data.account.full_name,
-          email: res.data.account.email,
-          token: res.data.token,
-          refresh_token: res.data.refresh_token,
-        });
-        toast.success(res.data.message || "Account created successfully");
+        login(unwrap(res));
+        toast.success(res.data?.message || "Account created successfully");
       }
-      navigate("/user-profile");
+      navigate(redirectTo, { replace: true });
     } catch (err) {
       const errs = extractApiErrors(err, "Authentication failed. Please try again.");
       setServerErrors(errs);
@@ -157,6 +154,7 @@ const LoginPage = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
+      <Seo title={isLogin ? "Sign in" : "Create account"} path="/login" noindex />
       <div className="w-full max-w-6xl bg-white rounded-2xl shadow-2xl overflow-hidden">
         <div className="grid lg:grid-cols-2 min-h-[600px]">
           <div className="hidden lg:flex bg-gradient-to-br from-gray-900 to-gray-800 p-12 flex-col justify-center text-white relative overflow-hidden">
@@ -165,9 +163,7 @@ const LoginPage = () => {
                 <h1 className="text-4xl font-bold mb-2">Ceramicry</h1>
                 <div className="w-20 h-1 bg-white" />
               </div>
-              <h2 className="text-3xl font-bold mb-6">
-                {isLogin ? "Welcome Back!" : "Join Our Family"}
-              </h2>
+              <h2 className="text-3xl font-bold mb-6">{isLogin ? "Welcome Back!" : "Join Our Family"}</h2>
               <p className="text-gray-300 text-lg mb-8 leading-relaxed">
                 {isLogin
                   ? "Sign in to access your account and continue your journey with premium crockery collections."
@@ -195,9 +191,7 @@ const LoginPage = () => {
           <div className="p-8 sm:p-12 flex flex-col justify-center">
             <div className="w-full max-w-md mx-auto">
               <div className="text-center mb-8">
-                <h3 className="text-3xl font-bold text-gray-900 mb-2">
-                  {isLogin ? "Sign In" : "Create Account"}
-                </h3>
+                <h3 className="text-3xl font-bold text-gray-900 mb-2">{isLogin ? "Sign In" : "Create Account"}</h3>
                 <p className="text-gray-600">
                   {isLogin ? "Enter your credentials to access your account" : "Fill your information to get started"}
                 </p>
@@ -222,9 +216,7 @@ const LoginPage = () => {
                         }`}
                       />
                     </div>
-                    {fieldErrors.full_name && (
-                      <p className="text-xs text-red-600 mt-1">{fieldErrors.full_name}</p>
-                    )}
+                    {fieldErrors.full_name && <p className="text-xs text-red-600 mt-1">{fieldErrors.full_name}</p>}
                   </div>
                 )}
 
@@ -239,15 +231,11 @@ const LoginPage = () => {
                       onChange={handleInputChange}
                       onBlur={handleBlur}
                       className={`w-full pl-11 pr-4 py-3 border rounded-lg focus:ring-2 focus:outline-none bg-gray-50 focus:bg-white ${
-                        fieldErrors.email
-                          ? "border-red-500 focus:ring-red-200"
-                          : "border-gray-300 focus:ring-gray-500"
+                        fieldErrors.email ? "border-red-500 focus:ring-red-200" : "border-gray-300 focus:ring-gray-500"
                       }`}
                     />
                   </div>
-                  {fieldErrors.email && (
-                    <p className="text-xs text-red-600 mt-1">{fieldErrors.email}</p>
-                  )}
+                  {fieldErrors.email && <p className="text-xs text-red-600 mt-1">{fieldErrors.email}</p>}
                 </div>
 
                 <div>
@@ -274,23 +262,13 @@ const LoginPage = () => {
                       {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                     </button>
                   </div>
-                  {fieldErrors.password && (
-                    <p className="text-xs text-red-600 mt-1">{fieldErrors.password}</p>
-                  )}
+                  {fieldErrors.password && <p className="text-xs text-red-600 mt-1">{fieldErrors.password}</p>}
                   {!isLogin && formData.password && (
                     <div className="mt-2 grid grid-cols-2 gap-1 text-[11px]">
-                      <span className={pwdRules.minLength ? "text-green-600" : "text-gray-500"}>
-                        • 8+ characters
-                      </span>
-                      <span className={pwdRules.hasUpper ? "text-green-600" : "text-gray-500"}>
-                        • Uppercase letter
-                      </span>
-                      <span className={pwdRules.hasLower ? "text-green-600" : "text-gray-500"}>
-                        • Lowercase letter
-                      </span>
-                      <span className={pwdRules.hasNumber ? "text-green-600" : "text-gray-500"}>
-                        • Number
-                      </span>
+                      <span className={pwdRules.minLength ? "text-green-600" : "text-gray-500"}>• 8+ characters</span>
+                      <span className={pwdRules.hasUpper ? "text-green-600" : "text-gray-500"}>• Uppercase letter</span>
+                      <span className={pwdRules.hasLower ? "text-green-600" : "text-gray-500"}>• Lowercase letter</span>
+                      <span className={pwdRules.hasNumber ? "text-green-600" : "text-gray-500"}>• Number</span>
                       <span className={pwdRules.hasSpecial ? "text-green-600" : "text-gray-500"}>
                         • Special character
                       </span>
@@ -357,9 +335,7 @@ const LoginPage = () => {
                           </Link>
                         </span>
                       </label>
-                      {fieldErrors.agreeTerms && (
-                        <p className="text-xs text-red-600 mt-1">{fieldErrors.agreeTerms}</p>
-                      )}
+                      {fieldErrors.agreeTerms && <p className="text-xs text-red-600 mt-1">{fieldErrors.agreeTerms}</p>}
                     </div>
                   )}
                 </div>
@@ -385,11 +361,7 @@ const LoginPage = () => {
                   <span className="text-gray-600">
                     {isLogin ? "Don't have an account? " : "Already have an account? "}
                   </span>
-                  <button
-                    type="button"
-                    onClick={toggleMode}
-                    className="text-gray-900 font-semibold hover:underline"
-                  >
+                  <button type="button" onClick={toggleMode} className="text-gray-900 font-semibold hover:underline">
                     {isLogin ? "Sign Up" : "Sign In"}
                   </button>
                 </div>

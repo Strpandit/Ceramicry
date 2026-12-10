@@ -1,16 +1,29 @@
 const GUEST_TOKEN_KEY = "ceramicry_guest_token";
 
+function newToken() {
+  if (typeof crypto !== "undefined" && crypto.randomUUID) return `gst_${crypto.randomUUID()}`;
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return `gst_${Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("")}`;
+}
+
 export function getGuestToken() {
-  let token = localStorage.getItem(GUEST_TOKEN_KEY);
-  if (!token) {
-    token = `gst_${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`;
-    localStorage.setItem(GUEST_TOKEN_KEY, token);
+  try {
+    let token = localStorage.getItem(GUEST_TOKEN_KEY);
+    if (!token || token.length < 16) {
+      token = newToken();
+      localStorage.setItem(GUEST_TOKEN_KEY, token);
+    }
+    return token;
+  } catch {
+    return newToken();
   }
-  return token;
 }
 
 export function setGuestToken(token) {
-  if (token) {
-    localStorage.setItem(GUEST_TOKEN_KEY, token);
+  try {
+    if (token) localStorage.setItem(GUEST_TOKEN_KEY, token);
+  } catch {
+    /* storage unavailable */
   }
 }

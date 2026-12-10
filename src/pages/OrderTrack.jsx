@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useParams, Link } from "react-router-dom";
 import {
   ArrowLeft,
@@ -13,7 +13,8 @@ import {
   MapPin,
 } from "lucide-react";
 import { toast } from "react-hot-toast";
-import api from "../components/Api";
+import api, { unwrap } from "../components/Api";
+import Seo from "../components/common/Seo";
 import { subscribeOrderTracking } from "../utils/orderCable";
 import { extractApiError } from "../utils/validation";
 
@@ -32,7 +33,8 @@ const OrderTrack = () => {
         else setRefreshing(true);
 
         const res = await api.get(`orders/${slug}/track`);
-        setData(res.data?.data || null);
+        const payload = unwrap(res);
+        setData(payload ? { order: payload } : null);
         setError("");
       } catch (err) {
         const msg = extractApiError(err, "Unable to fetch tracking details");
@@ -105,9 +107,14 @@ const OrderTrack = () => {
 
   const { order } = data;
   const rawMilestones = Array.isArray(order?.milestones) ? order.milestones : [];
-  const isTerminalAlt = ["cancelled", "returned", "refunded", "rto_initiated", "rto_in_transit", "rto_delivered"].includes(
-    order.status
-  );
+  const isTerminalAlt = [
+    "cancelled",
+    "returned",
+    "refunded",
+    "rto_initiated",
+    "rto_in_transit",
+    "rto_delivered",
+  ].includes(order.status);
   const milestones = rawMilestones.filter((m) => {
     if (isTerminalAlt) {
       return m.reached || m.key === order.status;
@@ -140,13 +147,13 @@ const OrderTrack = () => {
     return `${formatDate(iso)}, ${formatTime(iso)}`;
   };
 
-  const hasDeliveryException =
-    ["delivery_failed", "ndr_pending"].includes(order.status) || Boolean(order.ndr_status);
+  const hasDeliveryException = ["delivery_failed", "ndr_pending"].includes(order.status) || Boolean(order.ndr_status);
   const hasRto =
     ["rto_initiated", "rto_in_transit", "rto_delivered"].includes(order.status) || Boolean(order.rto_status);
 
   return (
     <div className="min-h-screen bg-gray-50 pb-12">
+      <Seo title={`Track order ${order.order_number}`} noindex />
       <div className="bg-white border-b">
         <div className="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -219,7 +226,8 @@ const OrderTrack = () => {
                 Return to Origin ({(order.rto_status || order.status || "").replaceAll("_", " ")})
               </h3>
               <p className="text-sm text-red-800 mt-1">
-                This shipment is being returned to the seller warehouse. Please contact support for assistance or a replacement.
+                This shipment is being returned to the seller warehouse. Please contact support for assistance or a
+                replacement.
               </p>
             </div>
           </div>
@@ -235,7 +243,8 @@ const OrderTrack = () => {
                 <div>
                   <div className="font-semibold text-blue-950">Shiprocket Courier Shipment</div>
                   <div className="text-sm text-gray-700 mt-1">
-                    Courier Partner: <span className="font-medium">{order.shiprocket.courier_name || "Assigning courier"}</span>
+                    Courier Partner:{" "}
+                    <span className="font-medium">{order.shiprocket.courier_name || "Assigning courier"}</span>
                   </div>
                   <div className="text-sm text-gray-700">
                     AWB Number:{" "}
@@ -274,7 +283,10 @@ const OrderTrack = () => {
         ) : (
           <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5 flex items-center gap-3 text-sm text-gray-600">
             <PackageCheck className="w-5 h-5 text-gray-500 flex-shrink-0" />
-            <span>Your order is being prepared for dispatch via Shiprocket. Courier &amp; AWB details will appear here once assigned.</span>
+            <span>
+              Your order is being prepared for dispatch via Shiprocket. Courier &amp; AWB details will appear here once
+              assigned.
+            </span>
           </div>
         )}
 
@@ -304,16 +316,12 @@ const OrderTrack = () => {
 
                   <div className="flex-1 pt-1">
                     <div className="flex justify-between items-start gap-2 flex-wrap">
-                      <h3 className={`font-semibold ${m.reached ? "text-gray-900" : "text-gray-400"}`}>
-                        {m.name}
-                      </h3>
+                      <h3 className={`font-semibold ${m.reached ? "text-gray-900" : "text-gray-400"}`}>{m.name}</h3>
                       {m.reached_at && (
                         <span className="text-xs font-medium text-gray-500">{formatDateTime(m.reached_at)}</span>
                       )}
                     </div>
-                    <p className={`text-sm mt-0.5 ${m.reached ? "text-gray-600" : "text-gray-400"}`}>
-                      {m.explanation}
-                    </p>
+                    <p className={`text-sm mt-0.5 ${m.reached ? "text-gray-600" : "text-gray-400"}`}>{m.explanation}</p>
                     {m.notes && (
                       <p className="text-xs text-gray-600 bg-gray-50 border border-gray-100 rounded-md px-3 py-1.5 mt-2">
                         {m.notes}
@@ -331,7 +339,10 @@ const OrderTrack = () => {
             <h2 className="text-lg font-bold text-gray-900 mb-4">Courier Tracking Timeline</h2>
             <div className="space-y-4">
               {trackingEvents.map((ev) => (
-                <div key={ev.id} className="flex items-start justify-between gap-4 border-b border-gray-100 pb-3 last:border-0 last:pb-0">
+                <div
+                  key={ev.id}
+                  className="flex items-start justify-between gap-4 border-b border-gray-100 pb-3 last:border-0 last:pb-0"
+                >
                   <div className="space-y-1">
                     <div className="font-semibold text-sm text-gray-900">{ev.status}</div>
                     {ev.description && ev.description !== ev.status && (

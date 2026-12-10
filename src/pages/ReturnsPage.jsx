@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { RefreshCw, Download } from "lucide-react";
 import { toast } from "react-hot-toast";
 import api from "../components/Api";
 import { extractApiError } from "../utils/validation";
 
+import Seo from "../components/common/Seo";
 const ReturnsPage = () => {
   const [returns, setReturns] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -33,6 +34,7 @@ const ReturnsPage = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 py-8 px-4">
+      <Seo title="My returns" noindex />
       <div className="max-w-5xl mx-auto">
         <div className="flex items-center gap-3 mb-6">
           <div className="w-11 h-11 bg-gray-900 text-white rounded-xl flex items-center justify-center">
@@ -78,7 +80,9 @@ const ReturnsPage = () => {
                   </div>
                   <div className="text-right">
                     <p className="text-xs text-gray-500">Refund Amount</p>
-                    <p className="text-lg font-bold text-gray-900">₹{Number(r.refund_amount || 0).toLocaleString("en-IN")}</p>
+                    <p className="text-lg font-bold text-gray-900">
+                      ₹{Number(r.refund_amount || 0).toLocaleString("en-IN")}
+                    </p>
                   </div>
                 </div>
 
@@ -86,7 +90,9 @@ const ReturnsPage = () => {
                   <div className="bg-gray-50 rounded-lg p-3 space-y-2 text-sm">
                     {r.items.map((item) => (
                       <div key={item.id} className="flex justify-between">
-                        <span>{item.product_name} × {item.quantity} ({item.condition})</span>
+                        <span>
+                          {item.product_name} × {item.quantity} ({item.condition})
+                        </span>
                         <span className="capitalize text-gray-600">{item.disposition}</span>
                       </div>
                     ))}

@@ -1,11 +1,11 @@
-import React, { useEffect, useMemo, useState, useCallback } from "react";
+import { useEffect, useMemo, useState, useCallback } from "react";
 import { ArrowLeft, Package, MapPin, CreditCard, Download, Phone, Mail, RotateCw, X } from "lucide-react";
 import { useNavigate, useParams, Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { load } from "@cashfreepayments/cashfree-js";
-import api from "../components/Api";
+import api, { unwrap } from "../components/Api";
+import Seo from "../components/common/Seo";
 import { useCart } from "../context/CartContext";
-import { generateOrderInvoice } from "../utils/invoiceGenerator";
 import { subscribeOrderTracking } from "../utils/orderCable";
 import { extractApiError } from "../utils/validation";
 
@@ -20,7 +20,7 @@ const OrderDetails = () => {
   const [retryingPayment, setRetryingPayment] = useState(false);
   const [reordering, setReordering] = useState(false);
   const [showReturnModal, setShowReturnModal] = useState(false);
-  const [returnReason, setReturnReason] = useState("Damaged item received");
+  const [returnReason, setReturnReason] = useState("");
   const [returnComments, setReturnComments] = useState("");
   const [returnQuantities, setReturnQuantities] = useState({});
   const [returnImages, setReturnImages] = useState([]);
@@ -106,12 +106,11 @@ const OrderDetails = () => {
     }
   }, [order]);
 
-  const canCancel = order?.can_be_cancelled ?? ["pending", "pending_payment", "confirmed", "processing", "packed"].includes(order?.status);
+  const canCancel =
+    order?.can_be_cancelled ??
+    ["pending", "pending_payment", "confirmed", "processing", "packed"].includes(order?.status);
   const canReturn = order?.can_be_returned ?? false;
-  const canRetryPayment =
-    order?.payment_method === "online_payment" &&
-    ["pending", "pending_payment", "payment_failed"].includes(order?.status) &&
-    ["payment_pending", "pending", "failed"].includes(order?.payment_status);
+  const canRetryPayment = Boolean(order?.can_retry_payment);
 
   const handleReorder = async (itemIds = null) => {
     if (!order) return;
@@ -145,8 +144,8 @@ const OrderDetails = () => {
       a.download = `invoice-${order.order_number}.pdf`;
       a.click();
       window.URL.revokeObjectURL(url);
-    } catch {
-      generateOrderInvoice(order);
+    } catch (err) {
+      toast.error(extractApiError(err, "Invoice is not available yet"));
     }
   };
 
@@ -155,21 +154,15 @@ const OrderDetails = () => {
     setRetryingPayment(true);
     try {
       const res = await api.post(`orders/${order.order_number}/retry_payment`);
-      const paymentSessionId = res.data?.data?.payment_session_id;
-      const checkoutToken = res.data?.data?.token;
-      const modeEnv = (process.env.REACT_APP_CASHFREE_MODE || "sandbox").toLowerCase();
+      const payment = unwrap(res)?.payment || unwrap(res) || {};
+      const modeEnv = (import.meta.env.REACT_APP_CASHFREE_MODE || "sandbox").toLowerCase();
       const cashfree = await load({ mode: modeEnv === "production" ? "production" : "sandbox" });
-
-      const cfRes = await cashfree.checkout({
-        paymentSessionId,
-        redirectTarget: "_modal",
-      });
-
-      if (cfRes.paymentDetails?.paymentMessage === "Payment finished. Check status.") {
-        navigate(`/payment-success?order_id=${encodeURIComponent(order.order_number)}&token=${encodeURIComponent(checkoutToken)}`);
-      } else {
-        toast.error("Payment was not completed.");
-      }
+      const cfRes = await cashfree.checkout({ paymentSessionId: payment.payment_session_id, redirectTarget: "_modal" });
+      if (cfRes?.error) toast.error(cfRes.error.message || "Payment was not completed");
+      // The server confirms the real status with Cashfree.
+      navigate(
+        `/payment-success?order_id=${encodeURIComponent(order.order_number)}&token=${encodeURIComponent(payment.token)}`
+      );
     } catch (err) {
       toast.error(extractApiError(err, "Unable to initiate payment"));
     } finally {
@@ -210,6 +203,14 @@ const OrderDetails = () => {
   const handleSubmitReturn = async (e) => {
     e.preventDefault();
     if (!order) return;
+    if (!returnReason) {
+      toast.error("Please select a reason for the return");
+      return;
+    }
+    if (!Object.values(returnQuantities).some((q) => Number(q) > 0)) {
+      toast.error("Select at least one item to return");
+      return;
+    }
     setSubmittingReturn(true);
     try {
       const fd = new FormData();
@@ -264,11 +265,12 @@ const OrderDetails = () => {
   const shipping = Number(order.shipping_amount || 0);
   const total = Number(order.total_amount || 0);
   const discountToShow = Number(order.discount_amount || 0) + Number(order.automatic_discount_amount || 0);
-  const supportEmail = process.env.REACT_APP_SUPPORT_EMAIL || "support@ceramicry.in";
-  const supportPhone = process.env.REACT_APP_SUPPORT_PHONE || "+91 99900-21009";
+  const supportEmail = import.meta.env.REACT_APP_SUPPORT_EMAIL || "support@ceramicry.in";
+  const supportPhone = import.meta.env.REACT_APP_SUPPORT_PHONE || "+91 99900-21009";
 
   return (
     <div className="min-h-screen bg-gray-50">
+      <Seo title={`Order ${order.order_number}`} noindex />
       <div className="bg-white border-b border-gray-200 sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between flex-wrap gap-3">
           <div className="flex items-center space-x-4">
@@ -293,13 +295,16 @@ const OrderDetails = () => {
               <RotateCw className="w-4 h-4" />
               <span>{reordering ? "Adding..." : "Reorder All"}</span>
             </button>
-            <button
-              onClick={handleDownloadInvoice}
-              className="flex items-center space-x-2 px-4 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800 text-sm font-medium"
-            >
-              <Download className="w-4 h-4" />
-              <span>Tax Invoice PDF</span>
-            </button>
+            {order.invoice_available && (
+              <button
+                type="button"
+                onClick={handleDownloadInvoice}
+                className="flex items-center space-x-2 px-4 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800 text-sm font-medium"
+              >
+                <Download className="w-4 h-4" aria-hidden="true" />
+                <span>Tax Invoice PDF</span>
+              </button>
+            )}
             <span className={`px-4 py-2 rounded-full text-sm font-semibold capitalize ${getStatusBadge}`}>
               {(order.status_display || order.status || "").replaceAll("_", " ")}
             </span>
@@ -326,9 +331,14 @@ const OrderDetails = () => {
               {order.shiprocket && (
                 <div className="pt-3 border-t border-gray-100 flex items-center justify-between flex-wrap gap-2 text-sm">
                   <div className="text-gray-700">
-                    Courier: <span className="font-medium text-gray-900">{order.shiprocket.courier_name || "Shiprocket"}</span>
+                    Courier:{" "}
+                    <span className="font-medium text-gray-900">{order.shiprocket.courier_name || "Shiprocket"}</span>
                     {order.shiprocket.awb_code ? (
-                      <> • AWB: <span className="font-mono font-semibold text-gray-900">{order.shiprocket.awb_code}</span></>
+                      <>
+                        {" "}
+                        • AWB:{" "}
+                        <span className="font-mono font-semibold text-gray-900">{order.shiprocket.awb_code}</span>
+                      </>
                     ) : null}
                   </div>
                   {order.shiprocket.tracking_url && (
@@ -411,7 +421,10 @@ const OrderDetails = () => {
                 <h2 className="text-lg font-bold text-gray-900 mb-4">Order Activity Timeline</h2>
                 <div className="space-y-3">
                   {order.activities.map((act) => (
-                    <div key={act.id} className="flex justify-between text-sm border-b border-gray-100 pb-2 last:border-0">
+                    <div
+                      key={act.id}
+                      className="flex justify-between text-sm border-b border-gray-100 pb-2 last:border-0"
+                    >
                       <span className="text-gray-800">{act.description}</span>
                       <span className="text-xs text-gray-400 flex-shrink-0 ml-4">
                         {new Date(act.created_at).toLocaleString("en-IN")}
@@ -434,7 +447,10 @@ const OrderDetails = () => {
                   </div>
                 ))}
                 {order.refunds?.map((rf) => (
-                  <div key={rf.id} className="p-3 bg-green-50 border border-green-200 rounded-lg text-sm flex justify-between">
+                  <div
+                    key={rf.id}
+                    className="p-3 bg-green-50 border border-green-200 rounded-lg text-sm flex justify-between"
+                  >
                     <div>
                       <span className="font-mono font-semibold">{rf.refund_number}</span> — {rf.reason}
                     </div>
@@ -605,27 +621,44 @@ const OrderDetails = () => {
 
       {showReturnModal && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl w-full max-w-lg p-6 relative max-h-[90vh] overflow-y-auto">
-            <button onClick={() => setShowReturnModal(false)} className="absolute right-4 top-4 p-1.5 text-gray-500">
-              <X className="w-5 h-5" />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="return-title"
+            className="bg-white rounded-2xl w-full max-w-lg p-6 relative max-h-[90vh] overflow-y-auto"
+          >
+            <button
+              type="button"
+              aria-label="Close"
+              onClick={() => setShowReturnModal(false)}
+              className="absolute right-4 top-4 p-1.5 text-gray-500"
+            >
+              <X className="w-5 h-5" aria-hidden="true" />
             </button>
-            <h2 className="text-xl font-bold text-gray-900 mb-4">Request Return</h2>
+            <h2 id="return-title" className="text-xl font-bold text-gray-900 mb-4">
+              Request Return
+            </h2>
             <form onSubmit={handleSubmitReturn} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Select Items &amp; Quantities</label>
+                <p className="block text-sm font-medium text-gray-700 mb-1">Select Items &amp; Quantities</p>
                 <div className="space-y-2 border rounded-lg p-3">
                   {(order.order_items || []).map((oi) => {
                     const maxQ = oi.returnable_quantity ?? oi.active_quantity ?? oi.quantity;
                     if (maxQ <= 0) return null;
                     return (
                       <div key={oi.id} className="flex items-center justify-between text-sm gap-2">
-                        <span className="truncate">{oi.product_name}</span>
+                        <label htmlFor={`return-qty-${oi.id}`} className="truncate">
+                          {oi.product_name}
+                        </label>
                         <input
+                          id={`return-qty-${oi.id}`}
                           type="number"
                           min={0}
                           max={maxQ}
                           value={returnQuantities[oi.id] ?? maxQ}
-                          onChange={(e) => setReturnQuantities({ ...returnQuantities, [oi.id]: Number(e.target.value) })}
+                          onChange={(e) =>
+                            setReturnQuantities({ ...returnQuantities, [oi.id]: Number(e.target.value) })
+                          }
                           className="w-16 border rounded px-2 py-1 text-center"
                         />
                       </div>
@@ -635,12 +668,17 @@ const OrderDetails = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Reason</label>
+                <label htmlFor="return-reason" className="block text-sm font-medium text-gray-700 mb-1">
+                  Reason
+                </label>
                 <select
+                  id="return-reason"
+                  required
                   value={returnReason}
                   onChange={(e) => setReturnReason(e.target.value)}
                   className="w-full border rounded-lg px-3 py-2 text-sm"
                 >
+                  <option value="">Select a reason</option>
                   <option>Damaged item received</option>
                   <option>Wrong item or variant delivered</option>
                   <option>Defective / chipped ceramic</option>
@@ -649,8 +687,12 @@ const OrderDetails = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Additional Details</label>
+                <label htmlFor="return-comments" className="block text-sm font-medium text-gray-700 mb-1">
+                  Additional Details
+                </label>
                 <textarea
+                  id="return-comments"
+                  maxLength={1000}
                   rows={3}
                   value={returnComments}
                   onChange={(e) => setReturnComments(e.target.value)}
@@ -660,8 +702,11 @@ const OrderDetails = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Upload Photos (Optional)</label>
+                <label htmlFor="return-photos" className="block text-sm font-medium text-gray-700 mb-1">
+                  Upload Photos (Optional)
+                </label>
                 <input
+                  id="return-photos"
                   type="file"
                   multiple
                   accept="image/jpeg,image/png,image/webp"
@@ -671,7 +716,11 @@ const OrderDetails = () => {
               </div>
 
               <div className="flex justify-end gap-2 pt-2">
-                <button type="button" onClick={() => setShowReturnModal(false)} className="px-4 py-2 border rounded-lg text-sm">
+                <button
+                  type="button"
+                  onClick={() => setShowReturnModal(false)}
+                  className="px-4 py-2 border rounded-lg text-sm"
+                >
                   Cancel
                 </button>
                 <button

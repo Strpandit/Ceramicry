@@ -1,12 +1,13 @@
-import React from "react";
 import { XCircle, ArrowLeft } from "lucide-react";
 import { useNavigate, Link } from "react-router-dom";
 
+import Seo from "../components/common/Seo";
 export default function PaymentFailed() {
   const navigate = useNavigate();
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-red-50 to-rose-50 flex items-center justify-center p-4">
+      <Seo title="Payment not completed" noindex />
       <div className="max-w-md w-full bg-white rounded-2xl shadow-xl p-8">
         <div className="text-center">
           <div className="inline-flex items-center justify-center w-20 h-20 bg-red-100 rounded-full mb-6">

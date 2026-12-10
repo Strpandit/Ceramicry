@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Megaphone, ArrowRight } from "lucide-react";
 import api from "./Api";
@@ -19,7 +19,9 @@ const PromoCampaignsBanner = () => {
   const handleClick = async (campaign) => {
     try {
       await api.post(`marketing/campaigns/${campaign.slug}/track_click`);
-    } catch {}
+    } catch {
+      /* non-critical: ignore */
+    }
     navigate(campaign.cta_url || "/product");
   };
 

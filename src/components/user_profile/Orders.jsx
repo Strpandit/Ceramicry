@@ -1,10 +1,9 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { ChevronRight, Package, Truck, CheckCircle, Clock, Eye, Download, XCircle, RotateCw } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
-import api from "../Api";
+import api, { unwrap, metaOf } from "../Api";
 import { useCart } from "../../context/CartContext";
-import { generateOrderInvoice } from "../../utils/invoiceGenerator";
 import { extractApiError } from "../../utils/validation";
 
 const Orders = () => {
@@ -22,9 +21,9 @@ const Orders = () => {
       try {
         setLoading(true);
         const res = await api.get(`orders?page=${page}&per_page=${perPage}`);
-        const list = res.data?.data?.orders || res.data?.data || [];
+        const list = unwrap(res) || [];
         setOrders(Array.isArray(list) ? list : []);
-        setTotalCount(res.data?.pagination?.total_count ?? list.length);
+        setTotalCount(metaOf(res)?.pagination?.total_count ?? list.length);
       } catch (err) {
         toast.error(extractApiError(err, "Failed to load orders"));
         setOrders([]);
@@ -66,8 +65,8 @@ const Orders = () => {
       a.download = `invoice-${order.order_number}.pdf`;
       a.click();
       window.URL.revokeObjectURL(url);
-    } catch {
-      generateOrderInvoice(order);
+    } catch (err) {
+      toast.error(extractApiError(err, "Invoice is not available yet"));
     }
   };
 
@@ -214,22 +213,19 @@ const Orders = () => {
             </div>
 
             <div className="space-y-3 mb-6">
-              {(order.order_items || []).map((oi) => (
-                <div key={oi.id} className="flex justify-between items-center p-4 bg-gray-50 rounded-xl">
-                  <div className="flex items-center space-x-3">
-                    <div className="w-9 h-9 bg-gray-200 rounded-lg flex items-center justify-center">
-                      <Package className="w-5 h-5 text-gray-600" />
-                    </div>
-                    <div>
-                      <p className="font-medium text-gray-900">
-                        {oi.product_name_with_variant || oi.product_name}
-                      </p>
-                      <p className="text-sm text-gray-600">Quantity: {oi.quantity}</p>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <p className="font-bold text-gray-900">{formatPrice(oi.total_price)}</p>
-                    <p className="text-sm text-gray-600">{formatPrice(oi.unit_price)} each</p>
+              {(order.items || []).map((oi) => (
+                <div key={oi.id} className="flex items-center gap-3 p-4 bg-gray-50 rounded-xl">
+                  <img
+                    src={oi.image || "/placeholder.webp"}
+                    alt=""
+                    width="48"
+                    height="48"
+                    loading="lazy"
+                    className="h-12 w-12 rounded-lg object-cover"
+                  />
+                  <div className="min-w-0">
+                    <p className="font-medium text-gray-900 truncate">{oi.product_name}</p>
+                    <p className="text-sm text-gray-600">Quantity: {oi.quantity}</p>
                   </div>
                 </div>
               ))}
@@ -254,13 +250,25 @@ const Orders = () => {
                   <RotateCw className="w-4 h-4" />
                   <span>{reordering === order.order_number ? "Adding..." : "Buy Again"}</span>
                 </button>
-                <button
-                  onClick={() => handleDownloadInvoice(order)}
-                  className="flex items-center space-x-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-xl hover:bg-gray-200 transition-colors text-sm"
-                >
-                  <Download className="w-4 h-4" />
-                  <span>Invoice</span>
-                </button>
+                {order.can_retry_payment && (
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/orders/${order.order_number}`)}
+                    className="flex items-center space-x-2 px-4 py-2 bg-amber-500 text-white rounded-xl hover:bg-amber-600 text-sm font-medium"
+                  >
+                    <span>Complete payment</span>
+                  </button>
+                )}
+                {order.invoice_available && (
+                  <button
+                    type="button"
+                    onClick={() => handleDownloadInvoice(order)}
+                    className="flex items-center space-x-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-xl hover:bg-gray-200 transition-colors text-sm"
+                  >
+                    <Download className="w-4 h-4" aria-hidden="true" />
+                    <span>Invoice</span>
+                  </button>
+                )}
                 <button
                   onClick={() => navigate(`/orders/${order.order_number}`)}
                   className="flex items-center space-x-2 px-5 py-2 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-xl hover:from-blue-600 hover:to-purple-700 transition-all duration-200 shadow-lg text-sm"

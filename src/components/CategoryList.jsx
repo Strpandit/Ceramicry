@@ -1,26 +1,17 @@
-import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { Package, ArrowRight } from "lucide-react";
-import api from "./Api";
+import { cachedGet, categoryPath } from "../lib/catalog";
 
 const CategoryList = () => {
-  const navigate = useNavigate();
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchSubCategories = async () => {
-      try {
-        const response = await api.get("all_subcategory");
-        setCategories(response.data.data || []);
-      } catch (error) {
-        console.error("Error fetching subcategories:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchSubCategories();
+    cachedGet("all_subcategory")
+      .then((list) => setCategories(list || []))
+      .catch(() => setCategories([]))
+      .finally(() => setLoading(false));
   }, []);
 
   if (loading) {
@@ -57,12 +48,10 @@ const CategoryList = () => {
       <div className="max-w-6xl mx-auto relative">
         {/* Header */}
         <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">
-            Shop by Category
-          </h1>
+          <h2 className="text-4xl font-bold text-gray-900 mb-4">Shop by Category</h2>
           <p className="text-gray-600 max-w-2xl mx-auto text-lg">
-            Discover our carefully curated collections of handcrafted ceramic items, 
-            each piece designed to elevate your dining experience.
+            Discover our carefully curated collections of handcrafted ceramic items, each piece designed to elevate your
+            dining experience.
           </p>
         </div>
 
@@ -71,27 +60,31 @@ const CategoryList = () => {
           {categories.length > 0 ? (
             categories.map((cat, idx) => {
               const productCount = cat.product_count || 0;
-              
+
               return (
-                <div
-                  key={idx}
-                  className="group bg-white rounded-xl shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden cursor-pointer transform hover:-translate-y-2"
-                  onClick={() => navigate(`/product?category=${cat.category?.slug}&subcategory=${cat.slug}`)}
+                <Link
+                  key={cat.slug || idx}
+                  to={categoryPath(cat.category?.slug, cat.slug)}
+                  className="group block bg-white rounded-xl shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden transform hover:-translate-y-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900"
                 >
                   {/* Image Container */}
                   <div className="relative h-40 overflow-hidden">
                     <img
-                      src={cat?.img_icon || "/img.png"}
-                      alt={cat.name}
+                      src={cat?.img_icon || "/placeholder.webp"}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      width="400"
+                      height="160"
                       className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                     />
-                    
+
                     {/* Gradient Overlay */}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                    
+
                     {/* Product Count Badge */}
                     <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm rounded-full px-3 py-1 text-sm font-semibold text-gray-900 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0">
-                      <Package className="w-4 h-4 inline mr-1" />
+                      <Package className="w-4 h-4 inline mr-1" aria-hidden="true" />
                       {productCount}
                     </div>
                   </div>
@@ -101,27 +94,25 @@ const CategoryList = () => {
                     <h3 className="text-lg font-bold text-gray-900 mb-2 group-hover:text-gray-700 transition-colors">
                       {cat.name}
                     </h3>
-                    <p className="text-sm text-gray-500 mb-4 line-clamp-2">
-                      {cat.description}
-                    </p>
-                    
+                    <p className="text-sm text-gray-500 mb-4 line-clamp-2">{cat.description}</p>
+
                     {/* Action Button */}
                     <div className="flex items-center justify-between">
-                      <span className="text-xs text-gray-400 font-medium">
-                        {productCount} items
-                      </span>
+                      <span className="text-xs text-gray-400 font-medium">{productCount} items</span>
                       <div className="flex items-center text-gray-400 group-hover:text-gray-900 transition-colors">
                         <span className="text-sm font-medium mr-1">Shop Now</span>
-                        <ArrowRight className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" />
+                        <ArrowRight
+                          className="w-4 h-4 transform group-hover:translate-x-1 transition-transform"
+                          aria-hidden="true"
+                        />
                       </div>
                     </div>
                   </div>
-                </div>
+                </Link>
               );
             })
           ) : (
             <div className="col-span-full text-center py-12">
-              <div className="text-6xl mb-4">🔍</div>
               <h3 className="text-xl font-semibold text-gray-900 mb-2">No categories available</h3>
               <p className="text-gray-600">Categories will appear here when available</p>
             </div>

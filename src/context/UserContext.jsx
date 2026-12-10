@@ -1,55 +1,67 @@
-import { createContext, useState, useEffect, useCallback } from "react";
-import api from "../components/Api";
+import { createContext, useCallback, useEffect, useMemo, useState } from "react";
+import api, { refreshSession } from "../components/Api";
+import {
+  clearSession,
+  getRefreshToken,
+  getStoredUser,
+  onSessionChange,
+  setSession,
+  updateStoredUser,
+} from "../lib/authStore";
 
-export const UserContext = createContext();
+export const UserContext = createContext({ user: null, ready: false });
 
 export const UserProvider = ({ children }) => {
-  const [user, setUser] = useState(() => {
-    try {
-      const userInfo = localStorage.getItem("userInfo");
-      return userInfo ? JSON.parse(userInfo) : null;
-    } catch {
-      return null;
-    }
-  });
+  const [user, setUser] = useState(() => getStoredUser());
+  // "ready" becomes true once we know whether the stored session is still valid,
+  // so protected pages never flash or redirect too early after a reload.
+  const [ready, setReady] = useState(() => !getRefreshToken());
 
-  const login = useCallback((userData) => {
-    if (userData.token) localStorage.setItem("token", userData.token);
-    if (userData.refresh_token) localStorage.setItem("refresh_token", userData.refresh_token);
-    if (userData.id) localStorage.setItem("userId", String(userData.id));
-    const safeUser = {
-      id: userData.id,
-      full_name: userData.full_name || userData.name,
-      email: userData.email,
-    };
-    localStorage.setItem("userInfo", JSON.stringify(safeUser));
-    setUser(safeUser);
-  }, []);
+  useEffect(() => onSessionChange(setUser), []);
 
-  const logout = useCallback(async () => {
-    const refreshToken = localStorage.getItem("refresh_token");
-    try {
-      if (refreshToken) {
-        await api.post("logout", { refresh_token: refreshToken });
-      }
-    } catch {}
-    localStorage.removeItem("token");
-    localStorage.removeItem("refresh_token");
-    localStorage.removeItem("userId");
-    localStorage.removeItem("userInfo");
-    sessionStorage.removeItem("activeTab");
-    setUser(null);
+  useEffect(() => {
+    if (!getRefreshToken()) return;
+    refreshSession()
+      .catch(() => {})
+      .finally(() => setReady(true));
   }, []);
 
   useEffect(() => {
-    const handleForceLogout = () => setUser(null);
+    const handleForceLogout = () => {
+      clearSession();
+      setUser(null);
+    };
     window.addEventListener("auth:logout", handleForceLogout);
     return () => window.removeEventListener("auth:logout", handleForceLogout);
   }, []);
 
-  return (
-    <UserContext.Provider value={{ user, login, logout }}>
-      {children}
-    </UserContext.Provider>
+  // Accepts the `data` object returned by /login, /signup or /refresh.
+  const login = useCallback((session) => {
+    setSession(session);
+    setReady(true);
+  }, []);
+
+  const logout = useCallback(async () => {
+    const refreshToken = getRefreshToken();
+    try {
+      if (refreshToken) await api.post("logout", { refresh_token: refreshToken });
+    } catch {
+      /* logging out locally is enough */
+    }
+    clearSession();
+    try {
+      sessionStorage.removeItem("activeTab");
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  const markEmailVerified = useCallback(() => updateStoredUser({ email_verified: true }), []);
+
+  const value = useMemo(
+    () => ({ user, ready, isLoggedIn: Boolean(user), login, logout, markEmailVerified }),
+    [user, ready, login, logout, markEmailVerified]
   );
+
+  return <UserContext.Provider value={value}>{children}</UserContext.Provider>;
 };

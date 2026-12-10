@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import api from "../components/Api";
 import { validatePassword, checkPasswordRules, extractApiError } from "../utils/validation";
 
+import Seo from "../components/common/Seo";
 export default function ResetPassword() {
   const { state } = useLocation();
   const navigate = useNavigate();
@@ -59,6 +60,7 @@ export default function ResetPassword() {
 
   return (
     <div className="max-w-md mx-auto px-6 py-16">
+      <Seo title="Reset password" noindex />
       <h2 className="text-2xl font-bold mb-2">Reset Password</h2>
       <p className="text-sm text-gray-600 mb-6">Create a strong new password for {email}.</p>
 

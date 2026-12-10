@@ -1,114 +1,101 @@
-import React, { createContext, useState, useContext, useEffect, useCallback } from "react";
-import api from "../components/Api";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import api, { unwrap } from "../components/Api";
 import { UserContext } from "./UserContext";
 
-const CartContext = createContext();
+const CartContext = createContext(null);
 
 export const useCart = () => {
   const context = useContext(CartContext);
-  if (!context) {
-    throw new Error("useCart must be used within a CartProvider");
-  }
+  if (!context) throw new Error("useCart must be used within a CartProvider");
   return context;
 };
 
+const EMPTY_CART = { cart_items: [], total_items: 0, subtotal: 0, coupon: null, pricing: null };
+
 export const CartProvider = ({ children }) => {
-  const [cartItems, setCartItems] = useState([]);
+  const [cart, setCart] = useState(EMPTY_CART);
   const [cartLoading, setCartLoading] = useState(false);
-  const { user } = useContext(UserContext);
+  const { user, ready } = useContext(UserContext);
+
+  const applyResponse = useCallback((res) => {
+    const data = unwrap(res);
+    setCart(data ? { ...EMPTY_CART, ...data } : EMPTY_CART);
+    return data;
+  }, []);
 
   const fetchCart = useCallback(async () => {
-    const token = localStorage.getItem("token");
-    if (!token) {
-      setCartItems([]);
-      return;
+    if (!user) {
+      setCart(EMPTY_CART);
+      return EMPTY_CART;
     }
-
+    setCartLoading(true);
     try {
-      setCartLoading(true);
-      const res = await api.get("cart");
-      const items = res.data?.data?.cart_items;
-      setCartItems(Array.isArray(items) ? items : []);
+      return applyResponse(await api.get("cart"));
     } catch {
-      setCartItems([]);
+      return null;
     } finally {
       setCartLoading(false);
     }
-  }, []);
+  }, [user, applyResponse]);
 
   useEffect(() => {
-    fetchCart();
-  }, [user, fetchCart]);
+    if (ready) fetchCart();
+  }, [ready, fetchCart]);
 
-  const isProductInCart = useCallback(
-    (productId) => cartItems.some((item) => item.product?.id === productId),
-    [cartItems]
-  );
+  const requireUser = () => {
+    if (!user) throw new Error("Please sign in to add items to your cart");
+  };
 
-  const addToCart = async (productIdentifier, variantId = null, quantity = 1) => {
-    const token = localStorage.getItem("token");
-    if (!token) {
-      throw new Error("Please sign in to add items to your cart");
-    }
-
-    const payload =
-      typeof productIdentifier === "string"
-        ? { product_slug: productIdentifier, variant_id: variantId, qty: quantity }
-        : { product_id: productIdentifier, variant_id: variantId, qty: quantity };
-
-    const res = await api.post("cart/add_item", payload);
-    const items = res.data?.data?.cart_items;
-    if (Array.isArray(items)) {
-      setCartItems(items);
-    } else {
-      await fetchCart();
-    }
+  const addToCart = async (productSlug, variantId, quantity = 1) => {
+    requireUser();
+    applyResponse(await api.post("cart/items", { product_slug: productSlug, variant_id: variantId, qty: quantity }));
     return true;
   };
 
-  const removeFromCart = async (cartItemId) => {
-    const token = localStorage.getItem("token");
-    if (!token) return;
-
-    const res = await api.delete("cart/remove_item", {
-      data: { cart_item_id: cartItemId },
-    });
-    const items = res.data?.data?.cart_items;
-    setCartItems(Array.isArray(items) ? items : []);
-  };
-
   const updateCartItemQuantity = async (cartItemId, quantity) => {
-    const token = localStorage.getItem("token");
-    if (!token) return;
-
-    const res = await api.patch("cart/update_item", {
-      cart_item_id: cartItemId,
-      qty: quantity,
-    });
-    const items = res.data?.data?.cart_items;
-    if (Array.isArray(items)) {
-      setCartItems(items);
-    } else {
-      await fetchCart();
-    }
+    requireUser();
+    applyResponse(await api.patch(`cart/items/${cartItemId}`, { qty: quantity }));
   };
 
-  const totalItems = cartItems.reduce((sum, item) => sum + (item.qty || 0), 0);
+  const removeFromCart = async (cartItemId) => {
+    requireUser();
+    applyResponse(await api.delete(`cart/items/${cartItemId}`));
+  };
 
-  return (
-    <CartContext.Provider
-      value={{
-        cartItems,
-        cartLoading,
-        totalItems,
-        fetchCart,
-        isProductInCart,
-        addToCart,
-        removeFromCart,
-        updateCartItemQuantity,
-      }}
-    >
-      {children}
-    </CartContext.Provider>
+  const applyCoupon = async (code) => {
+    requireUser();
+    return applyResponse(await api.post("cart/coupon", { code }));
+  };
+
+  const removeCoupon = async () => {
+    requireUser();
+    return applyResponse(await api.delete("cart/coupon"));
+  };
+
+  const isProductInCart = useCallback(
+    (productId) => cart.cart_items.some((item) => item.product?.id === productId),
+    [cart.cart_items]
   );
+
+  const value = useMemo(
+    () => ({
+      cart,
+      cartItems: cart.cart_items,
+      totalItems: cart.total_items || 0,
+      pricing: cart.pricing,
+      coupon: cart.coupon,
+      cartLoading,
+      fetchCart,
+      isProductInCart,
+      addToCart,
+      updateCartItemQuantity,
+      removeFromCart,
+      applyCoupon,
+      removeCoupon,
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [cart, cartLoading, fetchCart, isProductInCart, user]
+  );
+
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 };

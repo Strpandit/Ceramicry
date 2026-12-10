@@ -1,25 +1,26 @@
-import React, { useState } from 'react';
-import { Toaster, toast } from 'react-hot-toast';
+import { useState } from "react";
+import { Toaster, toast } from "react-hot-toast";
 
+import Seo from "../common/Seo";
 const CookiesPolicy = () => {
   const [cookiePreferences, setCookiePreferences] = useState({
     essential: true,
     functional: true,
     analytics: true,
-    marketing: false
+    marketing: false,
   });
 
   const handleToggle = (type) => {
-    if (type !== 'essential') {
-      setCookiePreferences(prev => ({
+    if (type !== "essential") {
+      setCookiePreferences((prev) => ({
         ...prev,
-        [type]: !prev[type]
+        [type]: !prev[type],
       }));
     }
   };
 
   const handleSavePreferences = () => {
-    toast.success('Your cookie preferences have been saved!');
+    toast.success("Your cookie preferences have been saved!");
   };
 
   const handleAcceptAll = () => {
@@ -27,9 +28,9 @@ const CookiesPolicy = () => {
       essential: true,
       functional: true,
       analytics: true,
-      marketing: true
+      marketing: true,
     });
-    toast.success('All cookies accepted!');
+    toast.success("All cookies accepted!");
   };
 
   const handleRejectAll = () => {
@@ -37,22 +38,21 @@ const CookiesPolicy = () => {
       essential: true,
       functional: false,
       analytics: false,
-      marketing: false
+      marketing: false,
     });
-    toast.success('Optional cookies rejected. Only essential cookies will be used.');
+    toast.success("Optional cookies rejected. Only essential cookies will be used.");
   };
 
   return (
     <div className="max-w-4xl mx-auto p-6 bg-white">
+      <Seo title="Cookie Policy" description="How Ceramicry uses cookies and how you can manage your consent." />
       <Toaster position="top-right" reverseOrder={false} />
-      <h1 className="text-4xl font-bold text-purple-700 mb-6 pb-4 border-b-4 border-purple-600">
-        Cookies Policy
-      </h1>
+      <h1 className="text-4xl font-bold text-purple-700 mb-6 pb-4 border-b-4 border-purple-600">Cookies Policy</h1>
 
       <div className="bg-blue-50 border-l-4 border-blue-500 p-4 mb-8">
         <p className="text-gray-700">
-          This Cookies Policy explains how Ceramicry Private Limited uses cookies and similar tracking technologies 
-          on www.ceramicry.com in compliance with the Information Technology Act, 2000, IT Rules 2011, and Consumer 
+          This Cookies Policy explains how Ceramicry Private Limited uses cookies and similar tracking technologies on
+          www.ceramicry.com in compliance with the Information Technology Act, 2000, IT Rules 2011, and Consumer
           Protection (E-Commerce) Rules, 2020.
         </p>
       </div>
@@ -61,11 +61,11 @@ const CookiesPolicy = () => {
       <section className="mb-10">
         <h2 className="text-3xl font-bold text-purple-600 mb-4">1. What Are Cookies?</h2>
         <p className="mb-4 text-gray-700">
-          Cookies are small text files stored on your device (computer, smartphone, tablet) when you visit a website. 
-          They help websites remember your actions and preferences over time, making your browsing experience more 
+          Cookies are small text files stored on your device (computer, smartphone, tablet) when you visit a website.
+          They help websites remember your actions and preferences over time, making your browsing experience more
           efficient and personalized.
         </p>
-        
+
         <div className="bg-gradient-to-r from-purple-50 to-blue-50 p-5 rounded-lg mb-4">
           <h3 className="font-semibold text-purple-700 mb-3 text-lg">🍪 Why We Use Cookies</h3>
           <ul className="list-disc ml-6 space-y-2 text-gray-700">
@@ -80,8 +80,8 @@ const CookiesPolicy = () => {
         </div>
 
         <p className="text-gray-700 text-sm italic">
-          Most web browsers automatically accept cookies, but you can modify your settings to decline them. 
-          However, this may limit your access to certain website features.
+          Most web browsers automatically accept cookies, but you can modify your settings to decline them. However,
+          this may limit your access to certain website features.
         </p>
       </section>
 
@@ -98,12 +98,14 @@ const CookiesPolicy = () => {
           </div>
           <div className="p-5 bg-purple-50">
             <div className="bg-yellow-100 border border-yellow-400 p-3 rounded mb-4">
-              <p className="text-sm font-semibold text-yellow-800">⚠️ These cookies cannot be disabled as they are mandatory for website operation</p>
+              <p className="text-sm font-semibold text-yellow-800">
+                ⚠️ These cookies cannot be disabled as they are mandatory for website operation
+              </p>
             </div>
-            
+
             <p className="mb-4 text-gray-700">
-              Essential cookies enable core functionality without which the website cannot operate properly. 
-              Disabling these would prevent you from using basic features like shopping cart and secure login.
+              Essential cookies enable core functionality without which the website cannot operate properly. Disabling
+              these would prevent you from using basic features like shopping cart and secure login.
             </p>
 
             <div className="bg-white p-4 rounded-lg border border-purple-200">
@@ -134,7 +136,9 @@ const CookiesPolicy = () => {
                   <span className="text-purple-600 font-bold">•</span>
                   <div>
                     <p className="font-semibold text-gray-800">Fraud Prevention</p>
-                    <p className="text-sm text-gray-600">Detect and prevent unauthorized access and fraudulent transactions</p>
+                    <p className="text-sm text-gray-600">
+                      Detect and prevent unauthorized access and fraudulent transactions
+                    </p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
@@ -161,7 +165,7 @@ const CookiesPolicy = () => {
           </div>
           <div className="p-5 bg-blue-50">
             <p className="mb-4 text-gray-700">
-              Functional cookies enhance your experience by remembering your choices and preferences. While not strictly 
+              Functional cookies enhance your experience by remembering your choices and preferences. While not strictly
               necessary, they significantly improve website usability.
             </p>
 
@@ -205,7 +209,7 @@ const CookiesPolicy = () => {
           </div>
           <div className="p-5 bg-green-50">
             <p className="mb-4 text-gray-700">
-              These cookies help us understand how visitors use our website. All data collected is anonymized and 
+              These cookies help us understand how visitors use our website. All data collected is anonymized and
               aggregated, helping us improve website performance and user experience.
             </p>
 
@@ -214,33 +218,49 @@ const CookiesPolicy = () => {
               <div className="space-y-2">
                 <div className="flex items-center gap-2 text-gray-700">
                   <span className="text-green-600">✓</span>
-                  <span className="text-sm"><strong>Page Views:</strong> Which pages are most popular</span>
+                  <span className="text-sm">
+                    <strong>Page Views:</strong> Which pages are most popular
+                  </span>
                 </div>
                 <div className="flex items-center gap-2 text-gray-700">
                   <span className="text-green-600">✓</span>
-                  <span className="text-sm"><strong>Session Duration:</strong> How long visitors stay on site</span>
+                  <span className="text-sm">
+                    <strong>Session Duration:</strong> How long visitors stay on site
+                  </span>
                 </div>
                 <div className="flex items-center gap-2 text-gray-700">
                   <span className="text-green-600">✓</span>
-                  <span className="text-sm"><strong>Bounce Rate:</strong> Single-page visits vs. multi-page browsing</span>
+                  <span className="text-sm">
+                    <strong>Bounce Rate:</strong> Single-page visits vs. multi-page browsing
+                  </span>
                 </div>
                 <div className="flex items-center gap-2 text-gray-700">
                   <span className="text-green-600">✓</span>
-                  <span className="text-sm"><strong>Navigation Paths:</strong> How users move through the website</span>
+                  <span className="text-sm">
+                    <strong>Navigation Paths:</strong> How users move through the website
+                  </span>
                 </div>
                 <div className="flex items-center gap-2 text-gray-700">
                   <span className="text-green-600">✓</span>
-                  <span className="text-sm"><strong>Performance Metrics:</strong> Page load times and technical issues</span>
+                  <span className="text-sm">
+                    <strong>Performance Metrics:</strong> Page load times and technical issues
+                  </span>
                 </div>
                 <div className="flex items-center gap-2 text-gray-700">
                   <span className="text-green-600">✓</span>
-                  <span className="text-sm"><strong>Conversion Tracking:</strong> Purchase completion rates</span>
+                  <span className="text-sm">
+                    <strong>Conversion Tracking:</strong> Purchase completion rates
+                  </span>
                 </div>
               </div>
 
               <div className="bg-green-50 p-3 rounded mt-4">
-                <p className="text-sm text-gray-700"><strong>Primary Tool:</strong> Google Analytics</p>
-                <p className="text-xs text-gray-600 mt-1">All data is anonymized and used solely for website improvement</p>
+                <p className="text-sm text-gray-700">
+                  <strong>Primary Tool:</strong> Google Analytics
+                </p>
+                <p className="text-xs text-gray-600 mt-1">
+                  All data is anonymized and used solely for website improvement
+                </p>
               </div>
 
               <p className="text-xs text-gray-500 mt-4 italic">
@@ -259,7 +279,7 @@ const CookiesPolicy = () => {
           </div>
           <div className="p-5 bg-red-50">
             <p className="mb-4 text-gray-700">
-              Marketing cookies track your online activity to deliver personalized advertisements and measure campaign 
+              Marketing cookies track your online activity to deliver personalized advertisements and measure campaign
               effectiveness. These cookies require your explicit consent and can be disabled anytime.
             </p>
 
@@ -272,7 +292,9 @@ const CookiesPolicy = () => {
                 </div>
                 <div className="bg-gray-50 p-3 rounded">
                   <p className="font-semibold text-gray-800 text-sm mb-1">🔄 Retargeting Campaigns</p>
-                  <p className="text-xs text-gray-600">Remind you about products you viewed on Facebook, Instagram, Google</p>
+                  <p className="text-xs text-gray-600">
+                    Remind you about products you viewed on Facebook, Instagram, Google
+                  </p>
                 </div>
                 <div className="bg-gray-50 p-3 rounded">
                   <p className="font-semibold text-gray-800 text-sm mb-1">📧 Email Campaign Tracking</p>
@@ -294,7 +316,9 @@ const CookiesPolicy = () => {
                   <span className="text-xs bg-white px-3 py-1 rounded-full border border-red-200">Facebook Pixel</span>
                   <span className="text-xs bg-white px-3 py-1 rounded-full border border-red-200">Google Ads</span>
                   <span className="text-xs bg-white px-3 py-1 rounded-full border border-red-200">Instagram</span>
-                  <span className="text-xs bg-white px-3 py-1 rounded-full border border-red-200">WhatsApp Business</span>
+                  <span className="text-xs bg-white px-3 py-1 rounded-full border border-red-200">
+                    WhatsApp Business
+                  </span>
                 </div>
               </div>
 
@@ -309,13 +333,14 @@ const CookiesPolicy = () => {
       {/* Cookie Preference Manager */}
       <section className="mb-10">
         <h2 className="text-3xl font-bold text-purple-600 mb-4">3. Manage Your Cookie Preferences</h2>
-        
+
         <div className="bg-gradient-to-r from-purple-100 to-indigo-100 p-6 rounded-xl border-2 border-purple-300 shadow-lg">
           <h3 className="text-2xl font-semibold text-purple-800 mb-3 flex items-center gap-2">
             <span>🍪</span> Cookie Preference Center
           </h3>
           <p className="text-gray-700 mb-6">
-            Customize which cookies you allow. Essential cookies cannot be disabled as they're required for basic website functionality.
+            Customize which cookies you allow. Essential cookies cannot be disabled as they're required for basic
+            website functionality.
           </p>
 
           <div className="space-y-4 mb-6">
@@ -327,7 +352,9 @@ const CookiesPolicy = () => {
                     <span className="text-2xl">🔒</span>
                     <h4 className="font-bold text-gray-900 text-lg">Essential Cookies</h4>
                   </div>
-                  <p className="text-sm text-gray-600 mb-2">Required for core website functionality including login, cart, and checkout</p>
+                  <p className="text-sm text-gray-600 mb-2">
+                    Required for core website functionality including login, cart, and checkout
+                  </p>
                   <p className="text-xs text-purple-600 font-semibold">Cannot be disabled</p>
                 </div>
                 <div className="flex flex-col items-end gap-1">
@@ -347,14 +374,14 @@ const CookiesPolicy = () => {
                     <span className="text-2xl">⚙️</span>
                     <h4 className="font-bold text-gray-900 text-lg">Functional Cookies</h4>
                   </div>
-                  <p className="text-sm text-gray-600">Remember your language, location, and display preferences for enhanced experience</p>
+                  <p className="text-sm text-gray-600">
+                    Remember your language, location, and display preferences for enhanced experience
+                  </p>
                 </div>
                 <button
-                  onClick={() => handleToggle('functional')}
+                  onClick={() => handleToggle("functional")}
                   className={`w-14 h-7 rounded-full flex items-center transition-all duration-300 shadow-inner ${
-                    cookiePreferences.functional 
-                      ? 'bg-green-500 justify-end' 
-                      : 'bg-gray-300 justify-start'
+                    cookiePreferences.functional ? "bg-green-500 justify-end" : "bg-gray-300 justify-start"
                   } px-1 hover:shadow-lg`}
                   aria-label="Toggle functional cookies"
                 >
@@ -371,14 +398,14 @@ const CookiesPolicy = () => {
                     <span className="text-2xl">📊</span>
                     <h4 className="font-bold text-gray-900 text-lg">Analytics & Performance</h4>
                   </div>
-                  <p className="text-sm text-gray-600">Help us understand usage patterns and improve website performance (anonymized data)</p>
+                  <p className="text-sm text-gray-600">
+                    Help us understand usage patterns and improve website performance (anonymized data)
+                  </p>
                 </div>
                 <button
-                  onClick={() => handleToggle('analytics')}
+                  onClick={() => handleToggle("analytics")}
                   className={`w-14 h-7 rounded-full flex items-center transition-all duration-300 shadow-inner ${
-                    cookiePreferences.analytics 
-                      ? 'bg-green-500 justify-end' 
-                      : 'bg-gray-300 justify-start'
+                    cookiePreferences.analytics ? "bg-green-500 justify-end" : "bg-gray-300 justify-start"
                   } px-1 hover:shadow-lg`}
                   aria-label="Toggle analytics cookies"
                 >
@@ -395,14 +422,14 @@ const CookiesPolicy = () => {
                     <span className="text-2xl">🎯</span>
                     <h4 className="font-bold text-gray-900 text-lg">Marketing & Advertising</h4>
                   </div>
-                  <p className="text-sm text-gray-600">Deliver personalized ads and track campaign effectiveness across platforms</p>
+                  <p className="text-sm text-gray-600">
+                    Deliver personalized ads and track campaign effectiveness across platforms
+                  </p>
                 </div>
                 <button
-                  onClick={() => handleToggle('marketing')}
+                  onClick={() => handleToggle("marketing")}
                   className={`w-14 h-7 rounded-full flex items-center transition-all duration-300 shadow-inner ${
-                    cookiePreferences.marketing 
-                      ? 'bg-green-500 justify-end' 
-                      : 'bg-gray-300 justify-start'
+                    cookiePreferences.marketing ? "bg-green-500 justify-end" : "bg-gray-300 justify-start"
                   } px-1 hover:shadow-lg`}
                   aria-label="Toggle marketing cookies"
                 >
@@ -439,9 +466,7 @@ const CookiesPolicy = () => {
       {/* Browser Cookie Management */}
       <section className="mb-10">
         <h2 className="text-3xl font-bold text-purple-600 mb-4">4. Browser Cookie Settings</h2>
-        <p className="mb-4 text-gray-700">
-          You can also control cookies directly through your web browser settings:
-        </p>
+        <p className="mb-4 text-gray-700">You can also control cookies directly through your web browser settings:</p>
 
         <div className="grid md:grid-cols-2 gap-4">
           <div className="bg-gradient-to-br from-red-50 to-yellow-50 p-5 rounded-lg border border-red-200">
@@ -492,7 +517,8 @@ const CookiesPolicy = () => {
         <div className="bg-yellow-50 border-l-4 border-yellow-500 p-4 mt-6">
           <p className="font-semibold text-yellow-800 mb-2">⚠️ Important Note</p>
           <p className="text-sm text-gray-700">
-            Blocking all cookies may prevent essential website functions like login, shopping cart, and checkout from working properly.
+            Blocking all cookies may prevent essential website functions like login, shopping cart, and checkout from
+            working properly.
           </p>
         </div>
       </section>
@@ -538,7 +564,7 @@ const CookiesPolicy = () => {
       {/* Impact of Disabling */}
       <section className="mb-10">
         <h2 className="text-3xl font-bold text-purple-600 mb-4">6. Impact of Disabling Cookies</h2>
-        
+
         <div className="grid md:grid-cols-2 gap-4 mb-4">
           <div className="bg-red-50 border-2 border-red-300 rounded-lg p-5">
             <h4 className="font-bold text-red-700 mb-3 text-lg flex items-center gap-2">
@@ -609,7 +635,7 @@ const CookiesPolicy = () => {
       {/* Cookie Duration */}
       <section className="mb-10">
         <h2 className="text-3xl font-bold text-purple-600 mb-4">7. Cookie Duration & Storage</h2>
-        
+
         <div className="grid md:grid-cols-2 gap-4">
           <div className="bg-purple-50 border border-purple-300 rounded-lg p-5">
             <div className="flex items-center gap-3 mb-3">
@@ -693,9 +719,7 @@ const CookiesPolicy = () => {
       {/* Opt-Out Options */}
       <section className="mb-10">
         <h2 className="text-3xl font-bold text-purple-600 mb-4">9. Opt-Out of Third-Party Tracking</h2>
-        <p className="mb-4 text-gray-700">
-          Control advertising and analytics from specific providers:
-        </p>
+        <p className="mb-4 text-gray-700">Control advertising and analytics from specific providers:</p>
 
         <div className="space-y-3">
           <div className="bg-white border border-gray-300 rounded-lg p-4 hover:shadow-md transition-shadow">
@@ -704,9 +728,9 @@ const CookiesPolicy = () => {
                 <h4 className="font-semibold text-gray-900 mb-1">Google Analytics Opt-Out</h4>
                 <p className="text-sm text-gray-600">Browser add-on to prevent data collection</p>
               </div>
-              <a 
-                href="https://tools.google.com/dlpage/gaoptout" 
-                target="_blank" 
+              <a
+                href="https://tools.google.com/dlpage/gaoptout"
+                target="_blank"
                 rel="noopener noreferrer"
                 className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition-colors"
               >
@@ -721,9 +745,9 @@ const CookiesPolicy = () => {
                 <h4 className="font-semibold text-gray-900 mb-1">Google Ads Settings</h4>
                 <p className="text-sm text-gray-600">Manage ad personalization preferences</p>
               </div>
-              <a 
-                href="https://adssettings.google.com" 
-                target="_blank" 
+              <a
+                href="https://adssettings.google.com"
+                target="_blank"
                 rel="noopener noreferrer"
                 className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition-colors"
               >
@@ -738,9 +762,9 @@ const CookiesPolicy = () => {
                 <h4 className="font-semibold text-gray-900 mb-1">Facebook Ad Preferences</h4>
                 <p className="text-sm text-gray-600">Control Facebook and Instagram ads</p>
               </div>
-              <a 
-                href="https://www.facebook.com/ads/preferences" 
-                target="_blank" 
+              <a
+                href="https://www.facebook.com/ads/preferences"
+                target="_blank"
                 rel="noopener noreferrer"
                 className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition-colors"
               >
@@ -752,7 +776,8 @@ const CookiesPolicy = () => {
 
         <div className="bg-yellow-50 border-l-4 border-yellow-500 p-4 mt-4">
           <p className="text-sm text-gray-700">
-            <strong>Note:</strong> Opting out means you'll still see ads, but they won't be personalized based on your interests.
+            <strong>Note:</strong> Opting out means you'll still see ads, but they won't be personalized based on your
+            interests.
           </p>
         </div>
       </section>
@@ -761,9 +786,10 @@ const CookiesPolicy = () => {
       <section className="mb-10">
         <h2 className="text-3xl font-bold text-purple-600 mb-4">10. Changes to This Policy</h2>
         <p className="mb-4 text-gray-700">
-          We may update this Cookies Policy periodically to reflect changes in technology, legal requirements, or our practices.
+          We may update this Cookies Policy periodically to reflect changes in technology, legal requirements, or our
+          practices.
         </p>
-        
+
         <div className="bg-gray-50 p-5 rounded-lg border border-gray-300">
           <h4 className="font-semibold text-gray-900 mb-3">How We'll Notify You:</h4>
           <ul className="space-y-2">
@@ -794,35 +820,53 @@ const CookiesPolicy = () => {
       {/* More Information */}
       <section className="mb-10">
         <h2 className="text-3xl font-bold text-purple-600 mb-4">11. Learn More About Cookies</h2>
-        <p className="mb-4 text-gray-700">
-          For additional information about cookies and online privacy:
-        </p>
+        <p className="mb-4 text-gray-700">For additional information about cookies and online privacy:</p>
 
         <div className="grid md:grid-cols-2 gap-3">
           <div className="bg-white border border-purple-200 rounded-lg p-4">
             <h4 className="font-semibold text-purple-700 mb-2">🌐 All About Cookies</h4>
-            <a href="https://www.allaboutcookies.org" className="text-sm text-blue-600 hover:underline" target="_blank" rel="noopener noreferrer">
+            <a
+              href="https://www.allaboutcookies.org"
+              className="text-sm text-blue-600 hover:underline"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               www.allaboutcookies.org
             </a>
           </div>
 
           <div className="bg-white border border-purple-200 rounded-lg p-4">
             <h4 className="font-semibold text-purple-700 mb-2">🇮🇳 MEITY (India)</h4>
-            <a href="https://www.meity.gov.in" className="text-sm text-blue-600 hover:underline" target="_blank" rel="noopener noreferrer">
+            <a
+              href="https://www.meity.gov.in"
+              className="text-sm text-blue-600 hover:underline"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               www.meity.gov.in
             </a>
           </div>
 
           <div className="bg-white border border-purple-200 rounded-lg p-4">
             <h4 className="font-semibold text-purple-700 mb-2">📢 Network Advertising Initiative</h4>
-            <a href="https://www.networkadvertising.org" className="text-sm text-blue-600 hover:underline" target="_blank" rel="noopener noreferrer">
+            <a
+              href="https://www.networkadvertising.org"
+              className="text-sm text-blue-600 hover:underline"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               www.networkadvertising.org
             </a>
           </div>
 
           <div className="bg-white border border-purple-200 rounded-lg p-4">
             <h4 className="font-semibold text-purple-700 mb-2">🎯 Digital Advertising Alliance</h4>
-            <a href="https://www.aboutads.info" className="text-sm text-blue-600 hover:underline" target="_blank" rel="noopener noreferrer">
+            <a
+              href="https://www.aboutads.info"
+              className="text-sm text-blue-600 hover:underline"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               www.aboutads.info
             </a>
           </div>
@@ -832,7 +876,7 @@ const CookiesPolicy = () => {
       {/* Contact Information */}
       <section className="mb-10">
         <h2 className="text-3xl font-bold text-purple-600 mb-4">12. Contact Us</h2>
-        
+
         <div className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white p-6 rounded-xl shadow-lg">
           <h3 className="text-2xl font-bold mb-4 flex items-center gap-2">
             <span>📧</span> Questions About Cookies?
@@ -861,21 +905,25 @@ const CookiesPolicy = () => {
       <section className="mb-10">
         <div className="bg-blue-50 border-l-4 border-blue-500 p-5 rounded-lg">
           <h3 className="font-bold text-blue-900 mb-3 text-lg">📚 Related Policies</h3>
-          <p className="text-sm text-gray-700 mb-3">
-            For comprehensive information about how we handle your data:
-          </p>
+          <p className="text-sm text-gray-700 mb-3">For comprehensive information about how we handle your data:</p>
           <ul className="space-y-2">
             <li className="flex items-center gap-2">
               <span className="text-blue-600">→</span>
-              <span className="text-sm text-gray-700"><strong>Privacy Policy:</strong> How we collect and use your personal information</span>
+              <span className="text-sm text-gray-700">
+                <strong>Privacy Policy:</strong> How we collect and use your personal information
+              </span>
             </li>
             <li className="flex items-center gap-2">
               <span className="text-blue-600">→</span>
-              <span className="text-sm text-gray-700"><strong>Terms & Conditions:</strong> Rules for using our website and services</span>
+              <span className="text-sm text-gray-700">
+                <strong>Terms & Conditions:</strong> Rules for using our website and services
+              </span>
             </li>
             <li className="flex items-center gap-2">
               <span className="text-blue-600">→</span>
-              <span className="text-sm text-gray-700"><strong>Shipping & Returns:</strong> Delivery and return policies</span>
+              <span className="text-sm text-gray-700">
+                <strong>Shipping & Returns:</strong> Delivery and return policies
+              </span>
             </li>
           </ul>
         </div>
@@ -932,9 +980,9 @@ const CookiesPolicy = () => {
           <span>✓</span> Your Consent
         </h4>
         <p className="text-sm text-gray-700">
-          By clicking "Accept" on our cookie banner or continuing to use our website, you acknowledge that you have 
-          read and understood this Cookies Policy and consent to our use of cookies as described. You can withdraw or 
-          modify your consent at any time through the Cookie Preference Center above or by contacting us.
+          By clicking "Accept" on our cookie banner or continuing to use our website, you acknowledge that you have read
+          and understood this Cookies Policy and consent to our use of cookies as described. You can withdraw or modify
+          your consent at any time through the Cookie Preference Center above or by contacting us.
         </p>
       </div>
     </div>

@@ -1,244 +1,329 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
-import { useNavigate, useLocation, Link } from "react-router-dom";
-import { Grid, List, ShoppingCart, Star, SlidersHorizontal, ChevronDown, X } from "lucide-react";
-import { toast } from "react-hot-toast";
-import { useCart } from "../context/CartContext";
-import api from "../components/Api";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { ChevronDown, Grid, List, SlidersHorizontal, X } from "lucide-react";
+import api, { metaOf, unwrap } from "../components/Api";
+import ProductCard from "../components/ProductCard";
 import SkeletonCard from "../components/SkeletonCard";
+import Seo, { absoluteUrl } from "../components/common/Seo";
 import { extractApiError } from "../utils/validation";
+import { cachedGet, categoryPath, useCategories } from "../lib/catalog";
+
+const SORT_OPTIONS = [
+  { value: "featured", label: "Featured" },
+  { value: "popular", label: "Most Popular" },
+  { value: "top_rated", label: "Top Rated" },
+  { value: "low_to_high", label: "Price: Low to High" },
+  { value: "high_to_low", label: "Price: High to Low" },
+  { value: "newest", label: "Newest First" },
+];
 
 const ProductsPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const searchParams = new URLSearchParams(location.search);
+  const { categorySlug = "", subcategorySlug = "" } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const categories = useCategories();
+
+  // Filters live in the URL so a filtered listing can be shared, bookmarked and indexed.
   const query = searchParams.get("search") || "";
-  const urlCategory = searchParams.get("category") || "";
-  const urlSubcategory = searchParams.get("subcategory") || "";
+  const sortBy = searchParams.get("sort_by") || (query ? "relevance" : "featured");
+  const material = searchParams.get("material") || "";
+  const brand = searchParams.get("brand") || "";
+  const inStockOnly = searchParams.get("in_stock") === "true";
+  const minPrice = searchParams.get("min_price") || "";
+  const maxPrice = searchParams.get("max_price") || "";
 
   const [viewMode, setViewMode] = useState("grid");
   const [showFilters, setShowFilters] = useState(true);
-  const [sortBy, setSortBy] = useState(query ? "relevance" : "featured");
-  const [priceFrom, setPriceFrom] = useState("");
-  const [priceTo, setPriceTo] = useState("");
-  const [debouncedPriceFrom, setDebouncedPriceFrom] = useState("");
-  const [debouncedPriceTo, setDebouncedPriceTo] = useState("");
-  const [selectedMaterial, setSelectedMaterial] = useState("");
-  const [selectedBrand, setSelectedBrand] = useState("");
-  const [inStockOnly, setInStockOnly] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState(urlCategory);
-  const [selectedSubcategory, setSelectedSubcategory] = useState(urlSubcategory);
-
+  const [priceFrom, setPriceFrom] = useState(minPrice);
+  const [priceTo, setPriceTo] = useState(maxPrice);
+  const [facets, setFacets] = useState({ materials: [], brands: [] });
   const [products, setProducts] = useState([]);
-  const [categories, setCategories] = useState([]);
-  const [subcategories, setSubcategories] = useState([]);
-  const [facets, setFacets] = useState({
-    materials: ["Porcelain", "Ceramic", "Stoneware", "Melamine", "Fine bone china"],
-    brands: [],
-  });
-  const [fetchError, setFetchError] = useState(null);
+  const [totalCount, setTotalCount] = useState(null);
   const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(true);
+  const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
-
+  const [fetchError, setFetchError] = useState(null);
   const abortRef = useRef(null);
+  const sentinelRef = useRef(null);
+
+  const category = categories.find((c) => c.slug === categorySlug);
+  const subcategory = category?.subcategories?.find((s) => s.slug === subcategorySlug);
+
+  const setParam = useCallback(
+    (key, value) => {
+      const next = new URLSearchParams(searchParams);
+      if (value === "" || value === null || value === undefined || value === false) next.delete(key);
+      else next.set(key, String(value));
+      setSearchParams(next, { replace: true });
+    },
+    [searchParams, setSearchParams]
+  );
 
   useEffect(() => {
-    setSelectedCategory(urlCategory);
-    setSelectedSubcategory(urlSubcategory);
-  }, [urlCategory, urlSubcategory]);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedPriceFrom(priceFrom);
-      setDebouncedPriceTo(priceTo);
-    }, 400);
-    return () => clearTimeout(timer);
-  }, [priceFrom, priceTo]);
-
-  useEffect(() => {
-    const loadInitial = async () => {
-      try {
-        const [catRes, facetRes] = await Promise.all([api.get("categories"), api.get("products/facets")]);
-        setCategories(catRes.data?.data || []);
-        const facetData = facetRes.data?.data;
-        if (facetData) {
-          setFacets({
-            materials: facetData.materials?.length ? facetData.materials : ["Porcelain", "Ceramic", "Stoneware"],
-            brands: facetData.brands || [],
-          });
-        }
-      } catch {}
-    };
-    loadInitial();
+    cachedGet("products/facets")
+      .then((data) => setFacets({ materials: data?.materials || [], brands: data?.brands || [] }))
+      .catch(() => {});
   }, []);
 
+  // Debounce the price inputs into the URL.
   useEffect(() => {
-    if (!selectedCategory) {
-      setSubcategories([]);
-      return;
-    }
-    api
-      .get(`categories/${selectedCategory}/subcategories`)
-      .then((res) => setSubcategories(res.data?.data || []))
-      .catch(() => setSubcategories([]));
-  }, [selectedCategory]);
+    const timer = setTimeout(() => {
+      if (priceFrom !== minPrice) setParam("min_price", priceFrom);
+      if (priceTo !== maxPrice) setParam("max_price", priceTo);
+    }, 500);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [priceFrom, priceTo]);
+
+  const filterKey = `${categorySlug}|${subcategorySlug}|${searchParams.toString()}`;
 
   const fetchProducts = useCallback(
-    async ({ pageToLoad, reset }) => {
-      if (abortRef.current) abortRef.current.abort();
+    async (pageToLoad) => {
+      abortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
-
-      reset ? setLoading(true) : setLoadingMore(true);
+      pageToLoad === 1 ? setLoading(true) : setLoadingMore(true);
       setFetchError(null);
 
+      const params = { page: pageToLoad, per_page: 12 };
+      if (sortBy !== "relevance") params.sort_by = sortBy;
+      if (query) params.search = query;
+      if (categorySlug) params.category = categorySlug;
+      if (subcategorySlug) params.subcategory = subcategorySlug;
+      if (minPrice) params.min_price = minPrice;
+      if (maxPrice) params.max_price = maxPrice;
+      if (material) params.material = material;
+      if (brand) params.brand = brand;
+      if (inStockOnly) params.in_stock = true;
+
       try {
-        const params = {
-          page: pageToLoad,
-          per_page: 12,
-          sort_by: sortBy || "featured",
-        };
-
-        if (query) params.search = query;
-        if (selectedCategory) params.category = selectedCategory;
-        if (selectedSubcategory) params.subcategory = selectedSubcategory;
-        if (debouncedPriceFrom) params.min_price = debouncedPriceFrom;
-        if (debouncedPriceTo) params.max_price = debouncedPriceTo;
-        if (selectedMaterial) params.material = selectedMaterial;
-        if (selectedBrand) params.brand = selectedBrand;
-        if (inStockOnly) params.in_stock = true;
-
         const res = await api.get("products", { params, signal: controller.signal });
-        const newProducts = res.data?.data || [];
-        const pagination = res.data?.pagination;
-
-        setProducts((prev) => (reset ? newProducts : [...prev, ...newProducts]));
+        const list = unwrap(res) || [];
+        const pagination = metaOf(res).pagination;
+        setProducts((prev) => (pageToLoad === 1 ? list : [...prev, ...list]));
+        setTotalCount(pagination?.total_count ?? null);
         setHasMore(Boolean(pagination && pagination.current_page < pagination.total_pages));
       } catch (err) {
-        if (err.name !== "CanceledError") {
-          setFetchError(extractApiError(err, "Unable to load products"));
-        }
+        if (err.name !== "CanceledError") setFetchError(extractApiError(err, "Unable to load products"));
       } finally {
         setLoading(false);
         setLoadingMore(false);
       }
     },
-    [
-      query,
-      selectedCategory,
-      selectedSubcategory,
-      debouncedPriceFrom,
-      debouncedPriceTo,
-      selectedMaterial,
-      selectedBrand,
-      inStockOnly,
-      sortBy,
-    ]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [filterKey]
   );
 
   useEffect(() => {
     setPage(1);
-    fetchProducts({ pageToLoad: 1, reset: true });
+    fetchProducts(1);
+    return () => abortRef.current?.abort();
   }, [fetchProducts]);
 
   useEffect(() => {
-    if (page > 1) {
-      fetchProducts({ pageToLoad: page, reset: false });
-    }
+    if (page > 1) fetchProducts(page);
   }, [page, fetchProducts]);
 
+  // Infinite scroll without a scroll listener on every pixel.
   useEffect(() => {
-    const onScroll = () => {
-      if (!hasMore || loadingMore || loading) return;
-      if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 400) {
-        setPage((prev) => prev + 1);
-      }
-    };
-    window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
+    const el = sentinelRef.current;
+    if (!el || !hasMore) return undefined;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && !loading && !loadingMore) setPage((p) => p + 1);
+      },
+      { rootMargin: "400px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
   }, [hasMore, loading, loadingMore]);
 
-  const handleClearFilters = () => {
-    setSortBy("featured");
-    setSelectedCategory("");
-    setSelectedSubcategory("");
+  const clearFilters = () => {
     setPriceFrom("");
     setPriceTo("");
-    setDebouncedPriceFrom("");
-    setDebouncedPriceTo("");
-    setSelectedMaterial("");
-    setSelectedBrand("");
-    setInStockOnly(false);
-    navigate("/product");
+    navigate(query ? `/product?search=${encodeURIComponent(query)}` : "/product");
   };
+
+  const heading = subcategory?.name || category?.name || (query ? `Results for "${query}"` : "All Products");
+  const canonicalPath = categorySlug ? categoryPath(categorySlug, subcategorySlug) : "/product";
+
+  const jsonLd = useMemo(() => {
+    const crumbs = [
+      { name: "Home", path: "/" },
+      { name: "Products", path: "/product" },
+    ];
+    if (category) crumbs.push({ name: category.name, path: categoryPath(category.slug) });
+    if (subcategory) crumbs.push({ name: subcategory.name, path: categoryPath(category.slug, subcategory.slug) });
+    return [
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: crumbs.map((c, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          name: c.name,
+          item: absoluteUrl(c.path),
+        })),
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        itemListElement: products
+          .slice(0, 12)
+          .map((p, i) => ({ "@type": "ListItem", position: i + 1, url: absoluteUrl(`/product/${p.slug}`) })),
+      },
+    ];
+  }, [category, subcategory, products]);
+
+  // Old links (/product?category=x&subcategory=y) move to the clean URL.
+  const legacyCategory = !categorySlug && searchParams.get("category");
+  if (legacyCategory) {
+    const next = new URLSearchParams(searchParams);
+    const sub = next.get("subcategory");
+    next.delete("category");
+    next.delete("subcategory");
+    const rest = next.toString();
+    return <Navigate to={`${categoryPath(legacyCategory, sub)}${rest ? `?${rest}` : ""}`} replace />;
+  }
+
+  const activeChips = [
+    material && { key: "material", label: material },
+    brand && { key: "brand", label: brand },
+    inStockOnly && { key: "in_stock", label: "In stock" },
+    (minPrice || maxPrice) && { key: "price", label: `₹${minPrice || 0} - ${maxPrice ? `₹${maxPrice}` : "any"}` },
+  ].filter(Boolean);
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="bg-white border-b border-gray-200 sticky top-0 z-30">
-        <div className="max-w-7xl mx-auto px-4 py-4">
-          <div className="flex items-center justify-between mb-4">
-            <h1 className="text-3xl font-bold text-gray-900">Our Products</h1>
-            <div className="flex items-center space-x-2">
+      <Seo
+        title={query ? `Search: ${query}` : heading}
+        description={
+          subcategory?.name || category?.name
+            ? `Shop ${heading} from Ceramicry: handcrafted ceramic tableware with GST invoice and pan-India delivery.`
+            : undefined
+        }
+        path={canonicalPath}
+        noindex={Boolean(query) || activeChips.length > 0}
+        jsonLd={jsonLd}
+      />
+      <div className="sticky top-0 z-30 border-b border-gray-200 bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-4">
+          <nav aria-label="Breadcrumb" className="mb-2 text-sm text-gray-500">
+            <ol className="flex flex-wrap items-center gap-1">
+              <li>
+                <Link to="/" className="hover:text-gray-900">
+                  Home
+                </Link>
+              </li>
+              <li aria-hidden="true">/</li>
+              <li>
+                <Link to="/product" className="hover:text-gray-900">
+                  Products
+                </Link>
+              </li>
+              {category && (
+                <>
+                  <li aria-hidden="true">/</li>
+                  <li>
+                    <Link to={categoryPath(category.slug)} className="hover:text-gray-900">
+                      {category.name}
+                    </Link>
+                  </li>
+                </>
+              )}
+              {subcategory && (
+                <>
+                  <li aria-hidden="true">/</li>
+                  <li aria-current="page" className="text-gray-900">
+                    {subcategory.name}
+                  </li>
+                </>
+              )}
+            </ol>
+          </nav>
+
+          <div className="mb-4 flex items-center justify-between">
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900">{heading}</h1>
+              {totalCount !== null && !loading && (
+                <p className="mt-1 text-sm text-gray-600" aria-live="polite">
+                  {totalCount} {totalCount === 1 ? "product" : "products"}
+                </p>
+              )}
+            </div>
+            <div className="flex items-center space-x-2" role="group" aria-label="Layout">
               <button
+                type="button"
+                aria-pressed={viewMode === "grid"}
+                aria-label="Grid view"
                 onClick={() => setViewMode("grid")}
-                className={`p-2 rounded-lg transition-colors ${
-                  viewMode === "grid" ? "bg-gray-900 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                }`}
+                className={`rounded-lg p-2 transition-colors ${viewMode === "grid" ? "bg-gray-900 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}
               >
-                <Grid className="w-5 h-5" />
+                <Grid className="h-5 w-5" aria-hidden="true" />
               </button>
               <button
+                type="button"
+                aria-pressed={viewMode === "list"}
+                aria-label="List view"
                 onClick={() => setViewMode("list")}
-                className={`p-2 rounded-lg transition-colors ${
-                  viewMode === "list" ? "bg-gray-900 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                }`}
+                className={`rounded-lg p-2 transition-colors ${viewMode === "list" ? "bg-gray-900 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}
               >
-                <List className="w-5 h-5" />
+                <List className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
           </div>
 
-          {query && (
-            <p className="text-gray-600 my-2 text-sm">
-              Showing results for <span className="font-semibold text-gray-900">&ldquo;{query}&rdquo;</span>
-            </p>
-          )}
-
-          <div className="flex items-center gap-3 flex-wrap">
+          <div className="flex flex-wrap items-center gap-3">
             <button
+              type="button"
+              aria-expanded={showFilters}
+              aria-controls="product-filters"
               onClick={() => setShowFilters(!showFilters)}
-              className="flex items-center space-x-2 px-4 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800 text-sm"
+              className="flex items-center space-x-2 rounded-lg bg-gray-900 px-4 py-2 text-sm text-white hover:bg-gray-800"
             >
-              <SlidersHorizontal className="w-4 h-4" />
+              <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
               <span>Filters</span>
             </button>
 
             <div className="relative">
+              <label htmlFor="sort-by" className="sr-only">
+                Sort products
+              </label>
               <select
+                id="sort-by"
                 value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                className="appearance-none pl-4 pr-10 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-gray-500"
+                onChange={(e) =>
+                  setParam(
+                    "sort_by",
+                    e.target.value === "featured" || e.target.value === "relevance" ? "" : e.target.value
+                  )
+                }
+                className="appearance-none rounded-lg border border-gray-300 bg-white py-2 pl-4 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-gray-500"
               >
                 {query && <option value="relevance">Relevance</option>}
-                <option value="featured">Featured</option>
-                <option value="popular">Most Popular</option>
-                <option value="top_rated">Top Rated</option>
-                <option value="low_to_high">Price: Low to High</option>
-                <option value="high_to_low">Price: High to Low</option>
-                <option value="newest">Newest First</option>
+                {SORT_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
               </select>
-              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4 pointer-events-none" />
+              <ChevronDown
+                className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
+                aria-hidden="true"
+              />
             </div>
 
             <div className="relative">
+              <label htmlFor="category-select" className="sr-only">
+                Category
+              </label>
               <select
-                value={selectedCategory}
-                onChange={(e) => {
-                  setSelectedCategory(e.target.value);
-                  setSelectedSubcategory("");
-                }}
-                className="appearance-none pl-4 pr-10 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-gray-500"
+                id="category-select"
+                value={categorySlug}
+                onChange={(e) => navigate(`${categoryPath(e.target.value)}${location.search}`)}
+                className="appearance-none rounded-lg border border-gray-300 bg-white py-2 pl-4 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-gray-500"
               >
                 <option value="">All Categories</option>
                 {categories.map((c) => (
@@ -247,134 +332,160 @@ const ProductsPage = () => {
                   </option>
                 ))}
               </select>
-              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4 pointer-events-none" />
+              <ChevronDown
+                className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
+                aria-hidden="true"
+              />
             </div>
 
-            <label className="inline-flex items-center gap-2 text-sm text-gray-700 cursor-pointer ml-1">
+            <label className="ml-1 inline-flex cursor-pointer items-center gap-2 text-sm text-gray-700">
               <input
                 type="checkbox"
                 checked={inStockOnly}
-                onChange={(e) => setInStockOnly(e.target.checked)}
+                onChange={(e) => setParam("in_stock", e.target.checked ? "true" : "")}
                 className="rounded border-gray-300"
               />
               <span>In Stock Only</span>
             </label>
           </div>
 
-          {(selectedSubcategory || selectedMaterial || selectedBrand || inStockOnly) && (
-            <div className="flex flex-wrap gap-2 mt-4">
-              {selectedSubcategory && (
-                <span className="inline-flex items-center px-3 py-1 bg-gray-200 text-gray-800 rounded-full text-xs font-medium">
-                  {subcategories.find((s) => s.slug === selectedSubcategory)?.name || selectedSubcategory}
-                  <X className="w-3.5 h-3.5 ml-1.5 cursor-pointer" onClick={() => setSelectedSubcategory("")} />
-                </span>
-              )}
-              {selectedMaterial && (
-                <span className="inline-flex items-center px-3 py-1 bg-gray-200 text-gray-800 rounded-full text-xs font-medium">
-                  {selectedMaterial}
-                  <X className="w-3.5 h-3.5 ml-1.5 cursor-pointer" onClick={() => setSelectedMaterial("")} />
-                </span>
-              )}
-              {selectedBrand && (
-                <span className="inline-flex items-center px-3 py-1 bg-gray-200 text-gray-800 rounded-full text-xs font-medium">
-                  {selectedBrand}
-                  <X className="w-3.5 h-3.5 ml-1.5 cursor-pointer" onClick={() => setSelectedBrand("")} />
-                </span>
-              )}
-            </div>
+          {activeChips.length > 0 && (
+            <ul className="mt-4 flex flex-wrap gap-2" aria-label="Active filters">
+              {activeChips.map((chip) => (
+                <li
+                  key={chip.key}
+                  className="inline-flex items-center rounded-full bg-gray-200 px-3 py-1 text-xs font-medium text-gray-800"
+                >
+                  {chip.label}
+                  <button
+                    type="button"
+                    aria-label={`Remove filter ${chip.label}`}
+                    className="ml-1.5 rounded-full hover:text-black"
+                    onClick={() => {
+                      if (chip.key === "price") {
+                        setPriceFrom("");
+                        setPriceTo("");
+                        const next = new URLSearchParams(searchParams);
+                        next.delete("min_price");
+                        next.delete("max_price");
+                        setSearchParams(next, { replace: true });
+                      } else {
+                        setParam(chip.key, "");
+                      }
+                    }}
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
           )}
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        <div className="flex flex-col lg:flex-row gap-8">
+      <div className="mx-auto max-w-7xl px-4 py-8">
+        <div className="flex flex-col gap-8 lg:flex-row">
           {showFilters && (
-            <aside className="lg:w-64 flex-shrink-0">
-              <div className="bg-white rounded-lg shadow-sm p-6 sticky top-28 space-y-6">
-                {subcategories.length > 0 && (
+            <aside id="product-filters" className="flex-shrink-0 lg:w-64" aria-label="Filters">
+              <div className="sticky top-28 space-y-6 rounded-lg bg-white p-6 shadow-sm">
+                {category?.subcategories?.length > 0 && (
                   <div>
-                    <h3 className="text-base font-semibold text-gray-900 mb-3">Collections</h3>
+                    <h2 className="mb-3 text-base font-semibold text-gray-900">Collections</h2>
                     <div className="space-y-1.5">
-                      {subcategories.map((sc) => (
-                        <button
+                      {category.subcategories.map((sc) => (
+                        <Link
                           key={sc.slug}
-                          className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${
-                            selectedSubcategory === sc.slug ? "bg-gray-900 text-white" : "hover:bg-gray-100 text-gray-700"
+                          to={`${categoryPath(category.slug, sc.slug)}${location.search}`}
+                          aria-current={subcategorySlug === sc.slug ? "page" : undefined}
+                          className={`block w-full rounded-lg px-3 py-2 text-left text-sm transition-colors ${
+                            subcategorySlug === sc.slug ? "bg-gray-900 text-white" : "text-gray-700 hover:bg-gray-100"
                           }`}
-                          onClick={() => setSelectedSubcategory(sc.slug)}
                         >
                           {sc.name}
-                        </button>
+                        </Link>
                       ))}
                     </div>
                   </div>
                 )}
 
-                <div>
-                  <h3 className="text-base font-semibold text-gray-900 mb-3">Material</h3>
-                  <div className="space-y-2">
-                    {facets.materials.map((material) => (
-                      <label key={material} className="flex items-center space-x-2 cursor-pointer text-sm">
-                        <input
-                          type="radio"
-                          name="material"
-                          value={material}
-                          checked={selectedMaterial === material}
-                          onChange={() => setSelectedMaterial(material)}
-                          className="w-4 h-4 text-gray-900 border-gray-300"
-                        />
-                        <span className="text-gray-700">{material}</span>
-                      </label>
-                    ))}
-                  </div>
-                </div>
-
-                {facets.brands.length > 0 && (
-                  <div>
-                    <h3 className="text-base font-semibold text-gray-900 mb-3">Brand</h3>
+                {facets.materials.length > 0 && (
+                  <fieldset>
+                    <legend className="mb-3 text-base font-semibold text-gray-900">Material</legend>
                     <div className="space-y-2">
-                      {facets.brands.map((brand) => (
-                        <label key={brand} className="flex items-center space-x-2 cursor-pointer text-sm">
+                      {facets.materials.map((m) => (
+                        <label key={m} className="flex cursor-pointer items-center space-x-2 text-sm">
                           <input
                             type="radio"
-                            name="brand"
-                            value={brand}
-                            checked={selectedBrand === brand}
-                            onChange={() => setSelectedBrand(brand)}
-                            className="w-4 h-4 text-gray-900 border-gray-300"
+                            name="material"
+                            value={m}
+                            checked={material === m}
+                            onChange={() => setParam("material", m)}
+                            className="h-4 w-4 border-gray-300 text-gray-900"
                           />
-                          <span className="text-gray-700">{brand}</span>
+                          <span className="text-gray-700">{m}</span>
                         </label>
                       ))}
                     </div>
-                  </div>
+                  </fieldset>
                 )}
 
-                <div>
-                  <h3 className="text-base font-semibold text-gray-900 mb-3">Price Range (₹)</h3>
+                {facets.brands.length > 0 && (
+                  <fieldset>
+                    <legend className="mb-3 text-base font-semibold text-gray-900">Brand</legend>
+                    <div className="space-y-2">
+                      {facets.brands.map((b) => (
+                        <label key={b} className="flex cursor-pointer items-center space-x-2 text-sm">
+                          <input
+                            type="radio"
+                            name="brand"
+                            value={b}
+                            checked={brand === b}
+                            onChange={() => setParam("brand", b)}
+                            className="h-4 w-4 border-gray-300 text-gray-900"
+                          />
+                          <span className="text-gray-700">{b}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+                )}
+
+                <fieldset>
+                  <legend className="mb-3 text-base font-semibold text-gray-900">Price Range (&#8377;)</legend>
                   <div className="flex gap-2">
+                    <label className="sr-only" htmlFor="price-min">
+                      Minimum price
+                    </label>
                     <input
+                      id="price-min"
                       type="number"
+                      inputMode="numeric"
                       min="0"
                       placeholder="Min"
                       value={priceFrom}
                       onChange={(e) => setPriceFrom(e.target.value)}
-                      className="w-1/2 border border-gray-300 rounded-lg px-3 py-2 text-sm"
+                      className="w-1/2 rounded-lg border border-gray-300 px-3 py-2 text-sm"
                     />
+                    <label className="sr-only" htmlFor="price-max">
+                      Maximum price
+                    </label>
                     <input
+                      id="price-max"
                       type="number"
+                      inputMode="numeric"
                       min="0"
                       placeholder="Max"
                       value={priceTo}
                       onChange={(e) => setPriceTo(e.target.value)}
-                      className="w-1/2 border border-gray-300 rounded-lg px-3 py-2 text-sm"
+                      className="w-1/2 rounded-lg border border-gray-300 px-3 py-2 text-sm"
                     />
                   </div>
-                </div>
+                </fieldset>
 
                 <button
-                  onClick={handleClearFilters}
-                  className="w-full px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 text-sm font-medium"
+                  type="button"
+                  onClick={clearFilters}
+                  className="w-full rounded-lg bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-200"
                 >
                   Clear All Filters
                 </button>
@@ -382,225 +493,65 @@ const ProductsPage = () => {
             </aside>
           )}
 
-          <main className="flex-1">
+          <section className="flex-1" aria-label="Products" aria-busy={loading}>
             {loading ? (
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {Array.from({ length: 6 }).map((_, idx) => (
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {Array.from({ length: 6 }, (_, idx) => (
                   <SkeletonCard key={idx} />
                 ))}
               </div>
             ) : products.length === 0 ? (
-              <div className="text-center py-16 bg-white rounded-lg shadow-sm">
-                <h3 className="text-xl font-semibold text-gray-900 mb-2">No products found</h3>
-                {fetchError && <p className="text-red-600 text-sm mb-2">{fetchError}</p>}
-                <p className="text-gray-600 text-sm mb-4">Try adjusting your filters or search query</p>
+              <div className="rounded-lg bg-white py-16 text-center shadow-sm">
+                <h2 className="mb-2 text-xl font-semibold text-gray-900">No products found</h2>
+                {fetchError && (
+                  <p className="mb-2 text-sm text-red-600" role="alert">
+                    {fetchError}
+                  </p>
+                )}
+                <p className="mb-4 text-sm text-gray-600">Try adjusting your filters or search query</p>
                 <button
-                  onClick={handleClearFilters}
-                  className="px-5 py-2.5 bg-gray-900 text-white rounded-lg hover:bg-gray-800 text-sm font-medium"
+                  type="button"
+                  onClick={clearFilters}
+                  className="rounded-lg bg-gray-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-gray-800"
                 >
                   Reset Filters
                 </button>
               </div>
             ) : (
               <>
-                <div className={viewMode === "grid" ? "grid sm:grid-cols-2 lg:grid-cols-3 gap-6" : "space-y-4"}>
-                  {products.map((product) => (
-                    <ProductItemCard key={product.slug || product.id} product={product} viewMode={viewMode} />
+                <div
+                  className={
+                    viewMode === "grid"
+                      ? "grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+                      : "mx-auto grid max-w-xl grid-cols-1 gap-6"
+                  }
+                >
+                  {products.map((product, idx) => (
+                    <ProductCard key={product.slug} product={product} priority={idx < 3} />
                   ))}
                 </div>
+                <div ref={sentinelRef} aria-hidden="true" />
                 {loadingMore && (
-                  <div className="py-8 text-center">
-                    <div className="animate-spin h-8 w-8 border-4 border-gray-900 border-t-transparent rounded-full mx-auto" />
-                    <p className="text-gray-600 text-sm mt-2">Loading more products...</p>
+                  <div className="py-8 text-center" role="status">
+                    <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-gray-900 border-t-transparent" />
+                    <p className="mt-2 text-sm text-gray-600">Loading more products...</p>
+                  </div>
+                )}
+                {hasMore && !loadingMore && (
+                  <div className="mt-8 text-center">
+                    <button
+                      type="button"
+                      onClick={() => setPage((p) => p + 1)}
+                      className="rounded-lg border border-gray-300 bg-white px-6 py-2.5 text-sm font-medium text-gray-800 hover:bg-gray-50"
+                    >
+                      Load more products
+                    </button>
                   </div>
                 )}
               </>
             )}
-          </main>
+          </section>
         </div>
-      </div>
-    </div>
-  );
-};
-
-const ProductItemCard = ({ product, viewMode }) => {
-  const navigate = useNavigate();
-  const { isProductInCart, addToCart } = useCart();
-  const [adding, setAdding] = useState(false);
-
-  const firstVariant = product?.variants?.[0] || {};
-  const inStock = Number(firstVariant.stock_quantity || 0) > 0;
-
-  const handleAddToCart = async () => {
-    const token = localStorage.getItem("token");
-    if (!token) {
-      navigate("/login");
-      return;
-    }
-
-    setAdding(true);
-    try {
-      await addToCart(product.slug, firstVariant.id, 1);
-      toast.success("Item added to cart!");
-    } catch (err) {
-      toast.error(extractApiError(err, "Failed to add item to cart"));
-    } finally {
-      setAdding(false);
-    }
-  };
-
-  if (viewMode === "list") {
-    return (
-      <div className="bg-white rounded-lg shadow-sm hover:shadow-lg transition-all duration-300 p-4 sm:p-6 flex gap-6">
-        <Link to={`/product/${product.slug}`} className="w-32 h-32 flex-shrink-0 bg-gray-100 rounded-lg overflow-hidden">
-          <img
-            src={firstVariant.product_images?.[0] || "/img.png"}
-            alt={product.name}
-            className="w-full h-full object-cover"
-          />
-        </Link>
-
-        <div className="flex-1 flex flex-col justify-between">
-          <div>
-            <div className="mb-2">
-              {product.is_new && (
-                <span className="inline-block px-2 py-0.5 bg-black text-white text-xs rounded-full mr-2">NEW</span>
-              )}
-              {firstVariant.discount_percentage > 0 && (
-                <span className="inline-block px-2 py-0.5 bg-red-100 text-red-600 text-xs rounded-full font-semibold">
-                  {firstVariant.discount_percentage}% OFF
-                </span>
-              )}
-              <Link to={`/product/${product.slug}`}>
-                <h3 className="text-xl font-semibold text-gray-900 mt-1 hover:underline">{product.name}</h3>
-              </Link>
-              <p className="text-sm text-gray-600">
-                {product.pieces_count} Pieces • {product.material}
-              </p>
-            </div>
-
-            <div className="flex items-center space-x-2 mb-3">
-              <div className="flex items-center">
-                {[...Array(5)].map((_, i) => (
-                  <Star
-                    key={i}
-                    className={`w-4 h-4 ${
-                      i < Math.floor(product.average_rating || 0) ? "fill-yellow-400 text-yellow-400" : "text-gray-300"
-                    }`}
-                  />
-                ))}
-              </div>
-              <span className="text-sm text-gray-600">
-                {product.average_rating || 0} ({product.review_count || 0} reviews)
-              </span>
-            </div>
-          </div>
-
-          <div className="mt-auto">
-            <div className="flex items-center space-x-2 mb-3">
-              <span className="text-2xl font-bold text-gray-900">₹{firstVariant.price}</span>
-              {firstVariant.original_price > firstVariant.price && (
-                <span className="text-lg text-gray-400 line-through">₹{firstVariant.original_price}</span>
-              )}
-            </div>
-            {isProductInCart(product.id) ? (
-              <button
-                onClick={() => navigate("/cart")}
-                className="w-full py-2 rounded-lg font-medium flex items-center justify-center space-x-2 bg-yellow-500 text-white hover:bg-yellow-600"
-              >
-                <ShoppingCart className="w-4 h-4" />
-                <span>Go to Cart</span>
-              </button>
-            ) : (
-              <button
-                onClick={handleAddToCart}
-                disabled={!inStock || adding}
-                className={`w-full py-2 rounded-lg font-medium flex items-center justify-center space-x-2 ${
-                  inStock ? "bg-gray-900 text-white hover:bg-gray-800" : "bg-gray-200 text-red-600 cursor-not-allowed"
-                }`}
-              >
-                <ShoppingCart className="w-4 h-4" />
-                <span>{adding ? "Adding..." : inStock ? "Add to Cart" : "Out of Stock"}</span>
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="bg-white rounded-lg shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden group flex flex-col">
-      <div className="relative">
-        <Link to={`/product/${product.slug}`} className="block aspect-square bg-gray-100 overflow-hidden">
-          <img
-            src={firstVariant.product_images?.[0] || "/img.png"}
-            alt={product.name}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-          />
-        </Link>
-
-        {product.is_new && (
-          <span className="absolute top-3 left-3 px-2.5 py-1 bg-black text-white text-xs font-semibold rounded-full">
-            NEW
-          </span>
-        )}
-        {firstVariant.discount_percentage > 0 && (
-          <span className="absolute bottom-3 left-3 px-2.5 py-1 bg-red-500 text-white text-xs font-semibold rounded-full">
-            {firstVariant.discount_percentage}% OFF
-          </span>
-        )}
-      </div>
-
-      <div className="p-4 flex flex-col flex-1">
-        <Link to={`/product/${product.slug}`}>
-          <h3 className="text-lg font-semibold text-gray-900 mb-1 line-clamp-2 hover:underline">{product.name}</h3>
-        </Link>
-        <p className="text-sm text-gray-600 mb-3">
-          {product.pieces_count} Pieces • {product.material}
-        </p>
-
-        <div className="flex items-center space-x-1 mb-3">
-          {[...Array(5)].map((_, i) => (
-            <Star
-              key={i}
-              className={`w-4 h-4 ${
-                i < Math.floor(product.average_rating || 0) ? "fill-yellow-400 text-yellow-400" : "text-gray-300"
-              }`}
-            />
-          ))}
-          <span className="text-xs text-gray-600 ml-1">
-            {product.average_rating || 0} ({product.review_count || 0})
-          </span>
-        </div>
-
-        <div className="flex items-center space-x-2 mb-4 mt-auto">
-          <span className="text-xl font-bold text-gray-900">₹{firstVariant.price}</span>
-          {firstVariant.original_price > firstVariant.price && (
-            <span className="text-sm text-gray-400 line-through">₹{firstVariant.original_price}</span>
-          )}
-        </div>
-
-        {isProductInCart(product.id) ? (
-          <button
-            onClick={() => navigate("/cart")}
-            className="w-full py-2.5 rounded-lg font-medium flex items-center justify-center space-x-2 bg-yellow-500 text-white hover:bg-yellow-600"
-          >
-            <ShoppingCart className="w-4 h-4" />
-            <span>Go to Cart</span>
-          </button>
-        ) : (
-          <button
-            onClick={handleAddToCart}
-            disabled={!inStock || adding}
-            className={`w-full py-2.5 rounded-lg font-medium flex items-center justify-center space-x-2 ${
-              inStock ? "bg-gray-900 text-white hover:bg-gray-800" : "bg-gray-200 text-red-600 cursor-not-allowed"
-            }`}
-          >
-            <ShoppingCart className="w-4 h-4" />
-            <span>{adding ? "Adding..." : inStock ? "Add to Cart" : "Out of Stock"}</span>
-          </button>
-        )}
       </div>
     </div>
   );

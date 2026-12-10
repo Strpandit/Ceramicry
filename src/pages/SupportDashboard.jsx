@@ -1,10 +1,11 @@
-import React, { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { LifeBuoy, Plus, MessageSquare, Clock, ChevronRight, X } from "lucide-react";
 import { toast } from "react-hot-toast";
 import api from "../components/Api";
 import { extractApiError } from "../utils/validation";
 
+import Seo from "../components/common/Seo";
 const CATEGORIES = [
   { value: "order_issue", label: "Order Issue" },
   { value: "payment_issue", label: "Payment Issue" },
@@ -98,6 +99,7 @@ const SupportDashboard = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 py-8 px-4">
+      <Seo title="Support" noindex />
       <div className="max-w-5xl mx-auto">
         <div className="flex items-center justify-between flex-wrap gap-4 mb-8">
           <div className="flex items-center gap-3">
@@ -106,7 +108,9 @@ const SupportDashboard = () => {
             </div>
             <div>
               <h1 className="text-2xl font-bold text-gray-900">Help &amp; Support</h1>
-              <p className="text-sm text-gray-600">Raise complaints, track resolutions, and chat with Ceramicry Support</p>
+              <p className="text-sm text-gray-600">
+                Raise complaints, track resolutions, and chat with Ceramicry Support
+              </p>
             </div>
           </div>
           <button
@@ -124,7 +128,9 @@ const SupportDashboard = () => {
           <div className="bg-white rounded-2xl border border-gray-200 p-12 text-center">
             <MessageSquare className="w-12 h-12 text-gray-400 mx-auto mb-3" />
             <h2 className="text-lg font-semibold text-gray-900 mb-1">No support tickets yet</h2>
-            <p className="text-sm text-gray-600 mb-6">Need help with an order, delivery, or refund? Create a ticket and our team will assist you.</p>
+            <p className="text-sm text-gray-600 mb-6">
+              Need help with an order, delivery, or refund? Create a ticket and our team will assist you.
+            </p>
             <button
               onClick={() => setShowCreate(true)}
               className="px-6 py-2.5 bg-gray-900 text-white rounded-xl text-sm font-semibold hover:bg-gray-800"
@@ -144,7 +150,9 @@ const SupportDashboard = () => {
                   <div>
                     <div className="flex items-center gap-2 flex-wrap mb-1">
                       <span className="font-mono text-xs font-bold text-gray-500">{t.ticket_number}</span>
-                      <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold capitalize ${STATUS_BADGE[t.status] || "bg-gray-100 text-gray-700"}`}>
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full text-xs font-semibold capitalize ${STATUS_BADGE[t.status] || "bg-gray-100 text-gray-700"}`}
+                      >
                         {t.status.replaceAll("_", " ")}
                       </span>
                       <span className="px-2 py-0.5 rounded-full text-xs bg-gray-100 text-gray-700 capitalize">
@@ -174,27 +182,38 @@ const SupportDashboard = () => {
       {showCreate && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl w-full max-w-lg p-6 relative max-h-[90vh] overflow-y-auto">
-            <button onClick={() => setShowCreate(false)} className="absolute right-4 top-4 p-1.5 text-gray-500 hover:text-gray-800">
+            <button
+              onClick={() => setShowCreate(false)}
+              className="absolute right-4 top-4 p-1.5 text-gray-500 hover:text-gray-800"
+            >
               <X className="w-5 h-5" />
             </button>
             <h2 className="text-xl font-bold text-gray-900 mb-4">Create Support Ticket</h2>
             <form onSubmit={handleCreate} className="space-y-4">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
+                  <label htmlFor="supportdashboard-5" className="block text-sm font-medium text-gray-700 mb-1">
+                    Category
+                  </label>
                   <select
+                    id="supportdashboard-5"
                     value={form.category}
                     onChange={(e) => setForm({ ...form, category: e.target.value })}
                     className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
                   >
                     {CATEGORIES.map((c) => (
-                      <option key={c.value} value={c.value}>{c.label}</option>
+                      <option key={c.value} value={c.value}>
+                        {c.label}
+                      </option>
                     ))}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
+                  <label htmlFor="supportdashboard-4" className="block text-sm font-medium text-gray-700 mb-1">
+                    Priority
+                  </label>
                   <select
+                    id="supportdashboard-4"
                     value={form.priority}
                     onChange={(e) => setForm({ ...form, priority: e.target.value })}
                     className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
@@ -207,8 +226,11 @@ const SupportDashboard = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Related Order (Optional)</label>
+                <label htmlFor="supportdashboard-3" className="block text-sm font-medium text-gray-700 mb-1">
+                  Related Order (Optional)
+                </label>
                 <select
+                  id="supportdashboard-3"
                   value={form.order_number}
                   onChange={(e) => setForm({ ...form, order_number: e.target.value })}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
@@ -223,8 +245,11 @@ const SupportDashboard = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Subject</label>
+                <label htmlFor="supportdashboard-2" className="block text-sm font-medium text-gray-700 mb-1">
+                  Subject
+                </label>
                 <input
+                  id="supportdashboard-2"
                   type="text"
                   required
                   value={form.subject}
@@ -235,8 +260,11 @@ const SupportDashboard = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                <label htmlFor="supportdashboard-1" className="block text-sm font-medium text-gray-700 mb-1">
+                  Description
+                </label>
                 <textarea
+                  id="supportdashboard-1"
                   rows={4}
                   required
                   value={form.description}
@@ -247,8 +275,11 @@ const SupportDashboard = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Attachments (Images or PDF, max 5MB each)</label>
+                <label htmlFor="supportdashboard-0" className="block text-sm font-medium text-gray-700 mb-1">
+                  Attachments (Images or PDF, max 5MB each)
+                </label>
                 <input
+                  id="supportdashboard-0"
                   type="file"
                   multiple
                   accept="image/jpeg,image/png,image/webp,application/pdf"
@@ -258,7 +289,11 @@ const SupportDashboard = () => {
               </div>
 
               <div className="flex justify-end gap-2 pt-2">
-                <button type="button" onClick={() => setShowCreate(false)} className="px-4 py-2 border rounded-lg text-sm">
+                <button
+                  type="button"
+                  onClick={() => setShowCreate(false)}
+                  className="px-4 py-2 border rounded-lg text-sm"
+                >
                   Cancel
                 </button>
                 <button

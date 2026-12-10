@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Search, X, Tag, ArrowUpRight } from "lucide-react";
 
 const SearchBar = ({ placeholder = "Search ceramics, dinnerware, mugs...", onSelect, fetchSuggestions, onEnter }) => {
@@ -12,7 +12,7 @@ const SearchBar = ({ placeholder = "Search ceramics, dinnerware, mugs...", onSel
 
   useEffect(() => {
     const trimmed = query.trim();
-    if (!trimmed) {
+    if (trimmed.length < 2) {
       setSuggestions({ products: [], categories: [], subcategories: [] });
       setShowSuggestions(false);
       return;
@@ -101,7 +101,12 @@ const SearchBar = ({ placeholder = "Search ceramics, dinnerware, mugs...", onSel
     <div ref={containerRef} className="relative w-full">
       <input
         ref={inputRef}
-        type="text"
+        type="search"
+        role="combobox"
+        aria-label={placeholder}
+        aria-expanded={showSuggestions}
+        aria-autocomplete="list"
+        aria-controls="search-suggestions"
         value={query}
         onChange={(e) => {
           setQuery(e.target.value);
@@ -126,7 +131,11 @@ const SearchBar = ({ placeholder = "Search ceramics, dinnerware, mugs...", onSel
       )}
 
       {showSuggestions && (
-        <div className="absolute z-50 w-full bg-white border border-gray-200 mt-1.5 rounded-xl shadow-xl max-h-96 overflow-auto">
+        <div
+          id="search-suggestions"
+          role="listbox"
+          className="absolute z-50 w-full bg-white border border-gray-200 mt-1.5 rounded-xl shadow-xl max-h-96 overflow-auto"
+        >
           {loading ? (
             <div className="px-4 py-3 text-sm text-gray-500">Searching catalog...</div>
           ) : hasResults ? (
@@ -197,7 +206,10 @@ const SearchBar = ({ placeholder = "Search ceramics, dinnerware, mugs...", onSel
                           {prod.image ? (
                             <img
                               src={prod.image}
-                              alt={prod.name}
+                              alt=""
+                              loading="lazy"
+                              width="36"
+                              height="36"
                               className="w-9 h-9 rounded object-cover border border-gray-200 flex-shrink-0"
                             />
                           ) : (
@@ -206,7 +218,7 @@ const SearchBar = ({ placeholder = "Search ceramics, dinnerware, mugs...", onSel
                           <div className="min-w-0">
                             <p className="text-sm font-medium text-gray-900 truncate">{prod.name}</p>
                             <p className="text-xs text-gray-500 truncate">
-                              {[prod.category, prod.material].filter(Boolean).join(" • ")}
+                              {[prod.category?.name ?? prod.category, prod.material].filter(Boolean).join(" • ")}
                             </p>
                           </div>
                         </div>
@@ -225,9 +237,7 @@ const SearchBar = ({ placeholder = "Search ceramics, dinnerware, mugs...", onSel
               )}
             </div>
           ) : (
-            <div className="px-4 py-3 text-sm text-gray-500">
-              No matching products for &ldquo;{query.trim()}&rdquo;
-            </div>
+            <div className="px-4 py-3 text-sm text-gray-500">No matching products for &ldquo;{query.trim()}&rdquo;</div>
           )}
         </div>
       )}

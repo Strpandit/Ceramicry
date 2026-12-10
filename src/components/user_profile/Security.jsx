@@ -1,8 +1,9 @@
-import React, { useState, useContext } from "react";
+import { useState, useContext } from "react";
 import { Lock, Eye, EyeOff, Shield, AlertTriangle, HelpCircle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import api from "../Api";
+import { setSession } from "../../lib/authStore";
 import { UserContext } from "../../context/UserContext";
 import { validatePassword, checkPasswordRules, extractApiError, extractApiErrors } from "../../utils/validation";
 
@@ -48,12 +49,9 @@ const Security = () => {
         confirm_password: confirmPassword,
       });
 
-      if (response.data?.token) {
-        localStorage.setItem("token", response.data.token);
-      }
-      if (response.data?.refresh_token) {
-        localStorage.setItem("refresh_token", response.data.refresh_token);
-      }
+      // Changing the password signs out every other device; this one gets fresh tokens.
+      const fresh = response.data?.data;
+      if (fresh?.token) setSession(fresh);
 
       toast.success(response.data?.message || "Password updated successfully");
       setCurrentPassword("");
@@ -112,7 +110,7 @@ const Security = () => {
   };
 
   const rules = checkPasswordRules(newPassword);
-  const supportEmail = process.env.REACT_APP_SUPPORT_EMAIL || "support@ceramicry.in";
+  const supportEmail = import.meta.env.REACT_APP_SUPPORT_EMAIL || "support@ceramicry.in";
 
   return (
     <div>
@@ -154,20 +152,28 @@ const Security = () => {
               )}
 
               <div>
-                <label className="block text-gray-700 font-medium mb-1.5 text-sm">Current Password</label>
+                <label htmlFor="security-2" className="block text-gray-700 font-medium mb-1.5 text-sm">
+                  Current Password
+                </label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-2.5 text-gray-400 w-5 h-5" />
                   <input
+                    id="security-2"
                     type={showCurrentPassword ? "text" : "password"}
                     className={`w-full pl-10 pr-12 py-2 border rounded-lg focus:outline-none focus:ring-2 ${
-                      fieldErrors.currentPassword ? "border-red-500 focus:ring-red-200" : "border-gray-300 focus:ring-gray-500"
+                      fieldErrors.currentPassword
+                        ? "border-red-500 focus:ring-red-200"
+                        : "border-gray-300 focus:ring-gray-500"
                     }`}
                     placeholder="Enter current password"
                     value={currentPassword}
                     onChange={(e) => {
                       setCurrentPassword(e.target.value);
                       if (fieldErrors.currentPassword) {
-                        setFieldErrors((p) => ({ ...p, currentPassword: e.target.value ? "" : "Current password is required" }));
+                        setFieldErrors((p) => ({
+                          ...p,
+                          currentPassword: e.target.value ? "" : "Current password is required",
+                        }));
                       }
                     }}
                   />
@@ -179,17 +185,24 @@ const Security = () => {
                     {showCurrentPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                   </button>
                 </div>
-                {fieldErrors.currentPassword && <p className="text-xs text-red-600 mt-1">{fieldErrors.currentPassword}</p>}
+                {fieldErrors.currentPassword && (
+                  <p className="text-xs text-red-600 mt-1">{fieldErrors.currentPassword}</p>
+                )}
               </div>
 
               <div>
-                <label className="block text-gray-700 font-medium mb-1.5 text-sm">New Password</label>
+                <label htmlFor="security-1" className="block text-gray-700 font-medium mb-1.5 text-sm">
+                  New Password
+                </label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-2.5 text-gray-400 w-5 h-5" />
                   <input
+                    id="security-1"
                     type={showNewPassword ? "text" : "password"}
                     className={`w-full pl-10 pr-12 py-2 border rounded-lg focus:outline-none focus:ring-2 ${
-                      fieldErrors.newPassword ? "border-red-500 focus:ring-red-200" : "border-gray-300 focus:ring-gray-500"
+                      fieldErrors.newPassword
+                        ? "border-red-500 focus:ring-red-200"
+                        : "border-gray-300 focus:ring-gray-500"
                     }`}
                     placeholder="Enter new password"
                     value={newPassword}
@@ -210,13 +223,18 @@ const Security = () => {
               </div>
 
               <div>
-                <label className="block text-gray-700 font-medium mb-1.5 text-sm">Confirm New Password</label>
+                <label htmlFor="security-0" className="block text-gray-700 font-medium mb-1.5 text-sm">
+                  Confirm New Password
+                </label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-2.5 text-gray-400 w-5 h-5" />
                   <input
+                    id="security-0"
                     type="password"
                     className={`w-full pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 ${
-                      fieldErrors.confirmPassword ? "border-red-500 focus:ring-red-200" : "border-gray-300 focus:ring-gray-500"
+                      fieldErrors.confirmPassword
+                        ? "border-red-500 focus:ring-red-200"
+                        : "border-gray-300 focus:ring-gray-500"
                     }`}
                     placeholder="Confirm new password"
                     value={confirmPassword}
@@ -229,16 +247,24 @@ const Security = () => {
                     }}
                   />
                 </div>
-                {fieldErrors.confirmPassword && <p className="text-xs text-red-600 mt-1">{fieldErrors.confirmPassword}</p>}
+                {fieldErrors.confirmPassword && (
+                  <p className="text-xs text-red-600 mt-1">{fieldErrors.confirmPassword}</p>
+                )}
               </div>
 
               <div className="bg-rose-50/70 p-4 rounded-xl border border-rose-100">
                 <p className="text-xs text-gray-700 font-semibold mb-2">Password Requirements:</p>
                 <div className="grid grid-cols-2 gap-1.5 text-xs">
-                  <span className={rules.minLength ? "text-green-700 font-medium" : "text-gray-600"}>• 8+ characters</span>
+                  <span className={rules.minLength ? "text-green-700 font-medium" : "text-gray-600"}>
+                    • 8+ characters
+                  </span>
                   <span className={rules.hasNumber ? "text-green-700 font-medium" : "text-gray-600"}>• One number</span>
-                  <span className={rules.hasSpecial ? "text-green-700 font-medium" : "text-gray-600"}>• One special char</span>
-                  <span className={rules.hasUpper && rules.hasLower ? "text-green-700 font-medium" : "text-gray-600"}>• Upper & lower case</span>
+                  <span className={rules.hasSpecial ? "text-green-700 font-medium" : "text-gray-600"}>
+                    • One special char
+                  </span>
+                  <span className={rules.hasUpper && rules.hasLower ? "text-green-700 font-medium" : "text-gray-600"}>
+                    • Upper & lower case
+                  </span>
                 </div>
               </div>
 

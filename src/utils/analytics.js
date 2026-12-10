@@ -1,7 +1,35 @@
+// Tracking scripts (GA4, Meta Pixel) load ONLY after the visitor accepts analytics cookies
+// (Digital Personal Data Protection Act 2023: consent before processing for marketing).
+const CONSENT_KEY = "ceramicry_cookie_consent";
 let initialized = false;
+let pendingConfig = null;
+
+export function getConsent() {
+  try {
+    return localStorage.getItem(CONSENT_KEY); // "accepted" | "rejected" | null
+  } catch {
+    return null;
+  }
+}
+
+export function setConsent(value) {
+  try {
+    localStorage.setItem(CONSENT_KEY, value);
+  } catch {
+    /* ignore */
+  }
+  window.dispatchEvent(new CustomEvent("consent:changed", { detail: value }));
+  if (value === "accepted" && pendingConfig) loadTrackers(pendingConfig);
+}
 
 export function initAnalytics(config = {}) {
-  if (initialized || typeof window === "undefined") return;
+  if (typeof window === "undefined") return;
+  pendingConfig = config;
+  if (getConsent() === "accepted") loadTrackers(config);
+}
+
+function loadTrackers(config) {
+  if (initialized) return;
   initialized = true;
 
   const { ga4_measurement_id, meta_pixel_id } = config;
@@ -21,7 +49,6 @@ export function initAnalytics(config = {}) {
   }
 
   if (meta_pixel_id && !window.fbq) {
-    /* eslint-disable */
     !(function (f, b, e, v, n, t, s) {
       if (f.fbq) return;
       n = f.fbq = function () {
@@ -40,13 +67,12 @@ export function initAnalytics(config = {}) {
     })(window, document, "script", "https://connect.facebook.net/en_US/fbevents.js");
     window.fbq("init", meta_pixel_id);
     window.fbq("track", "PageView");
-    /* eslint-enable */
   }
 }
 
 export function trackCommerceEvent(eventName, payload = {}, eventId = null) {
   try {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || getConsent() !== "accepted") return;
     const eventPayload = eventId ? { ...payload, event_id: eventId } : payload;
     if (typeof window.gtag === "function") {
       window.gtag("event", eventName, eventPayload);
@@ -65,5 +91,7 @@ export function trackCommerceEvent(eventName, payload = {}, eventId = null) {
         window.fbq("track", fbName, payload, eventId ? { eventID: eventId } : undefined);
       }
     }
-  } catch {}
+  } catch {
+    /* non-critical: ignore */
+  }
 }

@@ -1,9 +1,7 @@
-import React from "react";
 import { Link } from "react-router-dom";
 import { Facebook, Instagram, Twitter, Mail, Phone, MapPin } from "lucide-react";
 
 const Footer = () => {
-
   const footerLinks = {
     "Quick Links": [
       { name: "About Us", href: "/about" },
@@ -28,27 +26,34 @@ const Footer = () => {
           <div className="flex flex-col">
             <h2 className="text-2xl font-bold text-gray-900 mb-4">Ceramicry</h2>
             <p className="text-gray-600 text-sm mb-6 leading-relaxed">
-              Crafting beautiful ceramic items for your home since 2017. Each piece is handmade with love and attention to detail.
+              Crafting beautiful ceramic items for your home since 2017. Each piece is handmade with love and attention
+              to detail.
             </p>
-            
+
             {/* Social Media Icons */}
             <div className="flex space-x-3">
-              <a 
-                href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" 
+              <a
+                href="https://www.facebook.com"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="w-8 h-8 flex items-center justify-center text-gray-600 hover:text-gray-900 transition-colors"
                 aria-label="Facebook"
               >
                 <Facebook size={18} />
               </a>
-              <a 
-                href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" 
+              <a
+                href="https://www.instagram.com"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="w-8 h-8 flex items-center justify-center text-gray-600 hover:text-gray-900 transition-colors"
                 aria-label="Instagram"
               >
                 <Instagram size={18} />
               </a>
-              <a 
-                href="https://www.twitter.com" target="_blank" rel="noopener noreferrer" 
+              <a
+                href="https://www.twitter.com"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="w-8 h-8 flex items-center justify-center text-gray-600 hover:text-gray-900 transition-colors"
                 aria-label="Twitter"
               >
@@ -64,10 +69,7 @@ const Footer = () => {
               <ul className="space-y-2">
                 {links.map((link) => (
                   <li key={link.name}>
-                    <Link
-                      to={link.href}
-                      className="text-gray-600 hover:text-gray-900 transition-colors text-sm"
-                    >
+                    <Link to={link.href} className="text-gray-600 hover:text-gray-900 transition-colors text-sm">
                       {link.name}
                     </Link>
                   </li>
@@ -79,7 +81,7 @@ const Footer = () => {
           {/* Stay Connected Section */}
           <div>
             <h4 className="font-semibold text-gray-900 mb-4">Stay Connected</h4>
-            
+
             {/* Contact Info */}
             <div className="space-y-3 mb-6">
               <div className="flex items-center text-sm text-gray-600">
@@ -92,7 +94,7 @@ const Footer = () => {
               </div>
               <div className="flex items-center text-sm text-gray-600">
                 <MapPin size={16} className="mr-3 flex-shrink-0" />
-                H-105, street no 13, jai prakash nagar, Ghonda, delhi-110053
+                H-105, street no 13, jai prakash nagar, Ghonda, delhi-110053
               </div>
             </div>
           </div>
@@ -123,6 +125,13 @@ const Footer = () => {
             <Link to="/cookies-policy" className="hover:text-gray-900 transition-colors">
               Cookie Policy
             </Link>
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event("consent:open"))}
+              className="hover:text-gray-900 transition-colors"
+            >
+              Cookie Settings
+            </button>
           </div>
         </div>
       </div>

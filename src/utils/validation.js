@@ -1,34 +1,43 @@
 export const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
-export const MAX_UPLOAD_SIZE_MB = Number(process.env.REACT_APP_MAX_UPLOAD_SIZE_MB || 5);
+export const MAX_UPLOAD_SIZE_MB = Number(import.meta.env.REACT_APP_MAX_UPLOAD_SIZE_MB || 5);
 export const MAX_UPLOAD_SIZE_BYTES = MAX_UPLOAD_SIZE_MB * 1024 * 1024;
 
+const errorMessage = (item) => (typeof item === "string" ? item : item?.message);
+
+// Reads the API error envelope: { success: false, errors: [{ code, message, field }] }.
 export function extractApiError(err, fallback = "Something went wrong. Please try again.") {
+  if (!err?.response && err?.message === "Network Error") {
+    return "Cannot reach the server. Please check your internet connection.";
+  }
   const data = err?.response?.data;
   if (Array.isArray(data?.errors) && data.errors.length > 0) {
-    const first = data.errors[0];
-    return typeof first === "string" ? first : fallback;
+    return errorMessage(data.errors[0]) || fallback;
   }
-  if (typeof data?.errors === "string" && data.errors.trim()) {
-    return data.errors;
-  }
-  if (typeof data?.error === "string" && data.error.trim()) {
-    return data.error;
-  }
-  if (typeof data?.message === "string" && data.message.trim()) {
-    return data.message;
-  }
-  if (err?.message && !err.message.includes("status code")) {
-    return err.message;
-  }
+  if (typeof data?.message === "string" && data.message.trim()) return data.message;
+  if (err?.message && !err.message.includes("status code") && !err.response) return err.message;
   return fallback;
 }
 
 export function extractApiErrors(err, fallback = "Something went wrong. Please try again.") {
   const data = err?.response?.data;
   if (Array.isArray(data?.errors) && data.errors.length > 0) {
-    return data.errors.map((item) => (typeof item === "string" ? item : fallback));
+    return data.errors.map((item) => errorMessage(item) || fallback);
   }
   return [extractApiError(err, fallback)];
+}
+
+export function extractErrorCode(err) {
+  const first = err?.response?.data?.errors?.[0];
+  return typeof first === "object" ? first?.code : undefined;
+}
+
+// Field-level errors keyed by field name, for inline form messages.
+export function extractFieldErrors(err) {
+  const out = {};
+  (err?.response?.data?.errors || []).forEach((item) => {
+    if (item && typeof item === "object" && item.field && !out[item.field]) out[item.field] = item.message;
+  });
+  return out;
 }
 
 export function validateEmail(email) {
@@ -42,7 +51,9 @@ export function validateFullName(name) {
   const value = String(name || "").trim();
   if (!value) return "Full name is required";
   if (value.length < 2) return "Name must be at least 2 characters";
-  if (!/^[a-zA-Z ]+$/.test(value)) return "Name can only contain letters and spaces";
+  if (!/^[\p{L}\p{M}][\p{L}\p{M} .'-]*$/u.test(value)) {
+    return "Name can only contain letters, spaces, apostrophes, dots and hyphens";
+  }
   return "";
 }
 
@@ -97,6 +108,11 @@ export function validateAddressForm(form) {
   if (pinErr) errors.pincode = pinErr;
   if (!String(form.country || "").trim()) errors.country = "Country is required";
   if (!String(form.address_type || "").trim()) errors.address_type = "Address type is required";
+  const gstin = String(form.gstin || "")
+    .trim()
+    .toUpperCase();
+  if (gstin && !/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(gstin))
+    errors.gstin = "Enter a valid 15-character GSTIN";
   return errors;
 }
 

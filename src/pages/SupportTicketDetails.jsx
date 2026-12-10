@@ -1,10 +1,11 @@
-import React, { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useParams, Link } from "react-router-dom";
 import { ArrowLeft, Send, Paperclip, RotateCcw } from "lucide-react";
 import { toast } from "react-hot-toast";
 import api from "../components/Api";
 import { extractApiError } from "../utils/validation";
 
+import Seo from "../components/common/Seo";
 const SupportTicketDetails = () => {
   const { ticketNumber } = useParams();
   const [ticket, setTicket] = useState(null);
@@ -63,13 +64,16 @@ const SupportTicketDetails = () => {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center p-4">
         <p className="text-gray-600 mb-4">Support ticket not found</p>
-        <Link to="/support" className="px-5 py-2 bg-gray-900 text-white rounded-lg text-sm">Back to Support</Link>
+        <Link to="/support" className="px-5 py-2 bg-gray-900 text-white rounded-lg text-sm">
+          Back to Support
+        </Link>
       </div>
     );
   }
 
   return (
     <div className="min-h-screen bg-gray-50 py-8 px-4">
+      <Seo title="Support ticket" noindex />
       <div className="max-w-4xl mx-auto space-y-6">
         <div className="flex items-center justify-between flex-wrap gap-3">
           <div className="flex items-center gap-3">
@@ -99,10 +103,19 @@ const SupportTicketDetails = () => {
 
         <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-3">
           <div className="flex flex-wrap gap-4 text-xs text-gray-600 border-b pb-3">
-            <span>Category: <strong className="text-gray-900 capitalize">{ticket.category.replaceAll("_", " ")}</strong></span>
-            <span>Priority: <strong className="text-gray-900 capitalize">{ticket.priority}</strong></span>
+            <span>
+              Category: <strong className="text-gray-900 capitalize">{ticket.category.replaceAll("_", " ")}</strong>
+            </span>
+            <span>
+              Priority: <strong className="text-gray-900 capitalize">{ticket.priority}</strong>
+            </span>
             {ticket.order_number && (
-              <span>Order: <Link to={`/orders/${ticket.order_number}`} className="text-blue-600 underline font-semibold">#{ticket.order_number}</Link></span>
+              <span>
+                Order:{" "}
+                <Link to={`/orders/${ticket.order_number}`} className="text-blue-600 underline font-semibold">
+                  #{ticket.order_number}
+                </Link>
+              </span>
             )}
             <span>Created: {new Date(ticket.created_at).toLocaleString("en-IN")}</span>
           </div>

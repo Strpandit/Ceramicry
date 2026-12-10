@@ -1,6 +1,7 @@
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
+import Seo from "../components/common/Seo";
 import api from "../components/Api";
 import { validateEmail, extractApiError } from "../utils/validation";
 
@@ -80,7 +81,7 @@ export default function ForgotPassword() {
       });
       toast.success("OTP verified successfully");
       navigate("/reset-password", {
-        state: { email: email.trim(), resetToken: res.data?.reset_token },
+        state: { email: email.trim(), resetToken: res.data?.data?.reset_token },
       });
     } catch (error) {
       const msg = extractApiError(error, "Invalid OTP");
@@ -93,6 +94,7 @@ export default function ForgotPassword() {
 
   return (
     <>
+      <Seo title="Forgot password" noindex />
       <div className="max-w-md mx-auto px-6 py-16">
         <h2 className="text-2xl font-bold mb-2">Forgot Password</h2>
         <p className="text-sm text-gray-600 mb-6">
@@ -128,10 +130,10 @@ export default function ForgotPassword() {
           {sendingOtp
             ? "Sending..."
             : attempts >= 5 && timer > 0
-            ? `Try again in ${timer}s`
-            : timer > 0
-            ? `Resend in ${timer}s`
-            : "Send OTP"}
+              ? `Try again in ${timer}s`
+              : timer > 0
+                ? `Resend in ${timer}s`
+                : "Send OTP"}
         </button>
       </div>
 

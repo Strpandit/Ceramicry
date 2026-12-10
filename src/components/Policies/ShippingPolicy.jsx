@@ -1,8 +1,13 @@
-import React from 'react';
+import React from "react";
 
+import Seo from "../common/Seo";
 const ShippingPolicy = () => {
   return (
     <div className="max-w-4xl mx-auto p-6 bg-white">
+      <Seo
+        title="Shipping & Returns"
+        description="Delivery timelines, shipping charges and the return process at Ceramicry."
+      />
       <h1 className="text-center text-4xl font-bold text-purple-700 mb-6 pb-4 border-b-4 border-purple-600">
         Shipping & Return Policy
       </h1>
@@ -13,7 +18,10 @@ const ShippingPolicy = () => {
 
         <div className="bg-gradient-to-r from-purple-50 to-blue-50 p-5 border-l-4 border-purple-600 rounded-lg mb-6">
           <p className="font-semibold text-lg mb-2">📦 Processing Time</p>
-          <p>Orders are typically processed within 1-3 business days (Monday-Saturday, excluding public holidays and Sundays).</p>
+          <p>
+            Orders are typically processed within 1-3 business days (Monday-Saturday, excluding public holidays and
+            Sundays).
+          </p>
         </div>
 
         <div className="mb-6">
@@ -42,18 +50,20 @@ const ShippingPolicy = () => {
             <li>All major cities and metros</li>
             <li>Tier 2 and Tier 3 cities</li>
             <li>Rural areas (delivery time may vary: 7-10 business days)</li>
-            <li>Union Territories including Jammu & Kashmir, Ladakh, Andaman & Nicobar Islands, and Lakshadweep (additional 3-5 days)</li>
+            <li>
+              Union Territories including Jammu & Kashmir, Ladakh, Andaman & Nicobar Islands, and Lakshadweep
+              (additional 3-5 days)
+            </li>
           </ul>
           <p className="mt-3 text-sm text-gray-600 italic">
-            Note: Remote locations may experience extended delivery times. We'll notify you if your pin code requires additional time.
+            Note: Remote locations may experience extended delivery times. We'll notify you if your pin code requires
+            additional time.
           </p>
         </div>
 
         <div className="mb-6">
           <h3 className="text-xl font-semibold text-purple-700 mb-3">Packaging & Handling</h3>
-          <p className="mb-3">
-            All Ceramicry products are carefully packaged to ensure safe transit:
-          </p>
+          <p className="mb-3">All Ceramicry products are carefully packaged to ensure safe transit:</p>
           <ul className="list-disc ml-6 space-y-2 text-gray-700">
             <li>Individual wrapping with bubble wrap for each piece</li>
             <li>Eco-friendly, sturdy corrugated boxes</li>
@@ -65,9 +75,7 @@ const ShippingPolicy = () => {
 
         <div className="mb-6">
           <h3 className="text-xl font-semibold text-purple-700 mb-3">Order Tracking</h3>
-          <p className="mb-3">
-            Once your order is dispatched, you will receive:
-          </p>
+          <p className="mb-3">Once your order is dispatched, you will receive:</p>
           <ul className="list-disc ml-6 space-y-2 text-gray-700">
             <li>Shipping confirmation email with tracking number</li>
             <li>SMS updates on order status</li>
@@ -82,16 +90,17 @@ const ShippingPolicy = () => {
             <li>Our courier partners will make up to 3 delivery attempts</li>
             <li>If delivery fails after 3 attempts, the order will be returned to our warehouse</li>
             <li>You will be notified before each delivery attempt via SMS/call</li>
-            <li>Return shipping charges (₹99-₹199) will be deducted if order is not received due to customer unavailability</li>
+            <li>
+              Return shipping charges (₹99-₹199) will be deducted if order is not received due to customer
+              unavailability
+            </li>
             <li>Please ensure correct address and reachable contact number</li>
           </ul>
         </div>
 
         <div className="mb-6">
           <h3 className="text-xl font-semibold text-purple-700 mb-3">Cash on Delivery (COD)</h3>
-          <p className="mb-3">
-            COD is available across India with the following terms:
-          </p>
+          <p className="mb-3">COD is available across India with the following terms:</p>
           <ul className="list-disc ml-6 space-y-2 text-gray-700">
             <li>Additional COD handling charges: ₹50 per order</li>
             <li>COD available for orders up to ₹50,000</li>
@@ -103,7 +112,10 @@ const ShippingPolicy = () => {
         <div className="bg-yellow-50 border-l-4 border-yellow-500 p-4 mb-6">
           <p className="font-semibold text-yellow-800 mb-2">⚠️ Important Notes</p>
           <ul className="list-disc ml-6 space-y-1 text-gray-700 text-sm">
-            <li>Delivery times are estimates and may vary due to courier delays, weather conditions, political situations, or force majeure events</li>
+            <li>
+              Delivery times are estimates and may vary due to courier delays, weather conditions, political situations,
+              or force majeure events
+            </li>
             <li>We are not responsible for delays caused by incorrect address or unavailability of recipient</li>
             <li>Please inspect the package for damage before accepting delivery</li>
             <li>GST and all applicable taxes are included in the product price</li>
@@ -172,7 +184,10 @@ const ShippingPolicy = () => {
             </li>
             <li>
               <strong>Approval & Return Authorization:</strong>
-              <p className="mt-2">Our team will review your request within 24-48 hours and provide a Return Authorization (RA) number if approved</p>
+              <p className="mt-2">
+                Our team will review your request within 24-48 hours and provide a Return Authorization (RA) number if
+                approved
+              </p>
             </li>
             <li>
               <strong>Pack the Product:</strong>
@@ -185,7 +200,10 @@ const ShippingPolicy = () => {
             </li>
             <li>
               <strong>Pickup/Shipping:</strong>
-              <p className="mt-2">We will arrange a reverse pickup from your address free of cost (for defective/damaged items). For other returns, reverse shipping charges of ₹99-₹149 may apply.</p>
+              <p className="mt-2">
+                We will arrange a reverse pickup from your address free of cost (for defective/damaged items). For other
+                returns, reverse shipping charges of ₹99-₹149 may apply.
+              </p>
             </li>
           </ol>
         </div>
@@ -195,15 +213,22 @@ const ShippingPolicy = () => {
           <div className="space-y-3">
             <div className="border-l-4 border-green-400 pl-4 py-2">
               <p className="font-semibold">Prepaid Orders (Card/UPI/Netbanking/Wallet)</p>
-              <p className="text-gray-700">Refund will be credited to the original payment method within 5-7 business days after we receive and inspect the returned product</p>
+              <p className="text-gray-700">
+                Refund will be credited to the original payment method within 5-7 business days after we receive and
+                inspect the returned product
+              </p>
             </div>
             <div className="border-l-4 border-green-400 pl-4 py-2">
               <p className="font-semibold">Cash on Delivery (COD) Orders</p>
-              <p className="text-gray-700">Refund will be processed via NEFT/IMPS to your bank account. Please provide account details (Account Number, IFSC Code, Account Holder Name) within 7 days</p>
+              <p className="text-gray-700">
+                Refund will be processed via NEFT/IMPS to your bank account. Please provide account details (Account
+                Number, IFSC Code, Account Holder Name) within 7 days
+              </p>
             </div>
           </div>
           <p className="mt-4 text-sm text-gray-600">
-            <strong>Note:</strong> Shipping charges are non-refundable except in cases of defective/damaged products or wrong item delivery
+            <strong>Note:</strong> Shipping charges are non-refundable except in cases of defective/damaged products or
+            wrong item delivery
           </p>
         </div>
 
@@ -220,7 +245,7 @@ const ShippingPolicy = () => {
 
         <div className="mb-6">
           <h3 className="text-xl font-semibold text-purple-700 mb-3">Cancellation Policy</h3>
-          
+
           <h4 className="text-lg font-semibold text-purple-600 mt-4 mb-2">Before Dispatch</h4>
           <ul className="list-disc ml-6 space-y-2 text-gray-700 mb-4">
             <li>Orders can be cancelled anytime before dispatch</li>
@@ -244,7 +269,8 @@ const ShippingPolicy = () => {
             <p className="font-semibold text-red-800 mb-3">⚠️ Mandatory Requirements for Damage Claims:</p>
             <ul className="list-disc ml-6 space-y-2 text-gray-700">
               <li>
-                <strong>Unboxing Video:</strong> Record a complete unboxing video showing package condition, opening, and product inspection. Claims without video proof may not be entertained
+                <strong>Unboxing Video:</strong> Record a complete unboxing video showing package condition, opening,
+                and product inspection. Claims without video proof may not be entertained
               </li>
               <li>
                 <strong>Photos:</strong> Clear images of damaged product from multiple angles
@@ -257,16 +283,15 @@ const ShippingPolicy = () => {
               </li>
             </ul>
             <p className="mt-3 text-sm text-gray-700">
-              If the package appears damaged at delivery, please refuse to accept it or note the damage in the delivery receipt.
+              If the package appears damaged at delivery, please refuse to accept it or note the damage in the delivery
+              receipt.
             </p>
           </div>
         </div>
 
         <div className="mb-6">
           <h3 className="text-xl font-semibold text-purple-700 mb-3">Quality Guarantee</h3>
-          <p className="mb-3">
-            Ceramicry products come with quality assurance:
-          </p>
+          <p className="mb-3">Ceramicry products come with quality assurance:</p>
           <ul className="list-disc ml-6 space-y-2 text-gray-700">
             <li>All products undergo quality check before dispatch</li>
             <li>Manufacturing defects are covered under return policy</li>
@@ -279,9 +304,10 @@ const ShippingPolicy = () => {
         <div className="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6">
           <p className="font-semibold text-blue-800 mb-2">💡 Consumer Rights</p>
           <p className="text-gray-700 text-sm">
-            As per the Consumer Protection Act, 2019, you have the right to fair trade practices and the right to seek redressal. 
-            For any grievances, you can contact our Grievance Officer (details below) or approach the National Consumer Helpline (1800-11-4000) 
-            or file a complaint on the National Consumer Disputes Redressal Commission portal (consumerhelpline.gov.in).
+            As per the Consumer Protection Act, 2019, you have the right to fair trade practices and the right to seek
+            redressal. For any grievances, you can contact our Grievance Officer (details below) or approach the
+            National Consumer Helpline (1800-11-4000) or file a complaint on the National Consumer Disputes Redressal
+            Commission portal (consumerhelpline.gov.in).
           </p>
         </div>
       </section>
@@ -290,13 +316,17 @@ const ShippingPolicy = () => {
       <section className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white p-6 rounded-lg">
         <h3 className="text-2xl font-semibold mb-4">📞 Contact Us</h3>
         <div className="space-y-2">
-          <p><strong>Customer Support:</strong></p>
+          <p>
+            <strong>Customer Support:</strong>
+          </p>
           <p>📧 Email: shailesh2081994@gmail.com</p>
           <p>📱 Phone: +91 99900-21009</p>
           <p>💬 WhatsApp: +91 99900-21009</p>
-          
+
           <div className="mt-4 pt-4 border-t border-purple-400">
-            <p><strong>Grievance Officer:</strong></p>
+            <p>
+              <strong>Grievance Officer:</strong>
+            </p>
             <p>Name: Shailesh Kumar</p>
             <p>Email: shailesh2081994@gmail.com</p>
             <p>Phone: +91 99900-21009</p>

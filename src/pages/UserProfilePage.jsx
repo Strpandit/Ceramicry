@@ -1,7 +1,9 @@
-import React, { useState, useEffect, useCallback, useContext } from "react";
+import { useState, useEffect, useCallback, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import api from "../components/Api";
+import Seo from "../components/common/Seo";
+import EmailVerificationCard from "../components/common/EmailVerificationCard";
 import { UserContext } from "../context/UserContext";
 import Profile from "../components/user_profile/Profile";
 import Orders from "../components/user_profile/Orders";
@@ -19,6 +21,7 @@ const UserProfile = () => {
     phone: "",
     id: null,
     status: null,
+    emailVerified: true,
     addresses: [],
     created_at: null,
     updated_at: null,
@@ -47,6 +50,7 @@ const UserProfile = () => {
         phone: user.mobile || "",
         id: user.id,
         status: user.status,
+        emailVerified: Boolean(user.email_verified),
         addresses: user.addresses || [],
         created_at: user.created_at,
         updated_at: user.updated_at,
@@ -176,13 +180,14 @@ const UserProfile = () => {
                 <div className="flex items-center space-x-1 text-white/75 mt-1">
                   <Calendar className="w-4 h-4" />
                   <span className="text-xs">
-                    Member since {profileData.created_at ? new Date(profileData.created_at).getFullYear() : "2025"}
+                    Member since {profileData.created_at ? new Date(profileData.created_at).getFullYear() : ""}
                   </span>
                 </div>
               </div>
             </div>
 
             <button
+              type="button"
               onClick={handleLogout}
               className="flex items-center space-x-2 px-4 py-2 bg-red-500/85 text-white rounded-xl hover:bg-red-600 transition-all duration-200"
             >
@@ -194,6 +199,15 @@ const UserProfile = () => {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 py-8 -mt-8 relative z-10">
+        <Seo title="My account" noindex />
+        {!profileData.emailVerified && (
+          <div className="mb-6">
+            <EmailVerificationCard
+              email={profileData.email}
+              onVerified={() => setProfileData((prev) => ({ ...prev, emailVerified: true }))}
+            />
+          </div>
+        )}
         <div className="grid lg:grid-cols-4 gap-8">
           <aside className="hidden lg:block lg:col-span-1">
             <div className="bg-white/90 backdrop-blur-sm rounded-2xl shadow-xl border border-white/20 p-6 sticky top-24">

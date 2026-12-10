@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Edit, Mail, Phone, Save } from "lucide-react";
 import { validateFullName, validatePhone } from "../../utils/validation";
 
@@ -78,8 +78,11 @@ const Profile = ({ profileData, setProfileData, fetchProfile, updateProfile, isE
 
       <div className="space-y-6">
         <div>
-          <label className="block text-gray-700 font-semibold mb-2 text-sm">Full Name</label>
+          <label htmlFor="profile-2" className="block text-gray-700 font-semibold mb-2 text-sm">
+            Full Name
+          </label>
           <input
+            id="profile-2"
             type="text"
             value={profileData?.fullName || ""}
             onChange={(e) => {
@@ -97,10 +100,13 @@ const Profile = ({ profileData, setProfileData, fetchProfile, updateProfile, isE
         </div>
 
         <div>
-          <label className="block text-gray-700 font-semibold mb-2 text-sm">Email Address</label>
+          <label htmlFor="profile-1" className="block text-gray-700 font-semibold mb-2 text-sm">
+            Email Address
+          </label>
           <div className="relative">
             <Mail className="absolute left-4 top-3.5 text-gray-400 w-5 h-5" />
             <input
+              id="profile-1"
               type="email"
               value={profileData?.email || ""}
               disabled
@@ -110,10 +116,13 @@ const Profile = ({ profileData, setProfileData, fetchProfile, updateProfile, isE
         </div>
 
         <div>
-          <label className="block text-gray-700 font-semibold mb-2 text-sm">Phone Number</label>
+          <label htmlFor="profile-0" className="block text-gray-700 font-semibold mb-2 text-sm">
+            Phone Number
+          </label>
           <div className="relative">
             <Phone className="absolute left-4 top-3.5 text-gray-400 w-5 h-5" />
             <input
+              id="profile-0"
               type="tel"
               value={profileData?.phone || ""}
               onChange={(e) => {

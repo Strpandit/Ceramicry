@@ -1,18 +1,30 @@
-import React, { useState } from 'react';
-import { MapPin, Phone, Mail, Clock, MessageCircle, Send, CheckCircle, User, MessageSquare, Headphones} from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import { toast } from 'react-hot-toast';
-import api from '../components/Api';
-import { validateEmail, validatePhone, extractApiError } from '../utils/validation';
+import { useState } from "react";
+import {
+  MapPin,
+  Phone,
+  Mail,
+  Clock,
+  MessageCircle,
+  Send,
+  CheckCircle,
+  User,
+  MessageSquare,
+  Headphones,
+} from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { toast } from "react-hot-toast";
+import api from "../components/Api";
+import { validateEmail, validatePhone, extractApiError } from "../utils/validation";
 
+import Seo from "../components/common/Seo";
 const ContactPage = () => {
   const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    subject: '',
-    message: '',
-    inquiryType: 'general'
+    name: "",
+    email: "",
+    phone: "",
+    subject: "",
+    message: "",
+    inquiryType: "general",
   });
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -20,37 +32,37 @@ const ContactPage = () => {
   const navigate = useNavigate();
 
   const validateField = (name, value) => {
-    if (name === 'name') {
-      return String(value || '').trim().length >= 2 ? '' : 'Name must be at least 2 characters';
+    if (name === "name") {
+      return String(value || "").trim().length >= 2 ? "" : "Name must be at least 2 characters";
     }
-    if (name === 'email') return validateEmail(value);
-    if (name === 'phone') {
-      return String(value || '').trim() ? validatePhone(value) : '';
+    if (name === "email") return validateEmail(value);
+    if (name === "phone") {
+      return String(value || "").trim() ? validatePhone(value) : "";
     }
-    if (name === 'subject') {
-      return String(value || '').trim().length >= 3 ? '' : 'Subject must be at least 3 characters';
+    if (name === "subject") {
+      return String(value || "").trim().length >= 3 ? "" : "Subject must be at least 3 characters";
     }
-    if (name === 'message') {
-      return String(value || '').trim().length >= 10 ? '' : 'Message must be at least 10 characters';
+    if (name === "message") {
+      return String(value || "").trim().length >= 10 ? "" : "Message must be at least 10 characters";
     }
-    return '';
+    return "";
   };
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      [name]: value
+      [name]: value,
     }));
     if (fieldErrors[name]) {
-      setFieldErrors(prev => ({ ...prev, [name]: validateField(name, value) }));
+      setFieldErrors((prev) => ({ ...prev, [name]: validateField(name, value) }));
     }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     const nextErrors = {};
-    ['name', 'email', 'phone', 'subject', 'message'].forEach((field) => {
+    ["name", "email", "phone", "subject", "message"].forEach((field) => {
       const err = validateField(field, formData[field]);
       if (err) nextErrors[field] = err;
     });
@@ -59,7 +71,7 @@ const ContactPage = () => {
 
     setIsSubmitting(true);
     try {
-      const res = await api.post('contact', {
+      const res = await api.post("contact", {
         contact: {
           name: formData.name.trim(),
           email: formData.email.trim(),
@@ -69,20 +81,20 @@ const ContactPage = () => {
           message: formData.message.trim(),
         },
       });
-      toast.success(res.data?.message || 'Message sent successfully!');
+      toast.success(res.data?.message || "Message sent successfully!");
       setIsSubmitted(true);
       setFormData({
-        name: '',
-        email: '',
-        phone: '',
-        subject: '',
-        message: '',
-        inquiryType: 'general'
+        name: "",
+        email: "",
+        phone: "",
+        subject: "",
+        message: "",
+        inquiryType: "general",
       });
       setFieldErrors({});
       setTimeout(() => setIsSubmitted(false), 5000);
     } catch (err) {
-      toast.error(extractApiError(err, 'Unable to send message. Please try again.'));
+      toast.error(extractApiError(err, "Unable to send message. Please try again."));
     } finally {
       setIsSubmitting(false);
     }
@@ -94,56 +106,57 @@ const ContactPage = () => {
       title: "Phone",
       details: ["+91 99900-21009", "+91 97178-32482"],
       description: "Mon-Sat 9AM-7PM",
-      color: "bg-blue-100 text-blue-600"
+      color: "bg-blue-100 text-blue-600",
     },
     {
       icon: Mail,
       title: "Email",
       details: ["shailesh2081994@gmail.com"],
       description: "We'll respond within 24 hours",
-      color: "bg-green-100 text-green-600"
+      color: "bg-green-100 text-green-600",
     },
     {
       icon: MapPin,
       title: "Visit Us",
       details: ["H-105, street no 13, jai prakash", "nagar, Ghonda, delhi-110053"],
       description: "See our showroom collection",
-      color: "bg-purple-100 text-purple-600"
+      color: "bg-purple-100 text-purple-600",
     },
     {
       icon: MessageCircle,
       title: "WhatsApp",
       details: ["+91 99900-21009"],
       description: "Quick support & updates",
-      color: "bg-green-100 text-green-600"
-    }
+      color: "bg-green-100 text-green-600",
+    },
   ];
 
   const businessHours = [
     { day: "Monday - Friday", hours: "9:00 AM - 7:00 PM" },
     { day: "Saturday", hours: "10:00 AM - 6:00 PM" },
     { day: "Sunday", hours: "12:00 PM - 5:00 PM" },
-    { day: "Holidays", hours: "Closed" }
+    { day: "Holidays", hours: "Closed" },
   ];
 
   const inquiryTypes = [
-    { value: 'general', label: 'General Inquiry' },
-    { value: 'product', label: 'Product Information' },
-    { value: 'order', label: 'Order Support' },
-    { value: 'wholesale', label: 'Wholesale/Bulk Orders' },
-    { value: 'return', label: 'Returns & Exchange' },
-    { value: 'custom', label: 'Custom Orders' }
+    { value: "general", label: "General Inquiry" },
+    { value: "product", label: "Product Information" },
+    { value: "order", label: "Order Support" },
+    { value: "wholesale", label: "Wholesale/Bulk Orders" },
+    { value: "return", label: "Returns & Exchange" },
+    { value: "custom", label: "Custom Orders" },
   ];
 
   return (
     <div className="min-h-screen bg-gray-50">
+      <Seo title="Contact us" description="Get in touch with Ceramicry for orders, bulk enquiries and support." />
       {/* Hero Section */}
       <div className="bg-gradient-to-r from-gray-900 to-gray-700 text-white py-16">
         <div className="max-w-7xl mx-auto px-6 text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Contact Us</h1>
           <p className="text-xl text-gray-300 max-w-3xl mx-auto">
-            Have questions about our ceramic collections? We'd love to hear from you. 
-            Get in touch and let us help you find the perfect pieces for your home.
+            Have questions about our ceramic collections? We'd love to hear from you. Get in touch and let us help you
+            find the perfect pieces for your home.
           </p>
         </div>
       </div>
@@ -152,13 +165,18 @@ const ContactPage = () => {
         {/* Quick Contact Info */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
           {contactInfo.map((info, index) => (
-            <div key={index} className="bg-white rounded-xl p-6 shadow-lg hover:shadow-xl transition-shadow duration-300">
+            <div
+              key={index}
+              className="bg-white rounded-xl p-6 shadow-lg hover:shadow-xl transition-shadow duration-300"
+            >
               <div className={`w-12 h-12 rounded-lg ${info.color} flex items-center justify-center mb-4`}>
                 <info.icon size={24} />
               </div>
               <h3 className="text-lg font-semibold text-gray-900 mb-2">{info.title}</h3>
               {info.details.map((detail, idx) => (
-                <p key={idx} className="text-gray-700 font-medium">{detail}</p>
+                <p key={idx} className="text-gray-700 font-medium">
+                  {detail}
+                </p>
               ))}
               <p className="text-gray-500 text-sm mt-2">{info.description}</p>
             </div>
@@ -191,12 +209,13 @@ const ContactPage = () => {
                 <form className="space-y-6" onSubmit={handleSubmit}>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <label htmlFor="contactpage-name" className="block text-sm font-medium text-gray-700 mb-2">
                         Full Name *
                       </label>
                       <div className="relative">
                         <User size={20} className="absolute left-3 top-3 text-gray-400" />
                         <input
+                          id="contactpage-name"
                           type="text"
                           name="name"
                           value={formData.name}
@@ -210,12 +229,13 @@ const ContactPage = () => {
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <label htmlFor="contactpage-email" className="block text-sm font-medium text-gray-700 mb-2">
                         Email Address *
                       </label>
                       <div className="relative">
                         <Mail size={20} className="absolute left-3 top-3 text-gray-400" />
                         <input
+                          id="contactpage-email"
                           type="email"
                           name="email"
                           value={formData.email}
@@ -231,12 +251,13 @@ const ContactPage = () => {
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <label htmlFor="contactpage-phone" className="block text-sm font-medium text-gray-700 mb-2">
                         Phone Number
                       </label>
                       <div className="relative">
                         <Phone size={20} className="absolute left-3 top-3 text-gray-400" />
                         <input
+                          id="contactpage-phone"
                           type="tel"
                           name="phone"
                           value={formData.phone}
@@ -249,10 +270,11 @@ const ContactPage = () => {
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <label htmlFor="contactpage-inquiryType" className="block text-sm font-medium text-gray-700 mb-2">
                         Inquiry Type
                       </label>
                       <select
+                        id="contactpage-inquiryType"
                         name="inquiryType"
                         value={formData.inquiryType}
                         onChange={handleInputChange}
@@ -268,10 +290,11 @@ const ContactPage = () => {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label htmlFor="contactpage-subject" className="block text-sm font-medium text-gray-700 mb-2">
                       Subject *
                     </label>
                     <input
+                      id="contactpage-subject"
                       type="text"
                       name="subject"
                       value={formData.subject}
@@ -284,12 +307,13 @@ const ContactPage = () => {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label htmlFor="contactpage-message" className="block text-sm font-medium text-gray-700 mb-2">
                       Message *
                     </label>
                     <div className="relative">
                       <MessageSquare size={20} className="absolute left-3 top-3 text-gray-400" />
                       <textarea
+                        id="contactpage-message"
                         name="message"
                         value={formData.message}
                         onChange={handleInputChange}
@@ -334,7 +358,10 @@ const ContactPage = () => {
               </div>
               <div className="space-y-3">
                 {businessHours.map((schedule, index) => (
-                  <div key={index} className="flex justify-between items-center py-2 border-b border-gray-100 last:border-b-0">
+                  <div
+                    key={index}
+                    className="flex justify-between items-center py-2 border-b border-gray-100 last:border-b-0"
+                  >
                     <span className="text-gray-700 font-medium">{schedule.day}</span>
                     <span className="text-gray-600">{schedule.hours}</span>
                   </div>
@@ -353,7 +380,7 @@ const ContactPage = () => {
                   <Phone className="text-blue-600 mr-3" size={20} />
                   <span className="text-blue-700 font-medium">Call Now</span>
                 </a>
-                
+
                 <a
                   href="https://api.whatsapp.com/send/?phone=919990021009&amp;text=Hello!+Ceramicry,+I+want+to+know+more+about+your+products"
                   target="_blank"
@@ -363,7 +390,7 @@ const ContactPage = () => {
                   <MessageCircle className="text-green-600 mr-3" size={20} />
                   <span className="text-green-700 font-medium">WhatsApp</span>
                 </a>
-                
+
                 <a
                   href="mailto:shailesh2081994@gmail.com"
                   className="flex items-center p-3 bg-purple-50 rounded-lg hover:bg-purple-100 transition-colors duration-200"
@@ -383,7 +410,10 @@ const ContactPage = () => {
               <p className="text-gray-300 mb-4">
                 Check our FAQ section for instant answers to common questions about orders, shipping, and products.
               </p>
-              <button onClick={() => navigate("/faq")} className="bg-white text-gray-900 px-4 py-2 rounded-lg font-medium hover:bg-gray-100 transition-colors duration-200">
+              <button
+                onClick={() => navigate("/faq")}
+                className="bg-white text-gray-900 px-4 py-2 rounded-lg font-medium hover:bg-gray-100 transition-colors duration-200"
+              >
                 Visit FAQ
               </button>
             </div>
@@ -399,18 +429,26 @@ const ContactPage = () => {
                 <h2 className="text-2xl font-bold text-gray-900">Visit Our Showroom</h2>
               </div>
               <p className="text-gray-600">
-                Come see our beautiful ceramic collection in person at our showroom. 
-                Our experts are ready to help you find the perfect pieces for your home.
+                Come see our beautiful ceramic collection in person at our showroom. Our experts are ready to help you
+                find the perfect pieces for your home.
               </p>
             </div>
-            
+
             {/* Placeholder for Map */}
             <div className="h-64 bg-gray-200 flex items-center justify-center">
               <div className="text-center">
                 {/* <MapPin className="mx-auto text-gray-400 mb-2" size={48} />
                 <p className="text-gray-500">Interactive Map</p>
                 <p className="text-sm text-gray-400">123 Pottery Lane, Artisan City</p> */}
-                <iframe title="google-map" src="https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d3499.869427099817!2d77.25751677550305!3d28.69355227563145!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zMjjCsDQxJzM2LjgiTiA3N8KwMTUnMzYuMyJF!5e0!3m2!1sen!2sin!4v1764909944356!5m2!1sen!2sin" width="600" height="450" allowFullScreen="" loading="lazy" referrerPolicy="no-referrer-when-downgrade"></iframe>
+                <iframe
+                  title="google-map"
+                  src="https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d3499.869427099817!2d77.25751677550305!3d28.69355227563145!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zMjjCsDQxJzM2LjgiTiA3N8KwMTUnMzYuMyJF!5e0!3m2!1sen!2sin!4v1764909944356!5m2!1sen!2sin"
+                  width="600"
+                  height="450"
+                  allowFullScreen=""
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                ></iframe>
               </div>
             </div>
           </div>
