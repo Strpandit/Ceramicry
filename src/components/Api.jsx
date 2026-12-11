@@ -4,7 +4,7 @@ import { clearSession, getAccessToken, getRefreshToken, setSession } from "../li
 
 // Accepts the old VITE_API_URL value (".../api/") and points it at the versioned API.
 function resolveApiBase() {
-  const raw = import.meta.env.VITE_API_URL.trim();
+  const raw = (import.meta.env.VITE_API_URL || "http://localhost:3000/api/").trim();
   const withSlash = raw.endsWith("/") ? raw : `${raw}/`;
   if (/\/api\/v\d+\/$/.test(withSlash)) return withSlash;
   if (/\/api\/$/.test(withSlash)) return `${withSlash}v1/`;
