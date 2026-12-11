@@ -3,10 +3,7 @@
 import Api, { API_ORIGIN } from "../components/Api";
 import { hasSession, onSessionChange } from "./authStore";
 
-const CABLE_URL = (import.meta.env.REACT_APP_CABLE_URL || API_ORIGIN.replace(/^http/i, "ws") + "/cable").replace(
-  /\/$/,
-  ""
-);
+const CABLE_URL = (import.meta.env.VITE_CABLE_URL || API_ORIGIN.replace(/^http/i, "ws") + "/cable").replace(/\/$/, "");
 const MAX_BACKOFF_MS = 30000;
 
 let socket = null;

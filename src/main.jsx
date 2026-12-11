@@ -9,10 +9,10 @@ import { CartProvider } from "./context/CartContext";
 import ScrollToTop from "./components/ScrollToTop";
 import ErrorBoundary from "./components/common/ErrorBoundary";
 
-// Error tracking is enabled only when REACT_APP_SENTRY_DSN is set.
-if (import.meta.env.REACT_APP_SENTRY_DSN) {
+// Error tracking is enabled only when VITE_SENTRY_DSN is set.
+if (import.meta.env.VITE_SENTRY_DSN) {
   Sentry.init({
-    dsn: import.meta.env.REACT_APP_SENTRY_DSN,
+    dsn: import.meta.env.VITE_SENTRY_DSN,
     environment: import.meta.env.MODE,
     tracesSampleRate: 0.1,
     sendDefaultPii: false,

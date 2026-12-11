@@ -155,7 +155,7 @@ const OrderDetails = () => {
     try {
       const res = await api.post(`orders/${order.order_number}/retry_payment`);
       const payment = unwrap(res)?.payment || unwrap(res) || {};
-      const modeEnv = (import.meta.env.REACT_APP_CASHFREE_MODE || "sandbox").toLowerCase();
+      const modeEnv = (import.meta.env.VITE_CASHFREE_MODE || "sandbox").toLowerCase();
       const cashfree = await load({ mode: modeEnv === "production" ? "production" : "sandbox" });
       const cfRes = await cashfree.checkout({ paymentSessionId: payment.payment_session_id, redirectTarget: "_modal" });
       if (cfRes?.error) toast.error(cfRes.error.message || "Payment was not completed");
@@ -265,8 +265,8 @@ const OrderDetails = () => {
   const shipping = Number(order.shipping_amount || 0);
   const total = Number(order.total_amount || 0);
   const discountToShow = Number(order.discount_amount || 0) + Number(order.automatic_discount_amount || 0);
-  const supportEmail = import.meta.env.REACT_APP_SUPPORT_EMAIL || "support@ceramicry.in";
-  const supportPhone = import.meta.env.REACT_APP_SUPPORT_PHONE || "+91 99900-21009";
+  const supportEmail = import.meta.env.VITE_SUPPORT_EMAIL || "support@ceramicry.in";
+  const supportPhone = import.meta.env.VITE_SUPPORT_PHONE || "+91 99900-21009";
 
   return (
     <div className="min-h-screen bg-gray-50">

@@ -142,7 +142,7 @@ const Checkout = () => {
   };
 
   const payOnline = async (payment) => {
-    const modeEnv = (import.meta.env.REACT_APP_CASHFREE_MODE || "sandbox").toLowerCase();
+    const modeEnv = (import.meta.env.VITE_CASHFREE_MODE || "sandbox").toLowerCase();
     const cashfree = await load({ mode: modeEnv === "production" ? "production" : "sandbox" });
     const result = await cashfree.checkout({ paymentSessionId: payment.payment_session_id, redirectTarget: "_modal" });
 

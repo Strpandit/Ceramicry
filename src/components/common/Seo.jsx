@@ -1,7 +1,7 @@
 // Per-page SEO tags. React 19 hoists <title>, <meta> and <link> into <head> automatically.
 const SITE_NAME = "Ceramicry";
 const SITE_URL = (
-  import.meta.env.REACT_APP_SITE_URL || (typeof window !== "undefined" ? window.location.origin : "")
+  import.meta.env.VITE_SITE_URL || (typeof window !== "undefined" ? window.location.origin : "")
 ).replace(/\/$/, "");
 
 export function absoluteUrl(path = "/") {

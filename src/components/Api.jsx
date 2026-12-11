@@ -2,9 +2,9 @@ import axios from "axios";
 import { getGuestToken } from "../utils/guestSession";
 import { clearSession, getAccessToken, getRefreshToken, setSession } from "../lib/authStore";
 
-// Accepts the old REACT_APP_API_URL value (".../api/") and points it at the versioned API.
+// Accepts the old VITE_API_URL value (".../api/") and points it at the versioned API.
 function resolveApiBase() {
-  const raw = (import.meta.env.REACT_APP_API_URL || "http://localhost:3000/api/").trim();
+  const raw = import.meta.env.VITE_API_URL.trim();
   const withSlash = raw.endsWith("/") ? raw : `${raw}/`;
   if (/\/api\/v\d+\/$/.test(withSlash)) return withSlash;
   if (/\/api\/$/.test(withSlash)) return `${withSlash}v1/`;

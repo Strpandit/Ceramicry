@@ -63,7 +63,7 @@ const Header = () => {
     [navigate]
   );
 
-  const supportPhone = config?.support_phone || import.meta.env.REACT_APP_SUPPORT_PHONE || "+91 99900-21009";
+  const supportPhone = config?.support_phone || import.meta.env.VITE_SUPPORT_PHONE || "+91 99900-21009";
 
   return (
     <header className="sticky top-0 z-50 border-b border-[#E3C79B]/50 bg-white/95 shadow-sm backdrop-blur-md">

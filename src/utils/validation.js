@@ -1,5 +1,5 @@
 export const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
-export const MAX_UPLOAD_SIZE_MB = Number(import.meta.env.REACT_APP_MAX_UPLOAD_SIZE_MB || 5);
+export const MAX_UPLOAD_SIZE_MB = Number(import.meta.env.VITE_MAX_UPLOAD_SIZE_MB || 5);
 export const MAX_UPLOAD_SIZE_BYTES = MAX_UPLOAD_SIZE_MB * 1024 * 1024;
 
 const errorMessage = (item) => (typeof item === "string" ? item : item?.message);
