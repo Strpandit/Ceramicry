@@ -11,4 +11,4 @@ Disallow: /support
 Disallow: /notifications
 Disallow: /returns
 
-Sitemap: https://ceramicry.netlify.app/sitemap.xml
+Sitemap: https://ceramicry.pages.dev/sitemap.xml
