@@ -6,7 +6,7 @@ const TermsConditions = () => {
   const legalName = config?.legal_name || "Ceramicry Private Limited";
   const officeAddress = config?.address || "H-105, Street No. 13, Jai Prakash Nagar, Ghonda, Delhi-110053";
   const gstinDisplay = config?.gstin || "Provided on GST tax invoices upon dispatch";
-  const supportEmail = config?.support_email || "support@ceramicry.in";
+  const supportEmail = config?.support_email || "ceramicry@gmail.com";
   return (
     <div className="max-w-4xl mx-auto px-6 py-10 bg-white text-[#4E3122]">
       <Seo title="Terms & Conditions" description="Terms that apply to purchases on Ceramicry." />

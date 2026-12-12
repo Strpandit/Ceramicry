@@ -893,7 +893,7 @@ const CookiesPolicy = () => {
                 Customer Support
               </h4>
               <div className="space-y-2 text-sm">
-                <p>Email: shailesh2081994@gmail.com</p>
+                <p>Email: ceramicry@gmail.com</p>
                 <p>Phone: +91-97178-32482</p>
                 <p>WhatsApp: +91-99900-21009</p>
                 <p>⏰ Hours: Mon-Sat, 9 AM - 7 PM IST</p>

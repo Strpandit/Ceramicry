@@ -4,7 +4,7 @@ import { usePublicConfig } from "../lib/catalog";
 
 const Footer = () => {
   const config = usePublicConfig();
-  const supportEmail = config?.support_email || "support@ceramicry.in";
+  const supportEmail = config?.support_email || "ceramicry@gmail.com";
   const supportPhone = config?.support_phone || "+91 99900-21009";
   const address = config?.address || "H-105, Street No. 13, Jai Prakash Nagar, Ghonda, Delhi-110053";
 

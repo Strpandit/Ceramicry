@@ -5,7 +5,7 @@ const PrivacyPolicy = () => {
   const config = usePublicConfig();
   const officerName = config?.grievance_officer_name || "Grievance Officer (Ceramicry Studio)";
   const officeAddress = config?.address || "H-105, Street No. 13, Jai Prakash Nagar, Ghonda, Delhi-110053";
-  const supportEmail = config?.grievance_officer_email || config?.support_email || "support@ceramicry.in";
+  const supportEmail = config?.grievance_officer_email || config?.support_email || "ceramicry@gmail.com";
   const supportPhone = config?.support_phone || "+91 99900-21009";
   return (
     <div className="max-w-4xl mx-auto px-6 py-10 bg-white text-[#4E3122]">
@@ -524,7 +524,7 @@ const PrivacyPolicy = () => {
           <div className="space-y-3">
             <div>
               <p className="font-semibold text-lg mb-2">For Privacy-Related Queries:</p>
-              <p>Email: shailesh2081994@gmail.com</p>
+              <p>Email: ceramicry@gmail.com</p>
               <p>Phone: +91 99900-21009</p>
               <p>WhatsApp: +91 99900-21009</p>
             </div>

@@ -111,7 +111,7 @@ const ContactPage = () => {
     {
       icon: Mail,
       title: "Email",
-      details: ["shailesh2081994@gmail.com"],
+      details: ["ceramicry@gmail.com"],
       description: "We'll respond within 24 hours",
       color: "bg-green-100 text-green-600",
     },
@@ -392,7 +392,7 @@ const ContactPage = () => {
                 </a>
 
                 <a
-                  href="mailto:shailesh2081994@gmail.com"
+                  href="mailto:ceramicry@gmail.com"
                   className="flex items-center p-3 bg-purple-50 rounded-lg hover:bg-purple-100 transition-colors duration-200"
                 >
                   <Mail className="text-purple-600 mr-3" size={20} />

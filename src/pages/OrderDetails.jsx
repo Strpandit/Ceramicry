@@ -265,7 +265,7 @@ const OrderDetails = () => {
   const shipping = Number(order.shipping_amount || 0);
   const total = Number(order.total_amount || 0);
   const discountToShow = Number(order.discount_amount || 0) + Number(order.automatic_discount_amount || 0);
-  const supportEmail = import.meta.env.VITE_SUPPORT_EMAIL || "support@ceramicry.in";
+  const supportEmail = import.meta.env.VITE_SUPPORT_EMAIL || "ceramicry@gmail.com";
   const supportPhone = import.meta.env.VITE_SUPPORT_PHONE || "+91 99900-21009";
 
   return (

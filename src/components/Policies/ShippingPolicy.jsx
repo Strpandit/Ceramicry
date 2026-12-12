@@ -323,7 +323,7 @@ const ShippingPolicy = () => {
           <p>
             <strong>Customer Support:</strong>
           </p>
-          <p>Email: shailesh2081994@gmail.com</p>
+          <p>Email: ceramicry@gmail.com</p>
           <p>Phone: +91 99900-21009</p>
           <p>WhatsApp: +91 99900-21009</p>
 
@@ -332,7 +332,7 @@ const ShippingPolicy = () => {
               <strong>Grievance Officer:</strong>
             </p>
             <p>Name: Shailesh Kumar</p>
-            <p>Email: shailesh2081994@gmail.com</p>
+            <p>Email: ceramicry@gmail.com</p>
             <p>Phone: +91 99900-21009</p>
             <p className="text-sm mt-2 text-[#4E3122]/75">
               Response time: Within 48 hours (as per Consumer Protection Act, 2019)
