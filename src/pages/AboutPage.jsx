@@ -19,7 +19,7 @@ const AboutPage = () => {
   const navigate = useNavigate();
   const productCategories = [
     {
-      icon: <Utensils className="w-12 h-12 mx-auto text-blue-500 hover:scale-110 transition-transform duration-300" />,
+      icon: <Utensils className="w-12 h-12 mx-auto text-[#A9512A] hover:scale-110 transition-transform duration-300" />,
       title: "Dinner Sets",
       description:
         "Complete dinnerware collections featuring plates, bowls, and serving pieces in coordinated designs. From classic white porcelain to contemporary patterns, perfect for everyday dining and special occasions.",
@@ -38,14 +38,14 @@ const AboutPage = () => {
     },
     {
       icon: (
-        <HandPlatter className="w-12 h-12 mx-auto text-pink-500 hover:scale-110 transition-transform duration-300" />
+        <HandPlatter className="w-12 h-12 mx-auto text-[#A9512A] hover:scale-110 transition-transform duration-300" />
       ),
       title: "Plates",
       description:
         "Beautiful vases, decorative bowls, and ornamental pieces that add character to your home. Each piece is selected for its artistic value and quality craftsmanship.",
     },
     {
-      icon: <Wine className="w-12 h-12 mx-auto text-purple-500 hover:scale-110 transition-transform duration-300" />,
+      icon: <Wine className="w-12 h-12 mx-auto text-[#A9512A] hover:scale-110 transition-transform duration-300" />,
       title: "Glassware",
       description:
         "Crystal-clear glasses, wine sets, and specialty drinkware. From everyday tumblers to elegant wine glasses, enhance every beverage experience.",
@@ -68,20 +68,20 @@ const AboutPage = () => {
         "Every piece is carefully selected from trusted manufacturers worldwide, ensuring durability and beauty that lasts for generations.",
     },
     {
-      icon: <Palette className="w-10 h-10 mx-auto text-indigo-500 hover:scale-110 transition-transform duration-300" />,
+      icon: <Palette className="w-10 h-10 mx-auto text-[#A9512A] hover:scale-110 transition-transform duration-300" />,
       title: "Curated Selection",
       description:
         "Our expert team handpicks each item, focusing on timeless designs and contemporary trends that complement any home style.",
     },
     {
-      icon: <Truck className="w-10 h-10 mx-auto text-green-500 hover:scale-110 transition-transform duration-300" />,
+      icon: <Truck className="w-10 h-10 mx-auto text-[#A9512A] hover:scale-110 transition-transform duration-300" />,
       title: "Fast & Safe Delivery",
       description:
         "Secure packaging and reliable shipping ensure your precious crockery arrives safely at your doorstep, ready to grace your table.",
     },
     {
       icon: (
-        <MessageCircle className="w-10 h-10 mx-auto text-pink-500 hover:scale-110 transition-transform duration-300" />
+        <MessageCircle className="w-10 h-10 mx-auto text-[#A9512A] hover:scale-110 transition-transform duration-300" />
       ),
       title: "Expert Support",
       description:
@@ -161,7 +161,7 @@ const AboutPage = () => {
           <div className="bg-white rounded-3xl shadow-2xl overflow-hidden">
             <div className="grid lg:grid-cols-3">
               <div className="bg-gray-200 p-8 flex items-center justify-center">
-                <div className="w-48 h-48 rounded-full bg-gradient-to-br from-blue-400 to-indigo-600 flex items-center justify-center shadow-2xl">
+                <div className="w-48 h-48 rounded-full bg-gradient-to-br from-[#C9703F] to-[#4E3122] flex items-center justify-center shadow-2xl">
                   <User className="w-20 h-20 text-white" />
                 </div>
               </div>
@@ -181,7 +181,7 @@ const AboutPage = () => {
                   </p>
                   <p>That same passion still drives everything we do.</p>
                   <div className="pt-4 flex items-center space-x-4">
-                    <PenTool className="w-8 h-8 text-indigo-600 rotate-360" />
+                    <PenTool className="w-8 h-8 text-[#A9512A] rotate-360" />
                     <div className="text-2xl font-bold text-gray-900">Shailesh kumar</div>
                   </div>
                 </div>

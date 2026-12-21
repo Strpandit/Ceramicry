@@ -61,7 +61,7 @@ export default function ResetPassword() {
   return (
     <div className="max-w-md mx-auto px-6 py-16">
       <Seo title="Reset password" noindex />
-      <h2 className="text-2xl font-bold mb-2">Reset Password</h2>
+      <h1 className="text-2xl font-bold mb-2">Reset Password</h1>
       <p className="text-sm text-gray-600 mb-6">Create a strong new password for {email}.</p>
 
       <form onSubmit={resetPassword} noValidate className="space-y-4">
@@ -70,7 +70,7 @@ export default function ResetPassword() {
             type="password"
             placeholder="New Password"
             className={`w-full p-3 border rounded-lg focus:outline-none focus:ring-2 ${
-              errors.password ? "border-red-500 focus:ring-red-200" : "border-gray-300 focus:ring-gray-500"
+              errors.password ? "border-red-500 focus:ring-red-200" : "border-gray-300 focus:ring-[#A9512A]"
             }`}
             value={password}
             onChange={(e) => {
@@ -93,7 +93,7 @@ export default function ResetPassword() {
             type="password"
             placeholder="Confirm Password"
             className={`w-full p-3 border rounded-lg focus:outline-none focus:ring-2 ${
-              errors.confirm ? "border-red-500 focus:ring-red-200" : "border-gray-300 focus:ring-gray-500"
+              errors.confirm ? "border-red-500 focus:ring-red-200" : "border-gray-300 focus:ring-[#A9512A]"
             }`}
             value={confirm}
             onChange={(e) => {
@@ -111,7 +111,7 @@ export default function ResetPassword() {
           type="submit"
           disabled={loading}
           className={`w-full p-3 rounded-lg font-medium text-white ${
-            loading ? "bg-gray-400 cursor-not-allowed" : "bg-gray-900 hover:bg-gray-800"
+            loading ? "bg-gray-400 cursor-not-allowed" : "bg-[#A9512A] hover:bg-[#8f4423]"
           }`}
         >
           {loading ? "Resetting..." : "Reset Password"}

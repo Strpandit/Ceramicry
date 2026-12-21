@@ -212,7 +212,7 @@ const LoginPage = () => {
                         className={`w-full pl-11 pr-4 py-3 border rounded-lg focus:ring-2 focus:outline-none bg-gray-50 focus:bg-white ${
                           fieldErrors.full_name
                             ? "border-red-500 focus:ring-red-200"
-                            : "border-gray-300 focus:ring-gray-500"
+                            : "border-gray-300 focus:ring-[#A9512A]"
                         }`}
                       />
                     </div>
@@ -231,7 +231,7 @@ const LoginPage = () => {
                       onChange={handleInputChange}
                       onBlur={handleBlur}
                       className={`w-full pl-11 pr-4 py-3 border rounded-lg focus:ring-2 focus:outline-none bg-gray-50 focus:bg-white ${
-                        fieldErrors.email ? "border-red-500 focus:ring-red-200" : "border-gray-300 focus:ring-gray-500"
+                        fieldErrors.email ? "border-red-500 focus:ring-red-200" : "border-gray-300 focus:ring-[#A9512A]"
                       }`}
                     />
                   </div>
@@ -251,7 +251,7 @@ const LoginPage = () => {
                       className={`w-full pl-11 pr-12 py-3 border rounded-lg focus:ring-2 focus:outline-none bg-gray-50 focus:bg-white ${
                         fieldErrors.password
                           ? "border-red-500 focus:ring-red-200"
-                          : "border-gray-300 focus:ring-gray-500"
+                          : "border-gray-300 focus:ring-[#A9512A]"
                       }`}
                     />
                     <button
@@ -290,7 +290,7 @@ const LoginPage = () => {
                         className={`w-full pl-11 pr-12 py-3 border rounded-lg focus:ring-2 focus:outline-none bg-gray-50 focus:bg-white ${
                           fieldErrors.password_confirmation
                             ? "border-red-500 focus:ring-red-200"
-                            : "border-gray-300 focus:ring-gray-500"
+                            : "border-gray-300 focus:ring-[#A9512A]"
                         }`}
                       />
                       <button
@@ -322,7 +322,7 @@ const LoginPage = () => {
                           name="agreeTerms"
                           checked={formData.agreeTerms}
                           onChange={handleInputChange}
-                          className="w-4 h-4 mt-0.5 text-gray-600 border-gray-300 rounded focus:ring-gray-500"
+                          className="w-4 h-4 mt-0.5 text-gray-600 border-gray-300 rounded focus:ring-[#A9512A]"
                         />
                         <span className="text-sm text-gray-600">
                           I agree to the{" "}
@@ -351,7 +351,7 @@ const LoginPage = () => {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full bg-gray-900 text-white py-3 rounded-lg font-semibold hover:bg-gray-800 disabled:opacity-60 transition-all duration-200 flex items-center justify-center space-x-2 group"
+                  className="w-full bg-[#A9512A] text-white py-3 rounded-lg font-semibold hover:bg-[#8f4423] disabled:opacity-60 transition-all duration-200 flex items-center justify-center space-x-2 group"
                 >
                   <span>{loading ? "Please wait..." : isLogin ? "Sign In" : "Create Account"}</span>
                   {!loading && <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />}

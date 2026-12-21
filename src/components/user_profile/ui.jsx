@@ -22,7 +22,7 @@ export function Button({ variant = "secondary", size = "sm", className = "", ...
     "inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50";
   const sizes = { xs: "px-2.5 py-1 text-xs", sm: "px-3 py-1.5 text-sm" };
   const variants = {
-    primary: "bg-gray-900 text-white hover:bg-gray-800",
+    primary: "bg-[#A9512A] text-white hover:bg-[#8f4423]",
     secondary: "border border-gray-300 bg-white text-gray-700 hover:bg-gray-50",
     ghost: "text-gray-600 hover:bg-gray-100 hover:text-gray-900",
     danger: "text-gray-600 hover:bg-red-50 hover:text-red-600",
@@ -48,7 +48,7 @@ export function StatusBadge({ status, label }) {
   const text = (label || key).replaceAll("_", " ");
   return (
     <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-gray-200 bg-white px-2 py-0.5 text-xs font-medium capitalize text-gray-700">
-      <span className={`h-1.5 w-1.5 rounded-full ${STATUS_TONE[key] || "bg-gray-900"}`} aria-hidden="true" />
+      <span className={`h-1.5 w-1.5 rounded-full ${STATUS_TONE[key] || "bg-[#A9512A]"}`} aria-hidden="true" />
       {text}
     </span>
   );
@@ -84,5 +84,5 @@ export const formatDate = (value, opts = { day: "numeric", month: "short", year:
 
 export const inputClass = (hasError) =>
   `block w-full rounded-md border px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 disabled:bg-gray-50 disabled:text-gray-500 ${
-    hasError ? "border-red-400 focus:ring-red-100" : "border-gray-300 focus:border-gray-900 focus:ring-gray-900/10"
+    hasError ? "border-red-400 focus:ring-red-100" : "border-gray-300 focus:border-gray-900 focus:ring-[#A9512A]/10"
   }`;

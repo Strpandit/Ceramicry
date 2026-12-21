@@ -168,7 +168,7 @@ export default function AddressFormModal({ initial, addressId, onClose, onSaved 
     "aria-invalid": Boolean(errors[name]),
     "aria-describedby": errors[name] ? `${uid}-${name}-error` : undefined,
     className: `w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 ${
-      errors[name] ? "border-red-500 focus:ring-red-200" : "border-gray-300 focus:ring-gray-900/20"
+      errors[name] ? "border-red-500 focus:ring-red-200" : "border-gray-300 focus:ring-[#A9512A]/20"
     }`,
     ...props,
   });
@@ -347,7 +347,7 @@ export default function AddressFormModal({ initial, addressId, onClose, onSaved 
               <button
                 type="submit"
                 disabled={saving}
-                className="rounded-lg bg-gray-900 px-5 py-2 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+                className="rounded-lg bg-[#A9512A] px-5 py-2 text-sm font-medium text-white hover:bg-[#8f4423] disabled:opacity-50"
               >
                 {saving ? "Saving..." : addressId ? "Update Address" : "Save Address"}
               </button>

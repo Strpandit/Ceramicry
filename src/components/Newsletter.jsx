@@ -65,7 +65,7 @@ const Newsletter = () => {
       </form>
 
       {showModal && (
-        <div className="fixed inset-0 flex items-center justify-center bg-gray-800 bg-opacity-50 z-50">
+        <div className="fixed inset-0 flex items-center justify-center bg-[#A9512A] bg-opacity-50 z-50">
           <div className="bg-white rounded-lg p-6 w-96 shadow-lg text-black">
             <h2 className={`text-2xl font-semibold mb-4 text-center ${isError ? "text-red-600" : "text-green-600"}`}>
               {isError ? "Subscription Failed" : "Subscription Successful!"}

@@ -34,7 +34,7 @@ export default function NewsletterPage() {
       <p className={`mb-6 ${state.ok ? "text-gray-700" : "text-red-600"}`} role="status">
         {state.loading ? "Please wait..." : state.message}
       </p>
-      <Link to="/" className="rounded-lg bg-gray-900 px-6 py-3 font-medium text-white hover:bg-gray-800">
+      <Link to="/" className="rounded-lg bg-[#A9512A] px-6 py-3 font-medium text-white hover:bg-[#8f4423]">
         Continue shopping
       </Link>
     </div>

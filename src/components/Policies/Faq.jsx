@@ -226,11 +226,21 @@ const FAQ = () => {
       <Seo
         title="FAQ"
         description="Answers to common questions about Ceramicry orders, delivery, payments and returns."
+        path="/faq"
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: faqs.map((f) => ({
+            "@type": "Question",
+            name: f.question,
+            acceptedAnswer: { "@type": "Answer", text: f.answer },
+          })),
+        }}
       />
-      <h2 className="text-4xl font-bold text-center mb-12">Frequently Asked Questions</h2>
+      <h1 className="text-4xl font-bold text-center mb-12">Frequently Asked Questions</h1>
       <div className="max-w-4xl mx-auto space-y-4">
         {faqs.map((faq, index) => (
-          <div key={index} className="border border-gray-700 rounded-xl p-4 bg-gray-900 transition hover:bg-gray-850">
+          <div key={index} className="border border-gray-700 rounded-xl p-4 bg-[#A9512A] transition hover:bg-gray-850">
             <button
               className="flex justify-between items-center w-full text-left focus:outline-none"
               onClick={() => toggleFAQ(index)}

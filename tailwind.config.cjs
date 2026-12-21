@@ -7,6 +7,19 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        // Neutrals follow the Ceramicry brand (warm cream and brown) instead of cold grey.
+        gray: {
+          50: "#FAF6F0",
+          100: "#F3EBDD",
+          200: "#E8D9BF",
+          300: "#D9C3A0",
+          400: "#A38B73",
+          500: "#7E6552",
+          600: "#6B4D3B",
+          700: "#5C3D2C",
+          800: "#4E3122",
+          900: "#3A2418",
+        },
         teal: {
           50: "#f0fdfa",
           100: "#ccfbf1",

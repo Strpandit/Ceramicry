@@ -1,5 +1,4 @@
 # Temporary redirects to the existing API host.
 # These are external redirects, not same-domain proxies.
 
-/sitemap.xml https://ceramicry.onrender.com/sitemap.xml 302
 /feeds/* https://ceramicry.onrender.com/feeds/:splat 302

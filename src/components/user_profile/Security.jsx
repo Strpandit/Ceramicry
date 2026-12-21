@@ -134,7 +134,7 @@ const Security = () => {
                 setFieldErrors({});
                 setServerErrors([]);
               }}
-              className="px-4 py-2 bg-gray-900 text-white rounded-md shadow-md hover: font-medium"
+              className="px-4 py-2 bg-[#A9512A] text-white rounded-md shadow-md hover: font-medium"
             >
               {showPasswordFields ? "Cancel" : "Change Password"}
             </button>
@@ -162,7 +162,7 @@ const Security = () => {
                     className={`w-full pl-10 pr-12 py-2 border rounded-lg focus:outline-none focus:ring-2 ${
                       fieldErrors.currentPassword
                         ? "border-red-500 focus:ring-red-200"
-                        : "border-gray-300 focus:ring-gray-500"
+                        : "border-gray-300 focus:ring-[#A9512A]"
                     }`}
                     placeholder="Enter current password"
                     value={currentPassword}
@@ -201,7 +201,7 @@ const Security = () => {
                     className={`w-full pl-10 pr-12 py-2 border rounded-lg focus:outline-none focus:ring-2 ${
                       fieldErrors.newPassword
                         ? "border-red-500 focus:ring-red-200"
-                        : "border-gray-300 focus:ring-gray-500"
+                        : "border-gray-300 focus:ring-[#A9512A]"
                     }`}
                     placeholder="Enter new password"
                     value={newPassword}
@@ -233,7 +233,7 @@ const Security = () => {
                     className={`w-full pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 ${
                       fieldErrors.confirmPassword
                         ? "border-red-500 focus:ring-red-200"
-                        : "border-gray-300 focus:ring-gray-500"
+                        : "border-gray-300 focus:ring-[#A9512A]"
                     }`}
                     placeholder="Confirm new password"
                     value={confirmPassword}
@@ -270,7 +270,7 @@ const Security = () => {
               <button
                 onClick={changePass}
                 disabled={loading}
-                className="w-full px-4 py-3 bg-gray-900 text-white rounded-md font-semibold hover:bg-gray-800 disabled:opacity-50"
+                className="w-full px-4 py-3 bg-[#A9512A] text-white rounded-md font-semibold hover:bg-[#8f4423] disabled:opacity-50"
               >
                 {loading ? "Updating..." : "Update Password"}
               </button>
@@ -288,7 +288,7 @@ const Security = () => {
             </div>
             <button
               onClick={exportMyData}
-              className="px-4 py-2 bg-gray-900 text-white rounded-md hover:bg-gray-800 font-medium text-sm"
+              className="px-4 py-2 bg-[#A9512A] text-white rounded-md hover:bg-[#8f4423] font-medium text-sm"
             >
               Export My Data (JSON)
             </button>
@@ -308,7 +308,7 @@ const Security = () => {
             </div>
             <Link
               to="/support"
-              className="px-4 py-2 bg-gray-900 text-white rounded-md hover:bg-gray-800 font-medium text-sm"
+              className="px-4 py-2 bg-[#A9512A] text-white rounded-md hover:bg-[#8f4423] font-medium text-sm"
             >
               Contact Support
             </Link>
@@ -349,7 +349,7 @@ const Security = () => {
               }}
               placeholder="Current Password"
               className={`w-full p-3 border rounded-lg mb-2 focus:outline-none focus:ring-2 ${
-                deleteError ? "border-red-500 focus:ring-red-200" : "border-gray-300 focus:ring-gray-500"
+                deleteError ? "border-red-500 focus:ring-red-200" : "border-gray-300 focus:ring-[#A9512A]"
               }`}
             />
             {deleteError && <p className="text-red-600 text-xs mb-2">{deleteError}</p>}

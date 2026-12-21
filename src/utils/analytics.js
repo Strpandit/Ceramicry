@@ -32,9 +32,19 @@ function loadTrackers(config) {
   if (initialized) return;
   initialized = true;
 
-  const { ga4_measurement_id, meta_pixel_id } = config;
+  const { ga4_measurement_id, meta_pixel_id, gtm_container_id } = config;
 
-  if (ga4_measurement_id) {
+  // Google Tag Manager: the container decides what runs (Analytics, Ads and so on), and the shop's shopping
+  // events go to its dataLayer. Analytics is then not loaded a second time, so nothing is counted twice.
+  if (gtm_container_id && /^GTM-[A-Z0-9]{4,10}$/.test(gtm_container_id)) {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+    const script = document.createElement("script");
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(gtm_container_id)}`;
+    document.head.appendChild(script);
+    window.__gtmActive = true;
+  } else if (ga4_measurement_id) {
     const script = document.createElement("script");
     script.async = true;
     script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ga4_measurement_id)}`;
@@ -74,7 +84,10 @@ export function trackCommerceEvent(eventName, payload = {}, eventId = null) {
   try {
     if (typeof window === "undefined" || getConsent() !== "accepted") return;
     const eventPayload = eventId ? { ...payload, event_id: eventId } : payload;
-    if (typeof window.gtag === "function") {
+    if (window.__gtmActive) {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ event: eventName, ecommerce: eventPayload, ...eventPayload });
+    } else if (typeof window.gtag === "function") {
       window.gtag("event", eventName, eventPayload);
     }
     if (typeof window.fbq === "function") {
@@ -91,6 +104,27 @@ export function trackCommerceEvent(eventName, payload = {}, eventId = null) {
         window.fbq("track", fbName, payload, eventId ? { eventID: eventId } : undefined);
       }
     }
+  } catch {
+    /* non-critical: ignore */
+  }
+}
+
+let firstPageView = true;
+
+// A single-page shop never reloads, so each new screen is reported by hand (the first one is reported by the trackers themselves).
+export function trackPageView(path) {
+  try {
+    if (typeof window === "undefined" || getConsent() !== "accepted") return;
+    if (firstPageView) {
+      firstPageView = false;
+      return;
+    }
+    if (window.__gtmActive) {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ event: "page_view", page_path: path });
+    }
+    // Google Analytics (gtag) already reports route changes itself, so it is not sent again here.
+    if (typeof window.fbq === "function") window.fbq("track", "PageView");
   } catch {
     /* non-critical: ignore */
   }

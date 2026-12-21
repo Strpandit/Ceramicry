@@ -28,7 +28,7 @@ export default function FreeShippingBar({ subtotal = 0, threshold = 0 }) {
         aria-valuenow={pct}
       >
         <div
-          className={`h-2 rounded-full transition-all ${remaining > 0 ? "bg-gray-900" : "bg-green-600"}`}
+          className={`h-2 rounded-full transition-all ${remaining > 0 ? "bg-[#A9512A]" : "bg-green-600"}`}
           style={{ width: `${pct}%` }}
         />
       </div>

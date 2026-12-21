@@ -98,7 +98,7 @@ const Cart = () => {
           <p className="mb-8 text-lg text-gray-600">Add some beautiful crockery to get started!</p>
           <Link
             to="/product"
-            className="inline-block rounded-lg bg-gray-900 px-8 py-3 font-semibold text-white transition-colors hover:bg-gray-800"
+            className="inline-block rounded-lg bg-[#A9512A] px-8 py-3 font-semibold text-white transition-colors hover:bg-[#8f4423]"
           >
             Continue Shopping
           </Link>
@@ -287,7 +287,7 @@ const Cart = () => {
                           className={`rounded-lg border px-4 py-2 text-sm font-semibold transition-colors ${
                             applied
                               ? "cursor-default border-green-600 bg-green-600 text-white"
-                              : "border-gray-900 text-gray-900 hover:bg-gray-900 hover:text-white"
+                              : "border-gray-900 text-gray-900 hover:bg-[#A9512A] hover:text-white"
                           }`}
                         >
                           {applied ? "Applied" : "Apply"}
@@ -352,12 +352,12 @@ const Cart = () => {
                         value={couponCode}
                         onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
                         placeholder="Enter coupon code"
-                        className="flex-1 rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-gray-500"
+                        className="flex-1 rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#A9512A]"
                       />
                       <button
                         type="submit"
                         disabled={couponBusy}
-                        className="rounded-lg bg-gray-900 px-5 py-2 font-semibold text-white hover:bg-gray-800 disabled:opacity-60"
+                        className="rounded-lg bg-[#A9512A] px-5 py-2 font-semibold text-white hover:bg-[#8f4423] disabled:opacity-60"
                       >
                         Apply
                       </button>
@@ -415,7 +415,7 @@ const Cart = () => {
                 type="button"
                 onClick={() => navigate("/checkout")}
                 disabled={unavailable}
-                className="mb-2 flex w-full items-center justify-center space-x-2 rounded-lg bg-gray-900 py-4 font-semibold text-white transition-colors hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+                className="mb-2 flex w-full items-center justify-center space-x-2 rounded-lg bg-[#A9512A] py-4 font-semibold text-white transition-colors hover:bg-[#8f4423] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <span>Proceed to Checkout</span>
                 <ArrowRight className="h-5 w-5" aria-hidden="true" />

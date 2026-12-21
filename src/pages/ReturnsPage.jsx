@@ -37,7 +37,7 @@ const ReturnsPage = () => {
       <Seo title="My returns" noindex />
       <div className="max-w-5xl mx-auto">
         <div className="flex items-center gap-3 mb-6">
-          <div className="w-11 h-11 bg-gray-900 text-white rounded-xl flex items-center justify-center">
+          <div className="w-11 h-11 bg-[#A9512A] text-white rounded-xl flex items-center justify-center">
             <RefreshCw className="w-5 h-5" />
           </div>
           <div>
@@ -51,7 +51,7 @@ const ReturnsPage = () => {
         ) : returns.length === 0 ? (
           <div className="bg-white rounded-2xl border p-12 text-center">
             <p className="text-gray-600 mb-4">You have no return requests.</p>
-            <Link to="/user-profile" className="px-5 py-2.5 bg-gray-900 text-white rounded-lg text-sm font-medium">
+            <Link to="/user-profile" className="px-5 py-2.5 bg-[#A9512A] text-white rounded-lg text-sm font-medium">
               View My Orders
             </Link>
           </div>
@@ -63,7 +63,7 @@ const ReturnsPage = () => {
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="font-mono font-bold text-gray-900">{r.return_number}</span>
-                      <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gray-900 text-white capitalize">
+                      <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#A9512A] text-white capitalize">
                         {r.status.replaceAll("_", " ")}
                       </span>
                       <span className="px-2.5 py-0.5 rounded-full text-xs bg-amber-100 text-amber-800 capitalize">
@@ -72,7 +72,7 @@ const ReturnsPage = () => {
                     </div>
                     <p className="text-sm text-gray-600 mt-1">
                       Order:{" "}
-                      <Link to={`/orders/${r.order_number}`} className="text-blue-600 underline font-medium">
+                      <Link to={`/orders/${r.order_number}`} className="text-[#A9512A] underline font-medium">
                         #{r.order_number}
                       </Link>{" "}
                       • Reason: {r.reason}
@@ -106,7 +106,7 @@ const ReturnsPage = () => {
                     </span>
                     <button
                       onClick={() => downloadCreditNote(r.return_number)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-900 text-white rounded-lg text-xs font-semibold"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#A9512A] text-white rounded-lg text-xs font-semibold"
                     >
                       <Download className="w-3.5 h-3.5" />
                       <span>Download Credit Note PDF</span>

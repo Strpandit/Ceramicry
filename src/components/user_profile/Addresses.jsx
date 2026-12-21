@@ -74,7 +74,7 @@ const Addresses = ({ profileData, fetchProfile }) => {
                     {address.address_type}
                   </span>
                   {address.is_default && (
-                    <span className="ml-auto rounded bg-gray-900 px-1.5 py-0.5 text-[11px] font-medium text-white">
+                    <span className="ml-auto rounded bg-[#A9512A] px-1.5 py-0.5 text-[11px] font-medium text-white">
                       Default
                     </span>
                   )}

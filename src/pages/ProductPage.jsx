@@ -259,7 +259,7 @@ const ProductsPage = () => {
                 aria-pressed={viewMode === "grid"}
                 aria-label="Grid view"
                 onClick={() => setViewMode("grid")}
-                className={`rounded-lg p-2 transition-colors ${viewMode === "grid" ? "bg-gray-900 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}
+                className={`rounded-lg p-2 transition-colors ${viewMode === "grid" ? "bg-[#A9512A] text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}
               >
                 <Grid className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -268,7 +268,7 @@ const ProductsPage = () => {
                 aria-pressed={viewMode === "list"}
                 aria-label="List view"
                 onClick={() => setViewMode("list")}
-                className={`rounded-lg p-2 transition-colors ${viewMode === "list" ? "bg-gray-900 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}
+                className={`rounded-lg p-2 transition-colors ${viewMode === "list" ? "bg-[#A9512A] text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}
               >
                 <List className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -281,7 +281,7 @@ const ProductsPage = () => {
               aria-expanded={showFilters}
               aria-controls="product-filters"
               onClick={() => setShowFilters(!showFilters)}
-              className="flex items-center space-x-2 rounded-lg bg-gray-900 px-4 py-2 text-sm text-white hover:bg-gray-800"
+              className="flex items-center space-x-2 rounded-lg bg-[#A9512A] px-4 py-2 text-sm text-white hover:bg-[#8f4423]"
             >
               <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
               <span>Filters</span>
@@ -300,7 +300,7 @@ const ProductsPage = () => {
                     e.target.value === "featured" || e.target.value === "relevance" ? "" : e.target.value
                   )
                 }
-                className="appearance-none rounded-lg border border-gray-300 bg-white py-2 pl-4 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-gray-500"
+                className="appearance-none rounded-lg border border-gray-300 bg-white py-2 pl-4 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-[#A9512A]"
               >
                 {query && <option value="relevance">Relevance</option>}
                 {SORT_OPTIONS.map((o) => (
@@ -323,7 +323,7 @@ const ProductsPage = () => {
                 id="category-select"
                 value={categorySlug}
                 onChange={(e) => navigate(`${categoryPath(e.target.value)}${location.search}`)}
-                className="appearance-none rounded-lg border border-gray-300 bg-white py-2 pl-4 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-gray-500"
+                className="appearance-none rounded-lg border border-gray-300 bg-white py-2 pl-4 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-[#A9512A]"
               >
                 <option value="">All Categories</option>
                 {categories.map((c) => (
@@ -398,7 +398,7 @@ const ProductsPage = () => {
                           to={`${categoryPath(category.slug, sc.slug)}${location.search}`}
                           aria-current={subcategorySlug === sc.slug ? "page" : undefined}
                           className={`block w-full rounded-lg px-3 py-2 text-left text-sm transition-colors ${
-                            subcategorySlug === sc.slug ? "bg-gray-900 text-white" : "text-gray-700 hover:bg-gray-100"
+                            subcategorySlug === sc.slug ? "bg-[#A9512A] text-white" : "text-gray-700 hover:bg-gray-100"
                           }`}
                         >
                           {sc.name}
@@ -512,7 +512,7 @@ const ProductsPage = () => {
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="rounded-lg bg-gray-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-gray-800"
+                  className="rounded-lg bg-[#A9512A] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#8f4423]"
                 >
                   Reset Filters
                 </button>

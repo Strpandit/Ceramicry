@@ -96,7 +96,7 @@ export default function ForgotPassword() {
     <>
       <Seo title="Forgot password" noindex />
       <div className="max-w-md mx-auto px-6 py-16">
-        <h2 className="text-2xl font-bold mb-2">Forgot Password</h2>
+        <h1 className="text-2xl font-bold mb-2">Forgot Password</h1>
         <p className="text-sm text-gray-600 mb-6">
           Enter your registered email address and we&apos;ll send you a 6-digit OTP.
         </p>
@@ -106,7 +106,7 @@ export default function ForgotPassword() {
             type="email"
             placeholder="Enter your email"
             className={`w-full p-3 border rounded-lg focus:outline-none focus:ring-2 ${
-              emailError ? "border-red-500 focus:ring-red-200" : "border-gray-300 focus:ring-gray-500"
+              emailError ? "border-red-500 focus:ring-red-200" : "border-gray-300 focus:ring-[#A9512A]"
             }`}
             value={email}
             onChange={(e) => {
@@ -124,7 +124,7 @@ export default function ForgotPassword() {
           className={`w-full p-3 rounded-lg font-medium text-white transition-colors ${
             sendingOtp || (timer > 0 && attempts >= 5)
               ? "bg-gray-400 cursor-not-allowed"
-              : "bg-gray-900 hover:bg-gray-800"
+              : "bg-[#A9512A] hover:bg-[#8f4423]"
           }`}
         >
           {sendingOtp
@@ -140,7 +140,7 @@ export default function ForgotPassword() {
       {showOtpPopup && (
         <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center px-4 z-50">
           <div className="bg-white rounded-xl shadow-xl p-8 w-full max-w-md text-center">
-            <h2 className="text-2xl font-semibold mb-2">Enter OTP</h2>
+            <h1 className="text-2xl font-semibold mb-2">Enter OTP</h1>
             <p className="text-gray-500 mb-6">
               OTP sent to <strong>{email}</strong>
             </p>
@@ -156,7 +156,7 @@ export default function ForgotPassword() {
                   value={digit}
                   onChange={(e) => handleOtpChange(e.target.value, index)}
                   onKeyDown={(e) => handleKeyDown(e, index)}
-                  className="w-12 h-12 border rounded-lg text-center text-xl font-bold focus:outline-none focus:ring-2 focus:ring-gray-700"
+                  className="w-12 h-12 border rounded-lg text-center text-xl font-bold focus:outline-none focus:ring-2 focus:ring-[#A9512A]"
                 />
               ))}
             </div>
@@ -165,7 +165,7 @@ export default function ForgotPassword() {
             <button
               onClick={verifyOtp}
               disabled={verifyingOtp}
-              className="w-full py-3 bg-gray-900 text-white rounded-lg font-medium hover:bg-gray-800 disabled:opacity-60 mb-3"
+              className="w-full py-3 bg-[#A9512A] text-white rounded-lg font-medium hover:bg-[#8f4423] disabled:opacity-60 mb-3"
             >
               {verifyingOtp ? "Verifying..." : "Verify OTP"}
             </button>

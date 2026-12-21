@@ -25,7 +25,7 @@ const LegalPage = () => {
     return (
       <div className="min-h-[50vh] flex flex-col items-center justify-center p-4">
         <p className="text-gray-600 mb-4">Policy document not found.</p>
-        <Link to="/" className="px-4 py-2 bg-gray-900 text-white rounded-lg text-sm">
+        <Link to="/" className="px-4 py-2 bg-[#A9512A] text-white rounded-lg text-sm">
           Home
         </Link>
       </div>

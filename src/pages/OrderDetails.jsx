@@ -9,6 +9,24 @@ import { useCart } from "../context/CartContext";
 import { subscribeOrderTracking } from "../utils/orderCable";
 import { extractApiError } from "../utils/validation";
 
+const RETURN_STATUS_TEXT = {
+  requested: "Return requested, awaiting approval",
+  approved: "Approved, pickup being arranged",
+  pickup_scheduled: "Pickup scheduled",
+  received: "Received at our warehouse",
+  inspected: "Item checked, refund being processed",
+  refunded: "Refunded",
+  rejected: "Return declined",
+  closed: "Closed",
+};
+
+const REFUND_STATUS_TEXT = {
+  pending: "Being confirmed with the payment gateway",
+  initiated: "Refund initiated, it can take 5 to 7 working days",
+  completed: "Refunded to your original payment method",
+  failed: "Refund failed, our team will retry",
+};
+
 const OrderDetails = () => {
   const navigate = useNavigate();
   const { slug } = useParams();
@@ -87,7 +105,7 @@ const OrderDetails = () => {
       case "delivered":
         return "bg-green-100 text-green-700";
       case "out_for_delivery":
-        return "bg-blue-100 text-blue-700";
+        return "bg-[#F3EBDD] text-[#A9512A]";
       case "shipped":
       case "in_transit":
         return "bg-purple-100 text-purple-700";
@@ -253,7 +271,7 @@ const OrderDetails = () => {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center px-4 text-center">
         <p className="text-gray-600 mb-4">Order not found</p>
-        <Link to="/user-profile" className="px-5 py-2.5 bg-gray-900 text-white rounded-lg text-sm font-medium">
+        <Link to="/user-profile" className="px-5 py-2.5 bg-[#A9512A] text-white rounded-lg text-sm font-medium">
           Back to My Orders
         </Link>
       </div>
@@ -299,7 +317,7 @@ const OrderDetails = () => {
               <button
                 type="button"
                 onClick={handleDownloadInvoice}
-                className="flex items-center space-x-2 px-4 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800 text-sm font-medium"
+                className="flex items-center space-x-2 px-4 py-2 bg-[#A9512A] text-white rounded-lg hover:bg-[#8f4423] text-sm font-medium"
               >
                 <Download className="w-4 h-4" aria-hidden="true" />
                 <span>Tax Invoice PDF</span>
@@ -313,6 +331,15 @@ const OrderDetails = () => {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 py-8">
+        {order.delivery_otp && (
+          <div role="status" className="mb-6 rounded-lg border border-amber-300 bg-amber-50 p-4">
+            <p className="text-sm text-amber-900">
+              Your order is out for delivery. Share this code with the delivery partner only when you receive the
+              parcel.
+            </p>
+            <p className="mt-2 text-2xl font-bold tracking-widest text-amber-900">{order.delivery_otp}</p>
+          </div>
+        )}
         <div className="grid lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-6">
             <div className="bg-white rounded-lg shadow-sm p-6 space-y-4">
@@ -323,7 +350,7 @@ const OrderDetails = () => {
                 </div>
                 <Link
                   to={`/orders/${order.order_number}/track`}
-                  className="px-4 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800 font-medium text-sm"
+                  className="px-4 py-2 bg-[#A9512A] text-white rounded-lg hover:bg-[#8f4423] font-medium text-sm"
                 >
                   Track Order Live
                 </Link>
@@ -346,7 +373,7 @@ const OrderDetails = () => {
                       href={order.shiprocket.tracking_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-blue-600 hover:underline font-medium"
+                      className="text-[#A9512A] hover:underline font-medium"
                     >
                       Open Shiprocket Tracking
                     </a>
@@ -439,23 +466,31 @@ const OrderDetails = () => {
               <div className="bg-white rounded-lg shadow-sm p-6 space-y-4">
                 <h2 className="text-lg font-bold text-gray-900">Returns &amp; Refunds</h2>
                 {order.return_requests?.map((rr) => (
-                  <div key={rr.id} className="p-3 bg-gray-50 rounded-lg text-sm flex justify-between">
+                  <div key={rr.id} className="p-3 bg-gray-50 rounded-lg text-sm flex flex-wrap justify-between gap-2">
                     <div>
                       <span className="font-mono font-semibold">{rr.return_number}</span> — {rr.reason}
                     </div>
-                    <span className="capitalize font-semibold">{rr.status.replaceAll("_", " ")}</span>
+                    <span className="font-semibold">
+                      {RETURN_STATUS_TEXT[rr.status] || rr.status.replaceAll("_", " ")}
+                    </span>
+                    {rr.pickup_awb && (
+                      <p className="mt-1 text-xs text-gray-600 basis-full">
+                        Pickup by {rr.pickup_courier || "our courier partner"} · AWB{" "}
+                        <span className="font-mono font-semibold text-gray-900">{rr.pickup_awb}</span>
+                      </p>
+                    )}
                   </div>
                 ))}
                 {order.refunds?.map((rf) => (
                   <div
                     key={rf.id}
-                    className="p-3 bg-green-50 border border-green-200 rounded-lg text-sm flex justify-between"
+                    className="p-3 bg-green-50 border border-green-200 rounded-lg text-sm flex flex-wrap justify-between gap-2"
                   >
                     <div>
                       <span className="font-mono font-semibold">{rf.refund_number}</span> — {rf.reason}
                     </div>
                     <span className="font-bold text-green-800">
-                      {formatPrice(rf.amount)} ({rf.status})
+                      {formatPrice(rf.amount)} · {REFUND_STATUS_TEXT[rf.status] || rf.status}
                     </span>
                   </div>
                 ))}
@@ -561,7 +596,7 @@ const OrderDetails = () => {
                   <button
                     onClick={handleRetryPayment}
                     disabled={retryingPayment}
-                    className="mt-4 w-full px-4 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm disabled:opacity-60"
+                    className="mt-4 w-full px-4 py-2.5 bg-[#A9512A] text-white rounded-lg hover:bg-[#8f4423] font-medium text-sm disabled:opacity-60"
                   >
                     {retryingPayment ? "Opening Cashfree..." : "Complete Online Payment"}
                   </button>
@@ -609,7 +644,7 @@ const OrderDetails = () => {
                     <Mail className="w-4 h-4" />
                     <span>{supportEmail}</span>
                   </div>
-                  <Link to="/support" className="inline-block mt-2 text-blue-600 underline font-medium">
+                  <Link to="/support" className="inline-block mt-2 text-[#A9512A] underline font-medium">
                     Open Support Ticket
                   </Link>
                 </div>
@@ -726,7 +761,7 @@ const OrderDetails = () => {
                 <button
                   type="submit"
                   disabled={submittingReturn}
-                  className="px-5 py-2 bg-gray-900 text-white rounded-lg text-sm font-semibold disabled:opacity-50"
+                  className="px-5 py-2 bg-[#A9512A] text-white rounded-lg text-sm font-semibold disabled:opacity-50"
                 >
                   {submittingReturn ? "Submitting..." : "Submit Return Request"}
                 </button>

@@ -47,7 +47,7 @@ export default function ConsentBanner() {
           <button
             type="button"
             onClick={() => choose("accepted")}
-            className="rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900"
+            className="rounded-lg bg-[#A9512A] px-4 py-2 text-sm font-medium text-white hover:bg-[#8f4423] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900"
           >
             Accept all
           </button>

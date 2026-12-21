@@ -73,7 +73,7 @@ export default function EmailVerificationCard({ email, onVerified }) {
         <button
           type="submit"
           disabled={busy}
-          className="rounded-lg bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-800 disabled:opacity-60"
+          className="rounded-lg bg-[#A9512A] px-4 py-2 text-sm font-semibold text-white hover:bg-[#8f4423] disabled:opacity-60"
         >
           Verify
         </button>

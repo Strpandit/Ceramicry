@@ -1,0 +1,15 @@
+# Ceramicry
+
+> Ceramicry is an Indian online shop for ceramic tableware and kitchenware: dinner sets, plates, bowls, cups and mugs, serveware and more. It ships across India, takes online payment and cash on delivery, and gives a GST invoice with every order.
+
+## Shop
+- [Home](https://ceramicry.pages.dev/): featured and new products
+- [All products](https://ceramicry.pages.dev/product): full catalogue with search, filters and sorting
+- [About](https://ceramicry.pages.dev/about): who we are
+- [Contact](https://ceramicry.pages.dev/contact): questions, bulk and wholesale enquiries
+
+## Good to know
+- Every product page lists price, material, number of pieces, variants and stock.
+- Prices are in Indian rupees (INR) and include the taxes shown at checkout.
+- Orders can be tracked online, and returns are handled from the customer account.
+- Product data for search engines: https://ceramicry.pages.dev/sitemap.xml

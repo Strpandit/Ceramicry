@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
+import { trackPageView } from "../utils/analytics";
 
 export default function ScrollToTop() {
   const { pathname } = useLocation();
@@ -10,6 +11,7 @@ export default function ScrollToTop() {
       left: 0,
       behavior: "instant",
     });
+    trackPageView(pathname);
   }, [pathname]);
 
   return null;

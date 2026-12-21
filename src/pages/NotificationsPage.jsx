@@ -113,7 +113,7 @@ const NotificationsPage = () => {
       <div className="max-w-4xl mx-auto">
         <div className="flex items-center justify-between flex-wrap gap-3 mb-6">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 bg-gray-900 text-white rounded-xl flex items-center justify-center">
+            <div className="w-11 h-11 bg-[#A9512A] text-white rounded-xl flex items-center justify-center">
               <Bell className="w-5 h-5" />
             </div>
             <div>
@@ -125,13 +125,13 @@ const NotificationsPage = () => {
           <div className="flex items-center gap-2">
             <button
               onClick={() => setTab("list")}
-              className={`px-4 py-2 rounded-lg text-sm font-semibold ${tab === "list" ? "bg-gray-900 text-white" : "bg-white border text-gray-700"}`}
+              className={`px-4 py-2 rounded-lg text-sm font-semibold ${tab === "list" ? "bg-[#A9512A] text-white" : "bg-white border text-gray-700"}`}
             >
               Notifications
             </button>
             <button
               onClick={() => setTab("preferences")}
-              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold ${tab === "preferences" ? "bg-gray-900 text-white" : "bg-white border text-gray-700"}`}
+              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold ${tab === "preferences" ? "bg-[#A9512A] text-white" : "bg-white border text-gray-700"}`}
             >
               <Settings className="w-4 h-4" />
               <span>Preferences</span>
@@ -146,7 +146,7 @@ const NotificationsPage = () => {
               {unreadCount > 0 && (
                 <button
                   onClick={handleMarkAllRead}
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-800"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#A9512A] hover:text-[#8f4423]"
                 >
                   <CheckCheck className="w-4 h-4" />
                   <span>Mark all as read</span>
@@ -163,7 +163,7 @@ const NotificationsPage = () => {
                 {notifications.map((n) => (
                   <div
                     key={n.id}
-                    className={`p-5 flex items-start justify-between gap-4 hover:bg-gray-50 transition-colors ${!n.read ? "bg-blue-50/40" : ""}`}
+                    className={`p-5 flex items-start justify-between gap-4 hover:bg-gray-50 transition-colors ${!n.read ? "bg-[#FAF6F0]/40" : ""}`}
                   >
                     <button
                       type="button"
@@ -171,7 +171,7 @@ const NotificationsPage = () => {
                       className="flex-1 cursor-pointer text-left rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-900"
                     >
                       <span className="flex items-center gap-2 mb-1">
-                        {!n.read && <span className="w-2 h-2 rounded-full bg-blue-600" />}
+                        {!n.read && <span className="w-2 h-2 rounded-full bg-[#A9512A]" />}
                         <span className="font-semibold text-gray-900 text-sm">{n.title}</span>
                       </span>
                       <span className="block text-sm text-gray-600">{n.message}</span>

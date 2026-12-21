@@ -185,7 +185,7 @@ function ReviewForm({ productSlug, onClose, onCreated }) {
           <button
             type="submit"
             disabled={saving}
-            className="w-full rounded-lg bg-gray-900 py-3 font-semibold text-white transition-colors hover:bg-gray-800 disabled:opacity-60"
+            className="w-full rounded-lg bg-[#A9512A] py-3 font-semibold text-white transition-colors hover:bg-[#8f4423] disabled:opacity-60"
           >
             {saving ? "Posting..." : "Submit Review"}
           </button>

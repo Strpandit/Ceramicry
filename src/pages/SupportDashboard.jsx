@@ -19,7 +19,7 @@ const CATEGORIES = [
 ];
 
 const STATUS_BADGE = {
-  open: "bg-blue-100 text-blue-700",
+  open: "bg-[#F3EBDD] text-[#A9512A]",
   in_progress: "bg-amber-100 text-amber-800",
   waiting_for_customer: "bg-purple-100 text-purple-700",
   waiting_for_support: "bg-yellow-100 text-yellow-800",
@@ -103,7 +103,7 @@ const SupportDashboard = () => {
       <div className="max-w-5xl mx-auto">
         <div className="flex items-center justify-between flex-wrap gap-4 mb-8">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-gray-900 text-white flex items-center justify-center">
+            <div className="w-12 h-12 rounded-xl bg-[#A9512A] text-white flex items-center justify-center">
               <LifeBuoy className="w-6 h-6" />
             </div>
             <div>
@@ -115,7 +115,7 @@ const SupportDashboard = () => {
           </div>
           <button
             onClick={() => setShowCreate(true)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-gray-900 text-white rounded-xl font-semibold hover:bg-gray-800"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#A9512A] text-white rounded-xl font-semibold hover:bg-[#8f4423]"
           >
             <Plus className="w-4 h-4" />
             <span>Create Support Ticket</span>
@@ -133,7 +133,7 @@ const SupportDashboard = () => {
             </p>
             <button
               onClick={() => setShowCreate(true)}
-              className="px-6 py-2.5 bg-gray-900 text-white rounded-xl text-sm font-semibold hover:bg-gray-800"
+              className="px-6 py-2.5 bg-[#A9512A] text-white rounded-xl text-sm font-semibold hover:bg-[#8f4423]"
             >
               Create Your First Ticket
             </button>
@@ -159,7 +159,7 @@ const SupportDashboard = () => {
                         {t.category.replaceAll("_", " ")}
                       </span>
                       {t.order_number && (
-                        <span className="text-xs text-blue-700 font-medium">Order #{t.order_number}</span>
+                        <span className="text-xs text-[#A9512A] font-medium">Order #{t.order_number}</span>
                       )}
                     </div>
                     <h3 className="text-lg font-semibold text-gray-900">{t.subject}</h3>
@@ -299,7 +299,7 @@ const SupportDashboard = () => {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2 bg-gray-900 text-white rounded-lg text-sm font-semibold hover:bg-gray-800 disabled:opacity-50"
+                  className="px-5 py-2 bg-[#A9512A] text-white rounded-lg text-sm font-semibold hover:bg-[#8f4423] disabled:opacity-50"
                 >
                   {submitting ? "Submitting..." : "Submit Ticket"}
                 </button>

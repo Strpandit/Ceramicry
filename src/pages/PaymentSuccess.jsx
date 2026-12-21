@@ -69,7 +69,7 @@ export default function PaymentSuccess() {
 
   const { status, message, order } = state;
   const view = {
-    verifying: { icon: Clock, tone: "text-blue-600 bg-blue-100", title: "Confirming your payment..." },
+    verifying: { icon: Clock, tone: "text-[#A9512A] bg-[#F3EBDD]", title: "Confirming your payment..." },
     paid: { icon: CheckCircle, tone: "text-green-600 bg-green-100", title: "Payment successful" },
     pending: { icon: Clock, tone: "text-amber-600 bg-amber-100", title: "Payment is being processed" },
     refund: { icon: XCircle, tone: "text-amber-600 bg-amber-100", title: "Order could not be completed" },
@@ -109,7 +109,7 @@ export default function PaymentSuccess() {
         {status === "paid" || status === "pending" || status === "refund" ? (
           <Link
             to={`/orders/${order?.order_number}`}
-            className="block w-full rounded-lg bg-gray-900 py-3 font-medium text-white hover:bg-gray-800"
+            className="block w-full rounded-lg bg-[#A9512A] py-3 font-medium text-white hover:bg-[#8f4423]"
           >
             View order details
           </Link>
@@ -118,7 +118,7 @@ export default function PaymentSuccess() {
             {order?.order_number && (
               <Link
                 to={`/orders/${order.order_number}`}
-                className="block w-full rounded-lg bg-gray-900 py-3 font-medium text-white hover:bg-gray-800"
+                className="block w-full rounded-lg bg-[#A9512A] py-3 font-medium text-white hover:bg-[#8f4423]"
               >
                 Retry payment
               </Link>

@@ -150,7 +150,7 @@ const UserProfile = () => {
         <button
           type="button"
           onClick={fetchProfile}
-          className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
+          className="rounded-md bg-[#A9512A] px-4 py-2 text-sm font-medium text-white hover:bg-[#8f4423]"
         >
           Retry
         </button>
@@ -187,7 +187,7 @@ const UserProfile = () => {
             <div className="sticky top-24 rounded-lg border border-gray-200 bg-white">
               <div className="flex items-center gap-3 border-b border-gray-100 p-4">
                 <span
-                  className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-gray-900 text-sm font-semibold text-white"
+                  className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-[#A9512A] text-sm font-semibold text-white"
                   aria-hidden="true"
                 >
                   {initials(profileData.fullName)}

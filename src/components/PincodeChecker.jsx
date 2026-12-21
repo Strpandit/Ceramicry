@@ -50,12 +50,12 @@ const PincodeChecker = ({ productSlug = null, cod = true, weight = 0.5, initialP
           value={pincode}
           onChange={(e) => setPincode(e.target.value.replace(/\D/g, ""))}
           placeholder="Enter 6-digit pincode (e.g. 110001)"
-          className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-gray-500"
+          className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#A9512A]"
         />
         <button
           type="submit"
           disabled={checking}
-          className="px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 disabled:opacity-50"
+          className="px-4 py-2 bg-[#A9512A] text-white text-sm font-medium rounded-lg hover:bg-[#8f4423] disabled:opacity-50"
         >
           {checking ? "Checking..." : "Check"}
         </button>

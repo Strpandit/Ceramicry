@@ -183,7 +183,7 @@ const Orders = () => {
             aria-selected={filter === f.id}
             onClick={() => changeFilter(f.id)}
             className={`whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-900 ${
-              filter === f.id ? "bg-gray-900 text-white" : "text-gray-600 hover:bg-gray-100"
+              filter === f.id ? "bg-[#A9512A] text-white" : "text-gray-600 hover:bg-gray-100"
             }`}
           >
             {f.label}

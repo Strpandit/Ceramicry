@@ -64,7 +64,7 @@ const SupportTicketDetails = () => {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center p-4">
         <p className="text-gray-600 mb-4">Support ticket not found</p>
-        <Link to="/support" className="px-5 py-2 bg-gray-900 text-white rounded-lg text-sm">
+        <Link to="/support" className="px-5 py-2 bg-[#A9512A] text-white rounded-lg text-sm">
           Back to Support
         </Link>
       </div>
@@ -86,7 +86,7 @@ const SupportTicketDetails = () => {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <span className="px-3 py-1 rounded-full text-xs font-semibold bg-gray-900 text-white capitalize">
+            <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#A9512A] text-white capitalize">
               {ticket.status.replaceAll("_", " ")}
             </span>
             {ticket.can_reopen && (
@@ -112,7 +112,7 @@ const SupportTicketDetails = () => {
             {ticket.order_number && (
               <span>
                 Order:{" "}
-                <Link to={`/orders/${ticket.order_number}`} className="text-blue-600 underline font-semibold">
+                <Link to={`/orders/${ticket.order_number}`} className="text-[#A9512A] underline font-semibold">
                   #{ticket.order_number}
                 </Link>
               </span>
@@ -149,7 +149,7 @@ const SupportTicketDetails = () => {
                   key={m.id}
                   className={`p-4 rounded-xl border ${
                     m.sender_type === "support"
-                      ? "bg-blue-50 border-blue-200 ml-0 mr-8"
+                      ? "bg-[#FAF6F0] border-[#E3C79B] ml-0 mr-8"
                       : "bg-gray-50 border-gray-200 ml-8 mr-0"
                   }`}
                 >
@@ -170,12 +170,12 @@ const SupportTicketDetails = () => {
                 value={replyBody}
                 onChange={(e) => setReplyBody(e.target.value)}
                 placeholder="Write a reply..."
-                className="flex-1 border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gray-500"
+                className="flex-1 border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#A9512A]"
               />
               <button
                 type="submit"
                 disabled={sending}
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-gray-900 text-white rounded-lg text-sm font-semibold hover:bg-gray-800 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#A9512A] text-white rounded-lg text-sm font-semibold hover:bg-[#8f4423] disabled:opacity-50"
               >
                 <Send className="w-4 h-4" />
                 <span>{sending ? "Sending..." : "Send"}</span>

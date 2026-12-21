@@ -20,7 +20,7 @@ const newIdempotencyKey = () => (crypto.randomUUID ? crypto.randomUUID() : `${Da
 const Step = ({ active, done, icon: Icon, label, number }) => (
   <li className="flex items-center gap-2" aria-current={active ? "step" : undefined}>
     <span
-      className={`flex h-9 w-9 items-center justify-center rounded-full ${active || done ? "bg-gray-900 text-white" : "bg-gray-200 text-gray-600"}`}
+      className={`flex h-9 w-9 items-center justify-center rounded-full ${active || done ? "bg-[#A9512A] text-white" : "bg-gray-200 text-gray-600"}`}
     >
       {done ? <Check className="h-4 w-4" aria-hidden="true" /> : <Icon className="h-4 w-4" aria-hidden="true" />}
     </span>
@@ -194,7 +194,7 @@ const Checkout = () => {
         <button
           type="button"
           onClick={() => navigate("/product")}
-          className="rounded-lg bg-gray-900 px-6 py-3 font-medium text-white hover:bg-gray-800"
+          className="rounded-lg bg-[#A9512A] px-6 py-3 font-medium text-white hover:bg-[#8f4423]"
         >
           Continue shopping
         </button>
@@ -215,9 +215,9 @@ const Checkout = () => {
         <PaymentPendingBanner />
         <ol className="mb-8 flex items-center justify-between gap-2" aria-label="Checkout progress">
           <Step number={1} active={step === 1} done={step > 1} icon={MapPin} label="Address" />
-          <li aria-hidden="true" className={`mx-2 h-0.5 flex-1 ${step >= 2 ? "bg-gray-900" : "bg-gray-200"}`} />
+          <li aria-hidden="true" className={`mx-2 h-0.5 flex-1 ${step >= 2 ? "bg-[#A9512A]" : "bg-gray-200"}`} />
           <Step number={2} active={step === 2} done={step > 2} icon={CreditCard} label="Payment" />
-          <li aria-hidden="true" className={`mx-2 h-0.5 flex-1 ${step >= 3 ? "bg-gray-900" : "bg-gray-200"}`} />
+          <li aria-hidden="true" className={`mx-2 h-0.5 flex-1 ${step >= 3 ? "bg-[#A9512A]" : "bg-gray-200"}`} />
           <Step number={3} active={step === 3} done={false} icon={ClipboardCheck} label="Review" />
         </ol>
 
@@ -352,7 +352,7 @@ const Checkout = () => {
                     type="button"
                     disabled={!review || !emailVerified}
                     onClick={goToPayment}
-                    className="flex items-center gap-2 rounded-lg bg-gray-900 px-6 py-2 text-white disabled:opacity-50"
+                    className="flex items-center gap-2 rounded-lg bg-[#A9512A] px-6 py-2 text-white disabled:opacity-50"
                   >
                     Continue <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -426,7 +426,7 @@ const Checkout = () => {
                     type="button"
                     disabled={!review || loadingReview}
                     onClick={goToReview}
-                    className="rounded-lg bg-gray-900 px-6 py-2 text-white disabled:opacity-50"
+                    className="rounded-lg bg-[#A9512A] px-6 py-2 text-white disabled:opacity-50"
                   >
                     Review Order
                   </button>
@@ -473,7 +473,7 @@ const Checkout = () => {
                     type="button"
                     disabled={placing || !emailVerified}
                     onClick={placeOrder}
-                    className="rounded-lg bg-gray-900 px-6 py-2 text-white disabled:opacity-50"
+                    className="rounded-lg bg-[#A9512A] px-6 py-2 text-white disabled:opacity-50"
                   >
                     {placing
                       ? "Processing..."

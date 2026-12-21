@@ -406,7 +406,7 @@ const ProductDetailsPage = () => {
                   type="button"
                   onClick={() => add()}
                   disabled={!inStock || adding}
-                  className="flex flex-1 items-center justify-center space-x-2 rounded-lg bg-gray-900 py-4 font-semibold text-white transition-colors hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex flex-1 items-center justify-center space-x-2 rounded-lg bg-[#A9512A] py-4 font-semibold text-white transition-colors hover:bg-[#8f4423] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <ShoppingCart className="h-5 w-5" aria-hidden="true" />
                   <span>{adding ? "Adding..." : inStock ? "Add to Cart" : "Out of Stock"}</span>

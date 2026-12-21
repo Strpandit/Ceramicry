@@ -106,7 +106,7 @@ const ContactPage = () => {
       title: "Phone",
       details: ["+91 99900-21009", "+91 97178-32482"],
       description: "Mon-Sat 9AM-7PM",
-      color: "bg-blue-100 text-blue-600",
+      color: "bg-[#F3EBDD] text-[#A9512A]",
     },
     {
       icon: Mail,
@@ -120,7 +120,7 @@ const ContactPage = () => {
       title: "Visit Us",
       details: ["H-105, street no 13, jai prakash", "nagar, Ghonda, delhi-110053"],
       description: "See our showroom collection",
-      color: "bg-purple-100 text-purple-600",
+      color: "bg-[#F3EBDD] text-[#A9512A]",
     },
     {
       icon: MessageCircle,
@@ -188,7 +188,7 @@ const ContactPage = () => {
           <div className="lg:col-span-2">
             <div className="bg-white rounded-2xl shadow-xl p-8">
               <div className="flex items-center mb-6">
-                <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg flex items-center justify-center mr-4">
+                <div className="w-12 h-12 bg-[#A9512A] rounded-lg flex items-center justify-center mr-4">
                   <Send className="text-white" size={24} />
                 </div>
                 <div>
@@ -220,7 +220,7 @@ const ContactPage = () => {
                           name="name"
                           value={formData.name}
                           onChange={handleInputChange}
-                          className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#A9512A] focus:border-transparent"
                           placeholder="Enter your full name"
                           required
                         />
@@ -240,7 +240,7 @@ const ContactPage = () => {
                           name="email"
                           value={formData.email}
                           onChange={handleInputChange}
-                          className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#A9512A] focus:border-transparent"
                           placeholder="Enter your email"
                           required
                         />
@@ -262,7 +262,7 @@ const ContactPage = () => {
                           name="phone"
                           value={formData.phone}
                           onChange={handleInputChange}
-                          className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#A9512A] focus:border-transparent"
                           placeholder="Enter your phone number"
                         />
                       </div>
@@ -278,7 +278,7 @@ const ContactPage = () => {
                         name="inquiryType"
                         value={formData.inquiryType}
                         onChange={handleInputChange}
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#A9512A] focus:border-transparent"
                       >
                         {inquiryTypes.map((type) => (
                           <option key={type.value} value={type.value}>
@@ -299,7 +299,7 @@ const ContactPage = () => {
                       name="subject"
                       value={formData.subject}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#A9512A] focus:border-transparent"
                       placeholder="What's this about?"
                       required
                     />
@@ -318,7 +318,7 @@ const ContactPage = () => {
                         value={formData.message}
                         onChange={handleInputChange}
                         rows="5"
-                        className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+                        className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#A9512A] focus:border-transparent resize-none"
                         placeholder="Tell us more about your inquiry..."
                         required
                       ></textarea>
@@ -329,7 +329,7 @@ const ContactPage = () => {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 px-6 rounded-lg font-semibold hover:from-blue-700 hover:to-purple-700 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+                    className="w-full bg-[#A9512A] text-white py-3 px-6 rounded-lg font-semibold hover:bg-[#8f4423] transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
                   >
                     {isSubmitting ? (
                       <>
@@ -353,7 +353,7 @@ const ContactPage = () => {
             {/* Business Hours */}
             <div className="bg-white rounded-2xl shadow-lg p-6">
               <div className="flex items-center mb-4">
-                <Clock className="text-blue-600 mr-3" size={24} />
+                <Clock className="text-[#A9512A] mr-3" size={24} />
                 <h3 className="text-xl font-semibold text-gray-900">Business Hours</h3>
               </div>
               <div className="space-y-3">
@@ -375,10 +375,10 @@ const ContactPage = () => {
               <div className="space-y-3">
                 <a
                   href="tel:+919990021009"
-                  className="flex items-center p-3 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors duration-200"
+                  className="flex items-center p-3 bg-[#FAF6F0] rounded-lg hover:bg-[#F3EBDD] transition-colors duration-200"
                 >
-                  <Phone className="text-blue-600 mr-3" size={20} />
-                  <span className="text-blue-700 font-medium">Call Now</span>
+                  <Phone className="text-[#A9512A] mr-3" size={20} />
+                  <span className="text-[#A9512A] font-medium">Call Now</span>
                 </a>
 
                 <a
@@ -393,10 +393,10 @@ const ContactPage = () => {
 
                 <a
                   href="mailto:ceramicry@gmail.com"
-                  className="flex items-center p-3 bg-purple-50 rounded-lg hover:bg-purple-100 transition-colors duration-200"
+                  className="flex items-center p-3 bg-[#FAF6F0] rounded-lg hover:bg-[#F3EBDD] transition-colors duration-200"
                 >
-                  <Mail className="text-purple-600 mr-3" size={20} />
-                  <span className="text-purple-700 font-medium">Send Email</span>
+                  <Mail className="text-[#A9512A] mr-3" size={20} />
+                  <span className="text-[#4E3122] font-medium">Send Email</span>
                 </a>
               </div>
             </div>

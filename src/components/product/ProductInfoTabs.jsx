@@ -44,7 +44,7 @@ export default function ProductInfoTabs({ product, onReviewAdded }) {
             }`}
           >
             {tab.key === "reviews" ? `Reviews (${product.review_count || 0})` : tab.label}
-            {active === tab.key && <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-gray-900" />}
+            {active === tab.key && <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#A9512A]" />}
           </button>
         ))}
       </div>
@@ -75,7 +75,7 @@ export default function ProductInfoTabs({ product, onReviewAdded }) {
                 <ul className="grid gap-3 rounded-lg bg-gray-50 p-6 md:grid-cols-2">
                   {included.map((item, index) => (
                     <li key={index} className="flex items-center space-x-2">
-                      <span className="h-2 w-2 rounded-full bg-gray-900" aria-hidden="true" />
+                      <span className="h-2 w-2 rounded-full bg-[#A9512A]" aria-hidden="true" />
                       <span className="text-gray-700">{item}</span>
                     </li>
                   ))}
