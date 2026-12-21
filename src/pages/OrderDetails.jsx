@@ -218,6 +218,9 @@ const OrderDetails = () => {
     }
   };
 
+  const DAMAGE_REASONS = { "Damaged item received": "damaged", "Defective / chipped ceramic": "defective" };
+  const needsPhotos = Boolean(DAMAGE_REASONS[returnReason]);
+
   const handleSubmitReturn = async (e) => {
     e.preventDefault();
     if (!order) return;
@@ -227,6 +230,14 @@ const OrderDetails = () => {
     }
     if (!Object.values(returnQuantities).some((q) => Number(q) > 0)) {
       toast.error("Select at least one item to return");
+      return;
+    }
+    if (returnImages.length > 5) {
+      toast.error("You can upload up to 5 photos");
+      return;
+    }
+    if (needsPhotos && returnImages.length === 0) {
+      toast.error("Please upload at least one clear photo of the damaged item and its packaging");
       return;
     }
     setSubmittingReturn(true);
@@ -240,7 +251,7 @@ const OrderDetails = () => {
         if (Number(qty) > 0) {
           fd.append(`items[${idx}][order_item_id]`, oiId);
           fd.append(`items[${idx}][quantity]`, qty);
-          fd.append(`items[${idx}][condition]`, "unopened");
+          fd.append(`items[${idx}][condition]`, DAMAGE_REASONS[returnReason] || "unopened");
         }
       });
       Array.from(returnImages).forEach((f) => fd.append("images[]", f));
@@ -738,13 +749,19 @@ const OrderDetails = () => {
 
               <div>
                 <label htmlFor="return-photos" className="block text-sm font-medium text-gray-700 mb-1">
-                  Upload Photos (Optional)
+                  {needsPhotos ? "Upload Photos (Required, up to 5)" : "Upload Photos (Optional, up to 5)"}
                 </label>
+                {needsPhotos && (
+                  <p className="mb-1 text-xs text-gray-600">
+                    Please include the damaged item and the outer packaging, so we can resolve your request quickly.
+                  </p>
+                )}
                 <input
                   id="return-photos"
                   type="file"
                   multiple
                   accept="image/jpeg,image/png,image/webp"
+                  required={needsPhotos}
                   onChange={(e) => setReturnImages(e.target.files)}
                   className="w-full text-sm text-gray-600"
                 />
