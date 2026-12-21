@@ -1,6 +1,14 @@
 import { Link } from "react-router-dom";
-import { Facebook, Instagram, Twitter, Mail, Phone, MapPin } from "lucide-react";
+import { Facebook, Instagram, Linkedin, Mail, Phone, MapPin } from "lucide-react";
+import XIcon from "./common/XIcon";
 import { usePublicConfig } from "../lib/catalog";
+
+// The developer's profiles, shown as small icon buttons next to the credit line.
+const DEVELOPER_LINKS = [
+  { label: "LinkedIn", href: "https://www.linkedin.com/company/preview-tax", Icon: Linkedin },
+  { label: "Instagram", href: "https://www.instagram.com/preview_tax", Icon: Instagram },
+  { label: "X", href: "https://x.com/preview_tax", Icon: XIcon },
+];
 
 const Footer = () => {
   const config = usePublicConfig();
@@ -110,9 +118,9 @@ const Footer = () => {
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E3C79B] bg-white text-[#4E3122] shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[#A9512A] hover:bg-[#A9512A] hover:text-[#FAF6F0]"
-                      aria-label="Twitter"
+                      aria-label="X"
                     >
-                      <Twitter size={15} aria-hidden="true" />
+                      <XIcon size={15} aria-hidden="true" />
                     </a>
                   </div>
                 </div>
@@ -139,15 +147,15 @@ const Footer = () => {
 
               {/* Lower Oval Chutney / Dip Bowl: Stay Connected */}
               <div className="mx-auto mt-5 max-w-3xl rounded-[2rem] border-[3px] border-[#E3C79B] bg-gradient-to-r from-[#FAF5EB] via-white to-[#FAF5EB] px-6 py-4 shadow-[0_6px_16px_rgba(78,49,34,0.07),inset_0_3px_10px_rgba(78,49,34,0.06)] sm:rounded-full">
-                <div className="flex flex-col items-center justify-center gap-3 text-xs text-[#4E3122]/85 md:flex-row md:gap-6">
+                <div className="flex flex-col items-center justify-center gap-3 text-xs text-[#4E3122]/85 lg:flex-row lg:gap-6">
                   <a
                     href={`mailto:${supportEmail}`}
                     className="inline-flex items-center gap-1.5 font-medium transition-colors hover:text-[#A9512A]"
                   >
                     <Mail size={14} className="flex-shrink-0 text-[#A9512A]" aria-hidden="true" />
-                    <span className="break-all">{supportEmail}</span>
+                    <span className="whitespace-nowrap">{supportEmail}</span>
                   </a>
-                  <span aria-hidden="true" className="hidden text-[#E3C79B] md:inline">
+                  <span aria-hidden="true" className="hidden text-[#E3C79B] lg:inline">
                     &bull;
                   </span>
                   <a
@@ -155,12 +163,12 @@ const Footer = () => {
                     className="inline-flex items-center gap-1.5 font-medium transition-colors hover:text-[#A9512A]"
                   >
                     <Phone size={14} className="flex-shrink-0 text-[#A9512A]" aria-hidden="true" />
-                    <span>{supportPhone}</span>
+                    <span className="whitespace-nowrap">{supportPhone}</span>
                   </a>
-                  <span aria-hidden="true" className="hidden text-[#E3C79B] md:inline">
+                  <span aria-hidden="true" className="hidden text-[#E3C79B] lg:inline">
                     &bull;
                   </span>
-                  <span className="inline-flex items-center gap-1.5 text-center md:text-left">
+                  <span className="inline-flex items-center gap-1.5 text-center lg:text-left">
                     <MapPin size={14} className="flex-shrink-0 text-[#A9512A]" aria-hidden="true" />
                     <span>{address}</span>
                   </span>
@@ -225,6 +233,25 @@ const Footer = () => {
                 <p className="font-semibold text-[#4E3122]">
                   &copy; {new Date().getFullYear()} Ceramicry. All Rights Reserved.
                 </p>
+                <div className="mt-2 flex flex-col items-center gap-2 text-xs">
+                  <span>
+                    Developed by <span className="font-semibold text-[#4E3122]">Previewtax Private Limited</span>
+                  </span>
+                  <div className="flex items-center gap-2">
+                    {DEVELOPER_LINKS.map(({ label, href, Icon }) => (
+                      <a
+                        key={label}
+                        href={href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Previewtax Private Limited on ${label}`}
+                        className="flex h-7 w-7 items-center justify-center rounded-full border border-[#E3C79B] bg-white text-[#4E3122] transition-colors hover:border-[#A9512A] hover:bg-[#A9512A] hover:text-[#FAF6F0]"
+                      >
+                        <Icon size={13} aria-hidden="true" />
+                      </a>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
           </div>
