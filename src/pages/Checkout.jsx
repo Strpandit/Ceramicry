@@ -4,6 +4,7 @@ import { ArrowRight, CalendarCheck, Check, ClipboardCheck, CreditCard, MapPin, P
 import { toast } from "react-hot-toast";
 import { load } from "@cashfreepayments/cashfree-js";
 import api, { unwrap } from "../components/Api";
+import CodCodeBox from "../components/checkout/CodCodeBox";
 import { useCart } from "../context/CartContext";
 import { UserContext } from "../context/UserContext";
 import { extractApiError, extractErrorCode } from "../utils/validation";
@@ -48,6 +49,7 @@ const Checkout = () => {
   const [reviewError, setReviewError] = useState("");
   const [loadingReview, setLoadingReview] = useState(false);
   const [placing, setPlacing] = useState(false);
+  const [codVerified, setCodVerified] = useState(false);
   const [codAvailable, setCodAvailable] = useState(true);
   const [reviewNonce, setReviewNonce] = useState(0);
   // One key per checkout attempt: a double click or network retry can never create two orders.
@@ -178,6 +180,7 @@ const Checkout = () => {
       else if (order) await finishOrder(order);
     } catch (err) {
       if (extractErrorCode(err) === "email_not_verified") setEmailVerified(false);
+      if (extractErrorCode(err) === "cod_verification_required") setCodVerified(false);
       toast.error(extractApiError(err, "Failed to place order"));
       // A failed attempt gets a fresh key so the customer can try again.
       idempotencyKey.current = newIdempotencyKey();
@@ -465,13 +468,16 @@ const Checkout = () => {
                   By placing the order you agree to our Terms &amp; Conditions. Your GST tax invoice will be emailed
                   when the order is shipped.
                 </p>
+                {paymentMethod === "cash_on_delivery" && (
+                  <CodCodeBox verified={codVerified} onVerified={setCodVerified} />
+                )}
                 <div className="flex justify-between">
                   <button type="button" onClick={() => setStep(2)} className="rounded-lg border px-6 py-2">
                     Back
                   </button>
                   <button
                     type="button"
-                    disabled={placing || !emailVerified}
+                    disabled={placing || !emailVerified || (paymentMethod === "cash_on_delivery" && !codVerified)}
                     onClick={placeOrder}
                     className="rounded-lg bg-[#A9512A] px-6 py-2 text-white disabled:opacity-50"
                   >
